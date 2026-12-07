@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
+
+#pragma once
+
+#include <QDialog>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QSslCertificate>
+
+#include "core/ServerProfile.h"
+#include "core/SoftEtherRpcClient.h"
+
+// Dialog for managing the server's TLS certificate and Dynamic DNS (DDNS) hostname.
+class ServerCertAndDdnsDialog : public QDialog
+{
+    Q_OBJECT
+
+public:
+    explicit ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
+                                     const ServerProfile &profile,
+                                     QWidget *parent = nullptr);
+
+private slots:
+    // Server certificate operations
+    void onExportCert();
+    void onImportCert();
+    void onRegenerateCert();
+
+    // Dynamic DNS operations
+    void onChangeDDnsHostname();
+
+private:
+    SoftEtherRpcClient *m_client = nullptr;
+    ServerProfile       m_profile;
+    QSslCertificate     m_currentCert;
+
+    // Certificate tab widgets
+    QLabel      *m_certDetailLabel = nullptr;
+    QPushButton *m_exportCertBtn   = nullptr;
+
+    // DDNS tab widgets
+    QLabel      *m_ddnsFqdnLabel    = nullptr;
+    QLabel      *m_ddnsIpv4Label    = nullptr;
+    QLabel      *m_ddnsIpv6Label    = nullptr;
+    QLineEdit   *m_ddnsNewHostEdit  = nullptr;
+    QLabel      *m_ddnsSuffixLabel  = nullptr;
+    QPushButton *m_changeHostBtn    = nullptr;
+
+    // Footer status label
+    QLabel *m_statusLabel = nullptr;
+};

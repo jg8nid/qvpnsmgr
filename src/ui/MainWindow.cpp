@@ -1,0 +1,850 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
+
+#include "MainWindow.h"
+
+#include "ConfigFileDialog.h"
+#include "HubManageDialog.h"
+#include "LocalBridgeDialog.h"
+#include "ProfileDialog.h"
+#include "ProtocolSettingsDialog.h"
+#include "ServerCertAndDdnsDialog.h"
+
+#include <QActionGroup>
+#include <QCheckBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QDir>
+#include <QFormLayout>
+#include <QGridLayout>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QHeaderView>
+#include <QLineEdit>
+#include <QLocale>
+#include <QMenu>
+#include <QMenuBar>
+#include <QMessageBox>
+#include <QPainter>
+#include <QPixmap>
+#include <QRegularExpression>
+#include <QSettings>
+#include <QSpinBox>
+#include <QSplitter>
+#include <QSslCertificate>
+#include <QStatusBar>
+#include <QToolBar>
+#include <QVBoxLayout>
+
+namespace
+{
+// Creates a small circular status indicator icon for connection profile list items.
+QIcon makeStatusDotIcon(const QColor &color)
+{
+    QPixmap pm(12, 12);
+    pm.fill(Qt::transparent);
+
+    QPainter painter(&pm);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setBrush(color);
+    painter.setPen(Qt::NoPen);
+    painter.drawEllipse(2, 2, 8, 8);
+    return QIcon(pm);
+}
+} // namespace
+
+// ============================================================================
+// Constructor & UI Initialization
+// ============================================================================
+
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent), m_client(new SoftEtherRpcClient(this))
+{
+    setWindowTitle(tr("qvpnsmgr - SoftEther VPN Server Manager"));
+    resize(1060, 640);
+
+    // Menu bar (Dynamic language switcher populated from embedded Qt Linguist .qm files)
+    auto *settingsMenu = menuBar()->addMenu(tr("&Settings"));
+    auto *langMenu     = settingsMenu->addMenu(tr("&Language"));
+    auto *langGroup    = new QActionGroup(this);
+
+    QSettings appSettings("qvpnsmgr", "qvpnsmgr");
+    const QString currentLang = appSettings.value("ui/language", "system").toString();
+
+    auto addLangAction = [&](const QString &label, const QString &code)
+    {
+        QAction *act = langMenu->addAction(label);
+        act->setCheckable(true);
+        act->setChecked(currentLang == code);
+        langGroup->addAction(act);
+        connect(act, &QAction::triggered, this, [this, code]()
+        {
+            QSettings s("qvpnsmgr", "qvpnsmgr");
+            s.setValue("ui/language", code);
+            QMessageBox::information(this, tr("Language Changed"),
+                                     tr("Please restart qvpnsmgr to apply the new language setting."));
+        });
+    };
+
+    addLangAction(tr("System Default"), "system");
+    addLangAction("English", "en");
+
+    QDir i18nDir(":/i18n");
+    const QStringList qmFiles = i18nDir.entryList({"qvpnsmgr_*.qm"}, QDir::Files, QDir::Name);
+    const QRegularExpression re("^qvpnsmgr_(.+)\\.qm$");
+
+    for (const QString &fileName : qmFiles)
+    {
+        const auto match = re.match(fileName);
+        if (!match.hasMatch())
+            continue;
+
+        const QString code = match.captured(1);
+        if (code == "en")
+            continue;
+
+        const QLocale loc(code);
+        QString label = loc.nativeLanguageName();
+        if (!label.isEmpty())
+        {
+            label[0] = label[0].toUpper();
+        }
+        else
+        {
+            label = code;
+        }
+
+        if (code.contains('_'))
+        {
+            const QString territory = loc.nativeTerritoryName();
+            if (!territory.isEmpty())
+            {
+                label = QString("%1 (%2)").arg(label, territory);
+            }
+        }
+
+        addLangAction(label, code);
+    }
+
+    // Main toolbar
+    auto *toolbar = addToolBar(tr("Main Toolbar"));
+    toolbar->setMovable(false);
+    toolbar->addAction(tr("New Setting"), this, &MainWindow::onAddProfile);
+    toolbar->addAction(tr("Edit"), this, &MainWindow::onEditProfile);
+    toolbar->addAction(tr("Delete"), this, &MainWindow::onDeleteProfile);
+    toolbar->addSeparator();
+    m_connectAction    = toolbar->addAction(tr("Connect"), this, &MainWindow::onConnectSelected);
+    m_disconnectAction = toolbar->addAction(tr("Disconnect"), this, &MainWindow::onDisconnectSelected);
+    m_refreshAction    = toolbar->addAction(tr("Refresh (F5)"), this, &MainWindow::onRefresh);
+    m_refreshAction->setShortcut(QKeySequence::Refresh);
+
+    // Main horizontal split layout
+    auto *splitter = new QSplitter(Qt::Horizontal, this);
+
+    // Left pane: Connection profiles list
+    auto *leftWidget = new QWidget();
+    auto *leftLayout = new QVBoxLayout(leftWidget);
+    leftLayout->setContentsMargins(6, 6, 6, 6);
+    leftLayout->addWidget(new QLabel(QString("<b>%1</b>").arg(tr("Connection Settings"))));
+
+    m_profileList = new QListWidget();
+    m_profileList->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(m_profileList, &QListWidget::currentRowChanged, this, &MainWindow::onProfileSelectionChanged);
+    connect(m_profileList, &QListWidget::itemDoubleClicked, this, &MainWindow::onConnectSelected);
+    connect(m_profileList, &QListWidget::customContextMenuRequested, this, [this](const QPoint &pos)
+    {
+        if (!m_profileList->itemAt(pos))
+            return;
+
+        const auto *p      = currentProfile();
+        const bool isConn  = p && m_sessions.value(p->id).connected;
+
+        QMenu menu(this);
+        if (!isConn)
+        {
+            menu.addAction(tr("Connect"), this, &MainWindow::onConnectSelected);
+        }
+        else
+        {
+            menu.addAction(tr("Refresh (F5)"), this, &MainWindow::onRefresh);
+            menu.addAction(tr("Disconnect"), this, &MainWindow::onDisconnectSelected);
+        }
+        menu.addSeparator();
+        menu.addAction(tr("Edit"), this, &MainWindow::onEditProfile);
+        menu.addAction(tr("Delete"), this, &MainWindow::onDeleteProfile);
+        menu.exec(m_profileList->viewport()->mapToGlobal(pos));
+    });
+    leftLayout->addWidget(m_profileList);
+
+    // Right pane: Server info box + Virtual HUB table + action buttons
+    auto *rightWidget = new QWidget();
+    auto *rightLayout = new QVBoxLayout(rightWidget);
+    rightLayout->setContentsMargins(6, 6, 6, 6);
+
+    auto *infoBox    = new QGroupBox(tr("Server Information (GetServerInfo)"));
+    auto *infoLayout = new QHBoxLayout(infoBox);
+    m_serverSummaryLabel = new QLabel(tr("Not connected (select a connection setting on the left and click Connect)."));
+    m_serverSummaryLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    m_serverSummaryLabel->setWordWrap(true);
+    infoLayout->addWidget(m_serverSummaryLabel, 1);
+
+    auto *serverBtnLayout = new QGridLayout();
+    m_localBridgeBtn = new QPushButton(tr("Local Bridge Settings..."));
+    m_protocolBtn    = new QPushButton(tr("VPN Protocol Settings..."));
+    m_certDdnsBtn    = new QPushButton(tr("Cert && DDNS..."));
+    m_configFileBtn  = new QPushButton(tr("Config File..."));
+    m_changePwBtn    = new QPushButton(tr("Change Admin Password..."));
+
+    m_localBridgeBtn->setEnabled(false);
+    m_protocolBtn->setEnabled(false);
+    m_certDdnsBtn->setEnabled(false);
+    m_configFileBtn->setEnabled(false);
+    m_changePwBtn->setEnabled(false);
+
+    connect(m_localBridgeBtn, &QPushButton::clicked, this, &MainWindow::onLocalBridgeSettings);
+    connect(m_protocolBtn,    &QPushButton::clicked, this, &MainWindow::onProtocolSettings);
+    connect(m_certDdnsBtn,    &QPushButton::clicked, this, &MainWindow::onCertAndDdnsSettings);
+    connect(m_configFileBtn,  &QPushButton::clicked, this, &MainWindow::onConfigFileSettings);
+    connect(m_changePwBtn,    &QPushButton::clicked, this, &MainWindow::onChangeServerPassword);
+
+    serverBtnLayout->addWidget(m_localBridgeBtn, 0, 0);
+    serverBtnLayout->addWidget(m_protocolBtn,    0, 1);
+    serverBtnLayout->addWidget(m_certDdnsBtn,    1, 0);
+    serverBtnLayout->addWidget(m_configFileBtn,  1, 1);
+    serverBtnLayout->addWidget(m_changePwBtn,    2, 0, 1, 2);
+    infoLayout->addLayout(serverBtnLayout);
+
+    rightLayout->addWidget(infoBox);
+
+    // Virtual HUB header and action buttons
+    auto *hubHeaderLayout = new QHBoxLayout();
+    hubHeaderLayout->addWidget(new QLabel(QString("<b>%1</b>").arg(tr("Virtual HUBs (EnumHub)"))));
+    hubHeaderLayout->addStretch();
+
+    m_manageHubBtn    = new QPushButton(tr("Manage Virtual HUB..."));
+    m_createHubBtn    = new QPushButton(tr("Create Virtual HUB..."));
+    m_toggleOnlineBtn = new QPushButton(tr("Toggle Online / Offline"));
+    m_deleteHubBtn    = new QPushButton(tr("Delete"));
+
+    connect(m_manageHubBtn,    &QPushButton::clicked, this, &MainWindow::onManageHub);
+    connect(m_createHubBtn,    &QPushButton::clicked, this, &MainWindow::onCreateHub);
+    connect(m_toggleOnlineBtn, &QPushButton::clicked, this, &MainWindow::onToggleHubOnline);
+    connect(m_deleteHubBtn,    &QPushButton::clicked, this, &MainWindow::onDeleteHub);
+
+    hubHeaderLayout->addWidget(m_manageHubBtn);
+    hubHeaderLayout->addWidget(m_createHubBtn);
+    hubHeaderLayout->addWidget(m_toggleOnlineBtn);
+    hubHeaderLayout->addWidget(m_deleteHubBtn);
+    rightLayout->addLayout(hubHeaderLayout);
+
+    m_hubTable = new QTableWidget(0, 7);
+    m_hubTable->setHorizontalHeaderLabels({
+        tr("Virtual HUB Name"), tr("Status"), tr("Type"),
+        tr("Users"), tr("Groups"), tr("Sessions"), tr("MAC Tables")
+    });
+    m_hubTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
+    m_hubTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    m_hubTable->setSelectionMode(QAbstractItemView::SingleSelection);
+    m_hubTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    connect(m_hubTable, &QTableWidget::itemSelectionChanged, this, &MainWindow::updateActionStates);
+    connect(m_hubTable, &QTableWidget::itemDoubleClicked, this, &MainWindow::onManageHub);
+    rightLayout->addWidget(m_hubTable);
+
+    splitter->addWidget(leftWidget);
+    splitter->addWidget(rightWidget);
+    splitter->setStretchFactor(0, 1);
+    splitter->setStretchFactor(1, 3);
+    setCentralWidget(splitter);
+
+    // Self-signed certificate verification dialog (TOFU)
+    m_client->setCertVerifyCallback(
+        [this](const ServerProfile &profile, const QSslCertificate &cert, const QString &sha256, bool isMismatch) -> bool
+        {
+            const QString cn      = cert.subjectInfo(QSslCertificate::CommonName).join(", ");
+            const QString validTo = cert.expiryDate().toString(Qt::ISODate);
+
+            const QString title = isMismatch
+                                      ? tr("Warning: Server Certificate Changed!")
+                                      : tr("Verify Server Certificate (First Connection)");
+
+            const QString detail = isMismatch
+                                       ? tr("The certificate fingerprint for \"%1\" does not match the previously saved one. "
+                                            "A MITM attack may be occurring, or the server certificate was regenerated.")
+                                             .arg(profile.name)
+                                       : tr("Server \"%1\" presented a self-signed (or unverified) certificate.")
+                                             .arg(profile.name);
+
+            const QString msg = tr(
+                                    "%1\n\n"
+                                    "Common Name: %2\n"
+                                    "Expires: %3\n"
+                                    "SHA-256 Fingerprint:\n%4\n\n"
+                                    "Do you want to trust and save this certificate?")
+                                    .arg(detail, cn.isEmpty() ? tr("(None)") : cn, validTo, sha256);
+
+            const auto res = QMessageBox::warning(this, title, msg,
+                                                  QMessageBox::Yes | QMessageBox::No,
+                                                  isMismatch ? QMessageBox::No : QMessageBox::Yes);
+            return res == QMessageBox::Yes;
+        });
+
+    // RPC signal connections
+    connect(m_client, &SoftEtherRpcClient::trustedFingerprintUpdated,
+            this, [this](const QString &profileId, const QString &newSha256)
+    {
+        if (auto *p = findProfileById(profileId))
+        {
+            p->trustedCertSha256 = newSha256;
+            ProfileStore::saveAll(m_profiles);
+            statusBar()->showMessage(tr("Saved server certificate SHA-256 fingerprint."), 4000);
+        }
+    });
+
+    connect(m_client, &SoftEtherRpcClient::serverPasswordChanged,
+            this, [this](const QString &profileId, const QString &newPassword)
+    {
+        if (auto *p = findProfileById(profileId))
+        {
+            p->adminPassword = newPassword;
+            ProfileStore::saveAll(m_profiles);
+            QMessageBox::information(this, tr("Completed"),
+                                     tr("Server administrator password changed and local profile updated."));
+            m_client->fetchServerInfo(*p);
+            m_client->fetchEnumHub(*p);
+        }
+    });
+
+    connect(m_client, &SoftEtherRpcClient::hubOperationSucceeded,
+            this, [this](const QString &profileId, const QString &message)
+    {
+        statusBar()->showMessage(message, 4000);
+        if (const auto *p = findProfileById(profileId))
+        {
+            m_client->fetchEnumHub(*p);
+        }
+    });
+
+    connect(m_client, &SoftEtherRpcClient::serverInfoReceived,
+            this, [this](const QString &profileId, const ServerInfo &info)
+    {
+        auto &session      = m_sessions[profileId];
+        session.connected  = true;
+        session.serverInfo = info;
+
+        reloadProfileList();
+        if (const auto *cur = currentProfile(); cur && cur->id == profileId)
+        {
+            renderSelectedServerView();
+            statusBar()->showMessage(tr("Server information retrieved."), 3000);
+        }
+        updateActionStates();
+    });
+
+    connect(m_client, &SoftEtherRpcClient::enumHubReceived,
+            this, [this](const QString &profileId, const QList<HubSummary> &hubs)
+    {
+        auto &session     = m_sessions[profileId];
+        session.connected = true;
+        session.hubs      = hubs;
+
+        reloadProfileList();
+        if (const auto *cur = currentProfile(); cur && cur->id == profileId)
+        {
+            renderSelectedServerView();
+            statusBar()->showMessage(tr("Retrieved %1 virtual HUB(s).").arg(hubs.size()), 3000);
+        }
+        updateActionStates();
+    });
+
+    connect(m_client, &SoftEtherRpcClient::rpcError,
+            this, [this](const QString &profileId, const QString &method, const QString &err)
+    {
+        // If initial connection failed before establishing session, keep it marked disconnected
+        if (!m_sessions.value(profileId).serverInfo.has_value())
+        {
+            m_sessions.remove(profileId);
+            reloadProfileList();
+            updateActionStates();
+        }
+        statusBar()->showMessage(tr("Communication error occurred."), 5000);
+        QMessageBox::critical(this, tr("RPC Error (%1)").arg(method), err);
+    });
+
+    m_profiles = ProfileStore::loadAll();
+    reloadProfileList();
+    if (!m_profiles.isEmpty())
+    {
+        m_profileList->setCurrentRow(0);
+    }
+    updateActionStates();
+}
+
+// ============================================================================
+// Private View & Selection Helpers
+// ============================================================================
+
+void MainWindow::reloadProfileList()
+{
+    const int savedRow = m_profileList->currentRow();
+    m_profileList->blockSignals(true);
+    m_profileList->clear();
+
+    const QIcon onlineIcon  = makeStatusDotIcon(QColor("#2ecc71"));
+    const QIcon offlineIcon = makeStatusDotIcon(QColor("#95a5a6"));
+
+    for (const auto &p : m_profiles)
+    {
+        const bool isConnected = m_sessions.value(p.id).connected;
+        const QString text = isConnected
+                                 ? tr("%1 (%2:%3) [Connected]").arg(p.name, p.host).arg(p.port)
+                                 : QString("%1 (%2:%3)").arg(p.name, p.host).arg(p.port);
+        auto *item = new QListWidgetItem(isConnected ? onlineIcon : offlineIcon, text);
+        QFont f    = item->font();
+        f.setBold(isConnected);
+        item->setFont(f);
+        m_profileList->addItem(item);
+    }
+
+    if (savedRow >= 0 && savedRow < m_profileList->count())
+    {
+        m_profileList->setCurrentRow(savedRow);
+    }
+    m_profileList->blockSignals(false);
+}
+
+int MainWindow::currentProfileIndex() const
+{
+    return m_profileList->currentRow();
+}
+
+const ServerProfile *MainWindow::currentProfile() const
+{
+    const int idx = currentProfileIndex();
+    if (idx < 0 || idx >= m_profiles.size())
+        return nullptr;
+    return &m_profiles[idx];
+}
+
+ServerProfile *MainWindow::findProfileById(const QString &profileId)
+{
+    for (auto &p : m_profiles)
+    {
+        if (p.id == profileId)
+            return &p;
+    }
+    return nullptr;
+}
+
+QString MainWindow::selectedHubName() const
+{
+    const int row = m_hubTable->currentRow();
+    if (row < 0)
+        return QString();
+    auto *item = m_hubTable->item(row, 0);
+    return item ? item->text() : QString();
+}
+
+bool MainWindow::selectedHubIsOnline() const
+{
+    const int row = m_hubTable->currentRow();
+    if (row < 0)
+        return false;
+    auto *item = m_hubTable->item(row, 0);
+    return item ? item->data(Qt::UserRole).toBool() : false;
+}
+
+void MainWindow::renderSelectedServerView()
+{
+    const auto *p = currentProfile();
+    if (!p || !m_sessions.value(p->id).connected)
+    {
+        m_serverSummaryLabel->setText(
+            tr("Not connected (select a connection setting on the left and click Connect)."));
+        m_hubTable->setRowCount(0);
+        return;
+    }
+
+    const auto &session = m_sessions[p->id];
+    if (session.serverInfo.has_value())
+    {
+        const auto &info = *session.serverInfo;
+        QString typeStr  = tr("Standalone");
+        if (info.serverType == 1)
+            typeStr = tr("Cluster Controller");
+        else if (info.serverType == 2)
+            typeStr = tr("Cluster Member");
+
+        m_serverSummaryLabel->setText(tr(
+            "<b>Product:</b> %1<br>"
+            "<b>Version:</b> %2 (%3)<br>"
+            "<b>Host Name:</b> %4 &nbsp;|&nbsp; <b>Server Mode:</b> %5<br>"
+            "<b>OS:</b> %6 (%7)")
+            .arg(info.serverProductName.toHtmlEscaped(),
+                 info.serverVersionString.toHtmlEscaped(),
+                 info.serverBuildInfoString.toHtmlEscaped(),
+                 info.serverHostName.toHtmlEscaped(),
+                 typeStr.toHtmlEscaped(),
+                 info.osProductName.toHtmlEscaped(),
+                 info.osVersion.toHtmlEscaped()));
+    }
+    else
+    {
+        m_serverSummaryLabel->setText(tr("Querying server..."));
+    }
+
+    const auto &hubs = session.hubs;
+    m_hubTable->setRowCount(hubs.size());
+    for (int row = 0; row < hubs.size(); ++row)
+    {
+        const auto &h       = hubs[row];
+        QString hubTypeStr  = tr("Standalone");
+        if (h.hubType == 1)
+            hubTypeStr = tr("Static Virtual HUB");
+        else if (h.hubType == 2)
+            hubTypeStr = tr("Dynamic Virtual HUB");
+
+        auto *nameItem = new QTableWidgetItem(h.hubName);
+        nameItem->setData(Qt::UserRole, h.online);
+
+        m_hubTable->setItem(row, 0, nameItem);
+        m_hubTable->setItem(row, 1, new QTableWidgetItem(h.online ? tr("Online") : tr("Offline")));
+        m_hubTable->setItem(row, 2, new QTableWidgetItem(hubTypeStr));
+        m_hubTable->setItem(row, 3, new QTableWidgetItem(QString::number(h.numUsers)));
+        m_hubTable->setItem(row, 4, new QTableWidgetItem(QString::number(h.numGroups)));
+        m_hubTable->setItem(row, 5, new QTableWidgetItem(QString::number(h.numSessions)));
+        m_hubTable->setItem(row, 6, new QTableWidgetItem(QString::number(h.numMacTables)));
+    }
+}
+
+void MainWindow::updateActionStates()
+{
+    const auto *p            = currentProfile();
+    const bool hasSelection  = (p != nullptr);
+    const bool connected     = hasSelection && m_sessions.value(p->id).connected;
+    const bool hubMode       = hasSelection && !p->hubName.isEmpty();
+    const bool hasHubSelected = !selectedHubName().isEmpty();
+
+    m_connectAction->setEnabled(hasSelection && !connected);
+    m_disconnectAction->setEnabled(connected);
+    m_refreshAction->setEnabled(connected);
+
+    m_manageHubBtn->setEnabled(connected && hasHubSelected);
+    m_createHubBtn->setEnabled(connected && !hubMode);
+    m_toggleOnlineBtn->setEnabled(connected && hasHubSelected);
+    m_deleteHubBtn->setEnabled(connected && !hubMode && hasHubSelected);
+
+    m_changePwBtn->setEnabled(connected && !hubMode);
+    m_localBridgeBtn->setEnabled(connected && !hubMode);
+    m_protocolBtn->setEnabled(connected && !hubMode);
+    m_certDdnsBtn->setEnabled(connected && !hubMode);
+    m_configFileBtn->setEnabled(connected && !hubMode);
+}
+
+// ============================================================================
+// Profile & Connection Management Slots
+// ============================================================================
+
+void MainWindow::onProfileSelectionChanged()
+{
+    renderSelectedServerView();
+    updateActionStates();
+}
+
+void MainWindow::onAddProfile()
+{
+    ProfileDialog dlg(ServerProfile::createNew(), this);
+    if (dlg.exec() == QDialog::Accepted)
+    {
+        ServerProfile p = dlg.profile();
+        if (p.host.isEmpty())
+            return;
+        m_profiles.append(p);
+        ProfileStore::saveAll(m_profiles);
+        reloadProfileList();
+        m_profileList->setCurrentRow(m_profiles.size() - 1);
+    }
+}
+
+void MainWindow::onEditProfile()
+{
+    const int idx = currentProfileIndex();
+    if (idx < 0 || idx >= m_profiles.size())
+        return;
+
+    ProfileDialog dlg(m_profiles[idx], this);
+    if (dlg.exec() == QDialog::Accepted)
+    {
+        m_profiles[idx] = dlg.profile();
+        ProfileStore::saveAll(m_profiles);
+        reloadProfileList();
+        m_profileList->setCurrentRow(idx);
+        renderSelectedServerView();
+    }
+}
+
+void MainWindow::onDeleteProfile()
+{
+    const int idx = currentProfileIndex();
+    if (idx < 0 || idx >= m_profiles.size())
+        return;
+
+    if (QMessageBox::question(this, tr("Confirm Delete"),
+                              tr("Delete connection setting \"%1\"?").arg(m_profiles[idx].name)) == QMessageBox::Yes)
+    {
+        m_sessions.remove(m_profiles[idx].id);
+        m_profiles.removeAt(idx);
+        ProfileStore::saveAll(m_profiles);
+        reloadProfileList();
+        renderSelectedServerView();
+        updateActionStates();
+    }
+}
+
+void MainWindow::onConnectSelected()
+{
+    const auto *p = currentProfile();
+    if (!p)
+        return;
+
+    statusBar()->showMessage(tr("Connecting to %1...").arg(p->name));
+    m_client->fetchServerInfo(*p);
+    m_client->fetchEnumHub(*p);
+}
+
+void MainWindow::onDisconnectSelected()
+{
+    const auto *p = currentProfile();
+    if (!p || !m_sessions.value(p->id).connected)
+        return;
+
+    const QString serverName = p->name;
+    m_sessions.remove(p->id);
+    reloadProfileList();
+    renderSelectedServerView();
+    updateActionStates();
+    statusBar()->showMessage(tr("Disconnected from %1.").arg(serverName), 3000);
+}
+
+void MainWindow::onRefresh()
+{
+    const auto *p = currentProfile();
+    if (!p)
+        return;
+
+    if (!m_sessions.value(p->id).connected)
+    {
+        onConnectSelected();
+        return;
+    }
+
+    statusBar()->showMessage(tr("Querying %1...").arg(p->name));
+    m_client->fetchServerInfo(*p);
+    m_client->fetchEnumHub(*p);
+}
+
+// ============================================================================
+// Virtual HUB Operation Slots
+// ============================================================================
+
+void MainWindow::onCreateHub()
+{
+    const auto *p = currentProfile();
+    if (!p || !m_sessions.value(p->id).connected)
+        return;
+
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Create New Virtual HUB"));
+    dlg.resize(400, 200);
+
+    auto *layout = new QVBoxLayout(&dlg);
+    auto *form   = new QFormLayout();
+
+    auto *hubNameEdit = new QLineEdit();
+    hubNameEdit->setPlaceholderText(tr("e.g. VPN-HUB1"));
+
+    auto *hubPwEdit = new QLineEdit();
+    hubPwEdit->setEchoMode(QLineEdit::Password);
+    hubPwEdit->setPlaceholderText(tr("Leave blank for no HUB password"));
+
+    auto *maxSessionSpin = new QSpinBox();
+    maxSessionSpin->setRange(0, 100000);
+    maxSessionSpin->setValue(0);
+    maxSessionSpin->setSpecialValueText(tr("0 (Unlimited)"));
+
+    auto *onlineCheck = new QCheckBox(tr("Set Online immediately after creation"));
+    onlineCheck->setChecked(true);
+
+    form->addRow(tr("Virtual HUB Name:"), hubNameEdit);
+    form->addRow(tr("HUB Admin Password:"), hubPwEdit);
+    form->addRow(tr("Max Concurrent Sessions:"), maxSessionSpin);
+    form->addRow(QString(), onlineCheck);
+    layout->addLayout(form);
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    layout->addWidget(buttons);
+
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+
+    const QString hubName = hubNameEdit->text().trimmed();
+    if (hubName.isEmpty())
+    {
+        QMessageBox::warning(this, tr("Input Error"), tr("Please enter a Virtual HUB Name."));
+        return;
+    }
+
+    m_client->createHub(*p, hubName, hubPwEdit->text(), onlineCheck->isChecked(),
+                        static_cast<quint32>(maxSessionSpin->value()));
+}
+
+void MainWindow::onToggleHubOnline()
+{
+    const auto *p = currentProfile();
+    if (!p || !m_sessions.value(p->id).connected)
+        return;
+
+    const QString hubName = selectedHubName();
+    if (hubName.isEmpty())
+        return;
+
+    const bool nextState = !selectedHubIsOnline();
+    m_client->setHubOnline(*p, hubName, nextState);
+}
+
+void MainWindow::onDeleteHub()
+{
+    const auto *p = currentProfile();
+    if (!p || !m_sessions.value(p->id).connected)
+        return;
+
+    const QString hubName = selectedHubName();
+    if (hubName.isEmpty())
+        return;
+
+    if (QMessageBox::warning(this, tr("Confirm Virtual HUB Deletion"),
+                             tr("Are you sure you want to permanently delete Virtual HUB \"%1\"?\n"
+                                "(All users and settings inside this HUB will be lost.)")
+                                 .arg(hubName),
+                             QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes)
+    {
+        m_client->deleteHub(*p, hubName);
+    }
+}
+
+void MainWindow::onManageHub()
+{
+    const auto *p = currentProfile();
+    if (!p || !m_sessions.value(p->id).connected)
+        return;
+
+    const QString hubName = selectedHubName();
+    if (hubName.isEmpty())
+        return;
+
+    HubManageDialog dlg(m_client, *p, hubName, this);
+    dlg.exec();
+
+    // Refresh HUB summary counts (users/sessions) after closing the dialog
+    m_client->fetchEnumHub(*p);
+}
+
+// ============================================================================
+// Server-Level Administration Dialog Slots
+// ============================================================================
+
+void MainWindow::onChangeServerPassword()
+{
+    const auto *p = currentProfile();
+    if (!p || !m_sessions.value(p->id).connected)
+        return;
+
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Change Server Admin Password"));
+    dlg.resize(380, 150);
+
+    auto *layout = new QVBoxLayout(&dlg);
+    auto *form   = new QFormLayout();
+
+    auto *pw1 = new QLineEdit();
+    pw1->setEchoMode(QLineEdit::Password);
+    auto *pw2 = new QLineEdit();
+    pw2->setEchoMode(QLineEdit::Password);
+
+    form->addRow(tr("New Password:"), pw1);
+    form->addRow(tr("Confirm Password:"), pw2);
+    layout->addLayout(form);
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    layout->addWidget(buttons);
+
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+
+    if (pw1->text() != pw2->text())
+    {
+        QMessageBox::warning(this, tr("Input Error"), tr("The confirmation password does not match."));
+        return;
+    }
+
+    if (pw1->text().isEmpty())
+    {
+        if (QMessageBox::warning(this, tr("Warning"),
+                                 tr("Are you sure you want to set an empty password?\nThis is not recommended for security."),
+                                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+        {
+            return;
+        }
+    }
+
+    m_client->setServerPassword(*p, pw1->text());
+}
+
+void MainWindow::onLocalBridgeSettings()
+{
+    const auto *p = currentProfile();
+    if (!p || !m_sessions.value(p->id).connected)
+        return;
+
+    LocalBridgeDialog dlg(m_client, *p, m_sessions.value(p->id).hubs, this);
+    dlg.exec();
+
+    // Refresh HUB summary (session/MAC table counts may change after bridge changes)
+    m_client->fetchEnumHub(*p);
+}
+
+void MainWindow::onProtocolSettings()
+{
+    const auto *p = currentProfile();
+    if (!p || !m_sessions.value(p->id).connected)
+        return;
+
+    ProtocolSettingsDialog dlg(m_client, *p, m_sessions.value(p->id).hubs, this);
+    dlg.exec();
+}
+
+void MainWindow::onCertAndDdnsSettings()
+{
+    const auto *p = currentProfile();
+    if (!p || !m_sessions.value(p->id).connected)
+        return;
+
+    ServerCertAndDdnsDialog dlg(m_client, *p, this);
+    dlg.exec();
+}
+
+void MainWindow::onConfigFileSettings()
+{
+    const auto *p = currentProfile();
+    if (!p || !m_sessions.value(p->id).connected)
+        return;
+
+    ConfigFileDialog dlg(m_client, *p, this);
+    dlg.exec();
+
+    m_client->fetchServerInfo(*p);
+    m_client->fetchEnumHub(*p);
+}
