@@ -1,0 +1,36 @@
+# Build directories
+build/
+build-*/
+cmake-build-*/
+
+# Compiled binaries and object files
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.exe
+qvpnsmgr
+
+# Qt / CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+compile_commands.json
+*_autogen/
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+
+# Compiled Qt Linguist translation binaries (if generated at build time)
+# ※ .ts ファイルは必ず残し、.qm のみ除外
+*.qm
+
+# IDE / Editor files
+.vscode/
+.idea/
+*.user
+*.autosave
+*~
+.DS_Store
