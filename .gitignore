@@ -3,6 +3,9 @@ build/
 build-*/
 cmake-build-*/
 
+# Temp
+document_temp/
+
 # Compiled binaries and object files
 *.o
 *.obj
