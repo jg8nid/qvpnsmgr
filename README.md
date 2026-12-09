@@ -4,12 +4,12 @@
 
 It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin API** over HTTP/HTTPS, providing a native desktop management experience on Linux, macOS, and Windows as a modern alternative to the Windows-only *SoftEther VPN Server Manager* (`vpnsmgr`).
 
-> **Current Version:** `0.1.0` (Initial Public Release)  
+> **Current Version:** `0.2.0` (2nd Public Release)  
 > **License:** Apache License 2.0
 
 ---
 
-## ✨ Features (v0.1.0)
+## ✨ Features (v0.2.0)
 
 ### Connection & Security Management
 * **Multi-Server Profile Management**: Save and organize multiple connection profiles supporting both **Server Admin Mode** and **Virtual HUB Admin Mode**.
@@ -32,11 +32,16 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 
 ### Virtual HUB Administration
 * **Virtual HUB Lifecycle**: Create, delete, and toggle Virtual HUBs between Online and Offline states.
-* **User Management**: Full CRUD support for Virtual HUB users across all 6 authentication methods (Anonymous, Password, User Certificate, Root Certificate, RADIUS, NT Domain), plus one-click client certificate & PKCS#12 (`.p12`) generation.
+* **Virtual HUB Properties**: Configure maximum concurrent sessions, HUB enumeration visibility, and Virtual HUB administrator passwords (`GetHub`, `SetHub`).
+* **Source IP Access Control Lists (ACL)**: Restrict VPN connections by source IP address and subnet mask (`GetAcList`, `SetAcList`).
+* **User Management**: Full CRUD support for Virtual HUB users across all 6 authentication methods (Anonymous, Password, User Certificate, Root Certificate, RADIUS, NT Domain), account expiration dates (`ExpireTime_dt`), and one-click client certificate & PKCS#12 (`.p12`) generation.
 * **Group Management**: Create, edit, and delete user groups.
+* **Security Policies**: Configure all 38 granular security policy rules for both users and groups.
 * **Active Session Monitoring**: Inspect active client/bridge sessions and forcefully disconnect sessions (`EnumSession`, `DeleteSession`).
 * **Authentication & CA Management**: Configure external RADIUS servers and manage trusted Root Certification Authorities (`.cer` / `.crt` / `.pem`).
 * **SecureNAT Configuration**: Enable or disable SecureNAT and configure the Virtual Host IP/MAC, Virtual NAT, and Virtual DHCP Server parameters.
+* **Packet Filtering (Access Lists)**: Manage IPv4/IPv6 packet filtering rules, network latency/packet-loss simulation, and HTTP redirection (`EnumAccess`, `SetAccessList`).
+* **Cascade Connections**: Create, edit, toggle Online/Offline, and monitor Site-to-Site VPN links between Virtual HUBs (`EnumLink`, `CreateLink`, `GetLink`, `SetLink`, `GetLinkStatus`).
 
 ---
 
@@ -49,18 +54,19 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
   * `Qt6::Widgets`
   * `Qt6::Network`
   * `Qt6::LinguistTools` (optional, for building `.qm` translation files)
+* **Library**: OpenSSL (including development headers)
 
 ### Installing Dependencies on Linux
 
 **RHEL / AlmaLinux / Rocky Linux / Fedora:**
 ```bash
-sudo dnf install cmake gcc-c++ qt6-qtbase-devel qt6-qttools-devel
+sudo dnf install cmake gcc-c++ qt6-qtbase-devel qt6-qttools-devel openssl-devel
 ```
 
 **Ubuntu / Debian:**
 ```bash
 sudo apt update
-sudo apt install cmake g++ qt6-base-dev qt6-tools-dev qt6-tools-dev-tools
+sudo apt install cmake g++ qt6-base-dev qt6-tools-dev qt6-tools-dev-tools libssl-dev
 ```
 
 ---
@@ -103,9 +109,7 @@ sudo cmake --install build
 ## 🗺️ Roadmap
 
 Planned features for upcoming releases toward parity with the Windows `vpnsmgr` client:
-* **Packet Filtering (Access Lists)** & network latency/packet-loss simulation rules
-* **Cascade Connections** (Site-to-Site VPN links between Virtual HUBs)
-* **User Expiration Dates & Security Policies**
+
 * **VPN Clustering Configuration** (Cluster Controller / Cluster Member management)
 * **Virtual Layer 3 Switches** (Virtual interfaces & static routing tables)
 * **MAC / IP Address Tables** inspection and management

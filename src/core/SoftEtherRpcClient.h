@@ -61,6 +61,8 @@ public:
                      const QString &realname,
                      const QString &note);
     void deleteGroup(const ServerProfile &profile, const QString &hubName, const QString &name);
+    void fetchGroup(const ServerProfile &profile, const QString &hubName, const QString &name);
+    void saveGroupFull(const ServerProfile &profile, bool isEdit, const GroupDetail &group);
 
     // --- Virtual HUB Session Management ---
     void fetchEnumSession(const ServerProfile &profile, const QString &hubName);
@@ -109,6 +111,24 @@ public:
     void fetchSecureNatStatus(const ServerProfile &profile, const QString &hubName);
     void saveSecureNatOption(const ServerProfile &profile, const QString &hubName, const SecureNatOption &opt);
 
+    // --- Virtual HUB Properties & Source IP Access Control List ---
+    void fetchHub(const ServerProfile &profile, const QString &hubName);
+    void saveHub(const ServerProfile &profile, const HubProperties &props);
+    void fetchAcList(const ServerProfile &profile, const QString &hubName);
+    void saveAcList(const ServerProfile &profile, const QString &hubName, const QList<AcListItem> &items);
+
+    // --- Virtual HUB Packet Filtering (Access List) ---
+    void fetchEnumAccess(const ServerProfile &profile, const QString &hubName);
+    void saveAccessList(const ServerProfile &profile, const QString &hubName, const QList<AccessListItem> &items);
+
+    // --- Virtual HUB Cascade Connection (Link) Management ---
+    void fetchEnumLink(const ServerProfile &profile, const QString &hubName);
+    void fetchLink(const ServerProfile &profile, const QString &hubName, const QString &accountName);
+    void saveLink(const ServerProfile &profile, bool isEdit, const LinkDetail &link);
+    void deleteLink(const ServerProfile &profile, const QString &hubName, const QString &accountName);
+    void setLinkOnline(const ServerProfile &profile, const QString &hubName, const QString &accountName, bool online);
+    void fetchLinkStatus(const ServerProfile &profile, const QString &hubName, const QString &accountName);
+
 signals:
     // --- General & Transport Signals ---
     void trustedFingerprintUpdated(const QString &profileId, const QString &newSha256);
@@ -131,6 +151,8 @@ signals:
 
     void enumSessionReceived(const QString &profileId, const QString &hubName, const QList<SessionSummary> &sessions);
     void sessionDeleted(const QString &profileId, const QString &hubName, const QString &sessionName);
+
+    void groupDetailReceived(const QString &profileId, const GroupDetail &group);
 
     // --- Local Bridge Signals ---
     void enumLocalBridgeReceived(const QString &profileId, const QList<LocalBridgeInfo> &bridges);
@@ -172,6 +194,22 @@ signals:
     void secureNatStatusChanged(const QString &profileId, const QString &hubName, bool enabled, const QString &modeSummary);
     void secureNatNotSupported(const QString &profileId, const QString &hubName);
     void secureNatOperationSucceeded(const QString &profileId, const QString &hubName, const QString &message);
+
+    // --- Virtual HUB Properties & Source IP ACL Signals ---
+    void hubPropertiesReceived(const QString &profileId, const QString &hubName, const HubProperties &props);
+    void hubPropertiesSaved(const QString &profileId, const QString &hubName);
+    void acListReceived(const QString &profileId, const QString &hubName, const QList<AcListItem> &items);
+    void acListSaved(const QString &profileId, const QString &hubName);
+
+    // --- Virtual HUB Packet Filtering Signals ---
+    void enumAccessReceived(const QString &profileId, const QString &hubName, const QList<AccessListItem> &items);
+    void accessListSaved(const QString &profileId, const QString &hubName);
+
+    // --- Virtual HUB Cascade Connection Signals ---
+    void enumLinkReceived(const QString &profileId, const QString &hubName, const QList<LinkSummary> &links);
+    void linkDetailReceived(const QString &profileId, const QString &hubName, const LinkDetail &detail);
+    void linkStatusReceived(const QString &profileId, const QString &hubName, const QString &accountName, const QString &statusSummary);
+    void linkOperationSucceeded(const QString &profileId, const QString &hubName, const QString &message);
 
 private:
     void callRpc(const ServerProfile &profile,
