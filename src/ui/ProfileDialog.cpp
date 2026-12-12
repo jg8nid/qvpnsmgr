@@ -48,6 +48,7 @@ ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
             : m_profile.trustedCertSha256);
     m_fingerprintLabel->setWordWrap(true);
     m_fingerprintLabel->setStyleSheet("font-family: monospace; font-size: 11px;");
+    m_fingerprintLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::MinimumExpanding);
 
     auto *clearFpBtn = new QPushButton(tr("Clear Trusted Certificate"));
     clearFpBtn->setEnabled(!m_profile.trustedCertSha256.isEmpty());
