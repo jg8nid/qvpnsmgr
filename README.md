@@ -2,20 +2,22 @@
 
 **qvpnsmgr** is an open-source, cross-platform GUI administration tool for **SoftEther VPN Server**, built with **Qt 6** and **C++20**.
 
-It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin API** over HTTP/HTTPS, providing a native desktop management experience on Linux, macOS, and Windows as a modern alternative to the Windows-only *SoftEther VPN Server Manager* (`vpnsmgr`).
+It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin API** over HTTP/HTTPS, providing a native desktop management experience on Linux, macOS, and Windows with **complete administrative feature parity** alongside the Windows-only *SoftEther VPN Server Manager* (`vpnsmgr`)—leaving no core server or Virtual HUB management functions unimplemented.
 
-> **Current Version:** `0.4.0`  
+> **Current Version:** `0.5.0`  
 > **License:** Apache License 2.0
 
 ---
 
 ## ✨ Features (v0.4.0)
 
-### Connection & Security Management
+`qvpnsmgr` implements the full administrative surface of SoftEther VPN Server's JSON-RPC Admin API, covering every server-wide and Virtual HUB configuration workflow without unimplemented placeholders.
+
+### Connection, Security & Internationalization
 * **Multi-Server Profile Management**: Save and organize multiple connection profiles supporting both **Server Admin Mode** and **Virtual HUB Admin Mode**.
 * **Client Connection Setting (`.vpn`) Import & Export**: Generate SoftEther VPN Client compatible `.vpn` connection files directly from server profiles or Virtual HUBs, and import existing `.vpn` files into connection profiles.
 * **TOFU (Trust On First Use) Certificate Verification**: Inspects and stores the SHA-256 fingerprint of self-signed server TLS certificates upon first connection and alerts you immediately if a certificate changes.
-* **Dynamic UI Localization**: Built-in runtime language switcher powered by Qt Linguist (`.qm` translation bundles).
+* **Full Internationalization (i18n) & Runtime Language Switching**: Built-in Qt Linguist localization supporting instant runtime UI switching between **English** and **Japanese** (with extensible `.ts` / `.qm` translation bundles embedded into the binary).
 
 ### Server-Wide Administration
 * **Server Overview & Detailed Statistics**: View product edition, version/build info, cluster mode, hostname, host OS details, and real-time server-wide traffic/resource statistics (`GetServerInfo`, `GetServerStatus`).
@@ -57,15 +59,29 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 
 ---
 
+## 🌐 Internationalization (i18n)
+
+`qvpnsmgr` is designed from the ground up with full Qt Linguist internationalization support:
+
+* **Supported Languages**: English (source default) and Japanese (`translations/qvpnsmgr_ja.ts`).
+* **Zero External Runtime Files Needed**: Compiled `.qm` translation catalogs are automatically bundled into the executable via Qt's resource system (`RESOURCE_PREFIX "/i18n"`), ensuring portable deployment without missing translation paths.
+* **Live Runtime Switching**: Switch languages on the fly from the UI without restarting the application; your preferred locale is persisted automatically.
+* **Adding a New Language**:
+  1. Add a new `.ts` file (e.g., `translations/qvpnsmgr_<lang>.ts`) to `qt_add_translations()` in `CMakeLists.txt`.
+  2. Update translation strings using `lupdate` (`cmake --build build --target update_translations`) and translate them with **Qt Linguist**.
+  3. Rebuild the project—`lrelease` will automatically compile and embed the `.qm` bundle.
+
+---
+
 ## 🛠️ Build Requirements
 
 * **Compiler**: C++20-compatible compiler (GCC 11+, Clang 14+, or MSVC 2022+)
-* **Build System**: CMake 3.16 or later
+* **Build System**: CMake 3.22 or later
 * **Framework**: Qt 6.2 or later with the following modules:
   * `Qt6::Core`
   * `Qt6::Widgets`
   * `Qt6::Network`
-  * `Qt6::LinguistTools` (optional, for building `.qm` translation files)
+  * `Qt6::LinguistTools` (for compiling `.ts` translation sources into `.qm` bundles)
 * **Library**: OpenSSL (including development headers)
 
 ### Installing Dependencies on Linux
