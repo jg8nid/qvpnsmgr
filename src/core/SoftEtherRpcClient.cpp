@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "SoftEtherRpcClient.h"
+#include "SoftEtherErrorTable.h"
 
 #include <QCryptographicHash>
 #include <QHostAddress>
@@ -275,7 +276,8 @@ void SoftEtherRpcClient::callRpc(const ServerProfile &profile,
             {
                 return; // Handled silently by caller
             }
-            emit rpcError(profileId, method, tr("RPC Error (%1): %2").arg(code).arg(msg));
+            const QString translatedMsg = translateSoftEtherError(code, msg);
+            emit rpcError(profileId, method, tr("RPC Error (%1): %2").arg(code).arg(translatedMsg));
             return;
         }
 

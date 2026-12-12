@@ -17,6 +17,9 @@ find_package(OpenSSL REQUIRED)
 # Application target and source files
 qt_add_executable(qvpnsmgr
     src/main.cpp
+    src/SoftEtherErrorTable.h
+    src/SoftEtherHubOptionTable.h
+
 
     # Core layer
     src/core/ServerProfile.h

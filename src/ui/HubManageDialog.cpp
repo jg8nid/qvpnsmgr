@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "HubManageDialog.h"
+#include "SoftEtherHubOptionTable.h"
 
 #include <QButtonGroup>
 #include <QComboBox>
@@ -3491,6 +3492,8 @@ void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
 
     auto itemsPtr = std::make_shared<QList<HubAdminOptionItem>>();
 
+    table->setWordWrap(true);
+
     auto populateTable = [table, itemsPtr, dlg]()
     {
         table->setRowCount(itemsPtr->size());
@@ -3508,12 +3511,15 @@ void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
             valEdit->setMaximumWidth(120);
             table->setCellWidget(row, 1, valEdit);
 
-            auto *descItem = new QTableWidgetItem(item.description);
+            const QString descText = translateSoftEtherHubOption(item.name, item.description);
+            auto *descItem = new QTableWidgetItem(descText);
             descItem->setFlags(descItem->flags() & ~Qt::ItemIsEditable);
-            descItem->setToolTip(item.description);
+            descItem->setToolTip(descText);
             table->setItem(row, 2, descItem);
         }
     };
+
+    table->resizeRowsToContents();
 
     connect(filterEdit, &QLineEdit::textChanged, dlg, [table](const QString &text)
             {
