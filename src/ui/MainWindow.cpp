@@ -2,13 +2,15 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "MainWindow.h"
-
+#include "LogViewerDialog.h"
 #include "ConfigFileDialog.h"
 #include "HubManageDialog.h"
 #include "LocalBridgeDialog.h"
 #include "ProfileDialog.h"
 #include "ProtocolSettingsDialog.h"
 #include "ServerCertAndDdnsDialog.h"
+#include "L3SwitchDialog.h"
+#include "ClusterAndSyslogDialog.h"
 
 #include <QActionGroup>
 #include <QCheckBox>
@@ -38,19 +40,19 @@
 
 namespace
 {
-// Creates a small circular status indicator icon for connection profile list items.
-QIcon makeStatusDotIcon(const QColor &color)
-{
-    QPixmap pm(12, 12);
-    pm.fill(Qt::transparent);
+    // Creates a small circular status indicator icon for connection profile list items.
+    QIcon makeStatusDotIcon(const QColor &color)
+    {
+        QPixmap pm(12, 12);
+        pm.fill(Qt::transparent);
 
-    QPainter painter(&pm);
-    painter.setRenderHint(QPainter::Antialiasing);
-    painter.setBrush(color);
-    painter.setPen(Qt::NoPen);
-    painter.drawEllipse(2, 2, 8, 8);
-    return QIcon(pm);
-}
+        QPainter painter(&pm);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setBrush(color);
+        painter.setPen(Qt::NoPen);
+        painter.drawEllipse(2, 2, 8, 8);
+        return QIcon(pm);
+    }
 } // namespace
 
 // ============================================================================
@@ -65,8 +67,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     // Menu bar (Dynamic language switcher populated from embedded Qt Linguist .qm files)
     auto *settingsMenu = menuBar()->addMenu(tr("&Settings"));
-    auto *langMenu     = settingsMenu->addMenu(tr("&Language"));
-    auto *langGroup    = new QActionGroup(this);
+    auto *langMenu = settingsMenu->addMenu(tr("&Language"));
+    auto *langGroup = new QActionGroup(this);
 
     QSettings appSettings("qvpnsmgr", "qvpnsmgr");
     const QString currentLang = appSettings.value("ui/language", "system").toString();
@@ -78,12 +80,11 @@ MainWindow::MainWindow(QWidget *parent)
         act->setChecked(currentLang == code);
         langGroup->addAction(act);
         connect(act, &QAction::triggered, this, [this, code]()
-        {
+                {
             QSettings s("qvpnsmgr", "qvpnsmgr");
             s.setValue("ui/language", code);
             QMessageBox::information(this, tr("Language Changed"),
-                                     tr("Please restart qvpnsmgr to apply the new language setting."));
-        });
+                                     tr("Please restart qvpnsmgr to apply the new language setting.")); });
     };
 
     addLangAction(tr("System Default"), "system");
@@ -133,9 +134,9 @@ MainWindow::MainWindow(QWidget *parent)
     toolbar->addAction(tr("Edit"), this, &MainWindow::onEditProfile);
     toolbar->addAction(tr("Delete"), this, &MainWindow::onDeleteProfile);
     toolbar->addSeparator();
-    m_connectAction    = toolbar->addAction(tr("Connect"), this, &MainWindow::onConnectSelected);
+    m_connectAction = toolbar->addAction(tr("Connect"), this, &MainWindow::onConnectSelected);
     m_disconnectAction = toolbar->addAction(tr("Disconnect"), this, &MainWindow::onDisconnectSelected);
-    m_refreshAction    = toolbar->addAction(tr("Refresh (F5)"), this, &MainWindow::onRefresh);
+    m_refreshAction = toolbar->addAction(tr("Refresh (F5)"), this, &MainWindow::onRefresh);
     m_refreshAction->setShortcut(QKeySequence::Refresh);
 
     // Main horizontal split layout
@@ -152,7 +153,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_profileList, &QListWidget::currentRowChanged, this, &MainWindow::onProfileSelectionChanged);
     connect(m_profileList, &QListWidget::itemDoubleClicked, this, &MainWindow::onConnectSelected);
     connect(m_profileList, &QListWidget::customContextMenuRequested, this, [this](const QPoint &pos)
-    {
+            {
         if (!m_profileList->itemAt(pos))
             return;
 
@@ -172,8 +173,7 @@ MainWindow::MainWindow(QWidget *parent)
         menu.addSeparator();
         menu.addAction(tr("Edit"), this, &MainWindow::onEditProfile);
         menu.addAction(tr("Delete"), this, &MainWindow::onDeleteProfile);
-        menu.exec(m_profileList->viewport()->mapToGlobal(pos));
-    });
+        menu.exec(m_profileList->viewport()->mapToGlobal(pos)); });
     leftLayout->addWidget(m_profileList);
 
     // Right pane: Server info box + Virtual HUB table + action buttons
@@ -181,7 +181,7 @@ MainWindow::MainWindow(QWidget *parent)
     auto *rightLayout = new QVBoxLayout(rightWidget);
     rightLayout->setContentsMargins(6, 6, 6, 6);
 
-    auto *infoBox    = new QGroupBox(tr("Server Information (GetServerInfo)"));
+    auto *infoBox = new QGroupBox(tr("Server Information (GetServerInfo)"));
     auto *infoLayout = new QHBoxLayout(infoBox);
     m_serverSummaryLabel = new QLabel(tr("Not connected (select a connection setting on the left and click Connect)."));
     m_serverSummaryLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
@@ -190,10 +190,14 @@ MainWindow::MainWindow(QWidget *parent)
 
     auto *serverBtnLayout = new QGridLayout();
     m_localBridgeBtn = new QPushButton(tr("Local Bridge Settings..."));
-    m_protocolBtn    = new QPushButton(tr("VPN Protocol Settings..."));
-    m_certDdnsBtn    = new QPushButton(tr("Cert && DDNS..."));
-    m_configFileBtn  = new QPushButton(tr("Config File..."));
-    m_changePwBtn    = new QPushButton(tr("Change Admin Password..."));
+    m_protocolBtn = new QPushButton(tr("VPN Protocol Settings..."));
+    m_certDdnsBtn = new QPushButton(tr("Cert && DDNS..."));
+    m_configFileBtn = new QPushButton(tr("Config File..."));
+    m_l3SwitchBtn = new QPushButton(tr("Layer 3 Switches..."));
+    m_clusterSyslogBtn = new QPushButton(tr("Cluster / Syslog..."));
+    m_serverStatusBtn = new QPushButton(tr("Server Status..."));
+    m_logViewerBtn = new QPushButton(tr("Log Files..."));
+    m_changePwBtn = new QPushButton(tr("Change Admin Password..."));
 
     m_localBridgeBtn->setEnabled(false);
     m_protocolBtn->setEnabled(false);
@@ -202,18 +206,26 @@ MainWindow::MainWindow(QWidget *parent)
     m_changePwBtn->setEnabled(false);
 
     connect(m_localBridgeBtn, &QPushButton::clicked, this, &MainWindow::onLocalBridgeSettings);
-    connect(m_protocolBtn,    &QPushButton::clicked, this, &MainWindow::onProtocolSettings);
-    connect(m_certDdnsBtn,    &QPushButton::clicked, this, &MainWindow::onCertAndDdnsSettings);
-    connect(m_configFileBtn,  &QPushButton::clicked, this, &MainWindow::onConfigFileSettings);
-    connect(m_changePwBtn,    &QPushButton::clicked, this, &MainWindow::onChangeServerPassword);
+    connect(m_protocolBtn, &QPushButton::clicked, this, &MainWindow::onProtocolSettings);
+    connect(m_certDdnsBtn, &QPushButton::clicked, this, &MainWindow::onCertAndDdnsSettings);
+    connect(m_configFileBtn, &QPushButton::clicked, this, &MainWindow::onConfigFileSettings);
+    connect(m_l3SwitchBtn, &QPushButton::clicked, this, &MainWindow::onL3SwitchSettings);
+    connect(m_clusterSyslogBtn, &QPushButton::clicked, this, &MainWindow::onClusterAndSyslogSettings);
+    connect(m_serverStatusBtn, &QPushButton::clicked, this, &MainWindow::onServerStatus);
+    connect(m_logViewerBtn, &QPushButton::clicked, this, &MainWindow::onLogViewer);
+    connect(m_changePwBtn, &QPushButton::clicked, this, &MainWindow::onChangeServerPassword);
 
     serverBtnLayout->addWidget(m_localBridgeBtn, 0, 0);
-    serverBtnLayout->addWidget(m_protocolBtn,    0, 1);
-    serverBtnLayout->addWidget(m_certDdnsBtn,    1, 0);
-    serverBtnLayout->addWidget(m_configFileBtn,  1, 1);
-    serverBtnLayout->addWidget(m_changePwBtn,    2, 0, 1, 2);
-    infoLayout->addLayout(serverBtnLayout);
+    serverBtnLayout->addWidget(m_protocolBtn, 0, 1);
+    serverBtnLayout->addWidget(m_certDdnsBtn, 1, 0);
+    serverBtnLayout->addWidget(m_configFileBtn, 1, 1);
+    serverBtnLayout->addWidget(m_l3SwitchBtn, 2, 0);
+    serverBtnLayout->addWidget(m_clusterSyslogBtn, 2, 1);
+    serverBtnLayout->addWidget(m_serverStatusBtn, 3, 0);
+    serverBtnLayout->addWidget(m_logViewerBtn, 3, 1);
+    serverBtnLayout->addWidget(m_changePwBtn, 4, 0, 1, 2);
 
+    infoLayout->addLayout(serverBtnLayout);
     rightLayout->addWidget(infoBox);
 
     // Virtual HUB header and action buttons
@@ -221,15 +233,15 @@ MainWindow::MainWindow(QWidget *parent)
     hubHeaderLayout->addWidget(new QLabel(QString("<b>%1</b>").arg(tr("Virtual HUBs (EnumHub)"))));
     hubHeaderLayout->addStretch();
 
-    m_manageHubBtn    = new QPushButton(tr("Manage Virtual HUB..."));
-    m_createHubBtn    = new QPushButton(tr("Create Virtual HUB..."));
+    m_manageHubBtn = new QPushButton(tr("Manage Virtual HUB..."));
+    m_createHubBtn = new QPushButton(tr("Create Virtual HUB..."));
     m_toggleOnlineBtn = new QPushButton(tr("Toggle Online / Offline"));
-    m_deleteHubBtn    = new QPushButton(tr("Delete"));
+    m_deleteHubBtn = new QPushButton(tr("Delete"));
 
-    connect(m_manageHubBtn,    &QPushButton::clicked, this, &MainWindow::onManageHub);
-    connect(m_createHubBtn,    &QPushButton::clicked, this, &MainWindow::onCreateHub);
+    connect(m_manageHubBtn, &QPushButton::clicked, this, &MainWindow::onManageHub);
+    connect(m_createHubBtn, &QPushButton::clicked, this, &MainWindow::onCreateHub);
     connect(m_toggleOnlineBtn, &QPushButton::clicked, this, &MainWindow::onToggleHubOnline);
-    connect(m_deleteHubBtn,    &QPushButton::clicked, this, &MainWindow::onDeleteHub);
+    connect(m_deleteHubBtn, &QPushButton::clicked, this, &MainWindow::onDeleteHub);
 
     hubHeaderLayout->addWidget(m_manageHubBtn);
     hubHeaderLayout->addWidget(m_createHubBtn);
@@ -238,10 +250,8 @@ MainWindow::MainWindow(QWidget *parent)
     rightLayout->addLayout(hubHeaderLayout);
 
     m_hubTable = new QTableWidget(0, 7);
-    m_hubTable->setHorizontalHeaderLabels({
-        tr("Virtual HUB Name"), tr("Status"), tr("Type"),
-        tr("Users"), tr("Groups"), tr("Sessions"), tr("MAC Tables")
-    });
+    m_hubTable->setHorizontalHeaderLabels({tr("Virtual HUB Name"), tr("Status"), tr("Type"),
+                                           tr("Users"), tr("Groups"), tr("Sessions"), tr("MAC Tables")});
     m_hubTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     m_hubTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_hubTable->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -260,7 +270,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_client->setCertVerifyCallback(
         [this](const ServerProfile &profile, const QSslCertificate &cert, const QString &sha256, bool isMismatch) -> bool
         {
-            const QString cn      = cert.subjectInfo(QSslCertificate::CommonName).join(", ");
+            const QString cn = cert.subjectInfo(QSslCertificate::CommonName).join(", ");
             const QString validTo = cert.expiryDate().toString(Qt::ISODate);
 
             const QString title = isMismatch
@@ -291,18 +301,17 @@ MainWindow::MainWindow(QWidget *parent)
     // RPC signal connections
     connect(m_client, &SoftEtherRpcClient::trustedFingerprintUpdated,
             this, [this](const QString &profileId, const QString &newSha256)
-    {
+            {
         if (auto *p = findProfileById(profileId))
         {
             p->trustedCertSha256 = newSha256;
             ProfileStore::saveAll(m_profiles);
             statusBar()->showMessage(tr("Saved server certificate SHA-256 fingerprint."), 4000);
-        }
-    });
+        } });
 
     connect(m_client, &SoftEtherRpcClient::serverPasswordChanged,
             this, [this](const QString &profileId, const QString &newPassword)
-    {
+            {
         if (auto *p = findProfileById(profileId))
         {
             p->adminPassword = newPassword;
@@ -311,22 +320,20 @@ MainWindow::MainWindow(QWidget *parent)
                                      tr("Server administrator password changed and local profile updated."));
             m_client->fetchServerInfo(*p);
             m_client->fetchEnumHub(*p);
-        }
-    });
+        } });
 
     connect(m_client, &SoftEtherRpcClient::hubOperationSucceeded,
             this, [this](const QString &profileId, const QString &message)
-    {
+            {
         statusBar()->showMessage(message, 4000);
         if (const auto *p = findProfileById(profileId))
         {
             m_client->fetchEnumHub(*p);
-        }
-    });
+        } });
 
     connect(m_client, &SoftEtherRpcClient::serverInfoReceived,
             this, [this](const QString &profileId, const ServerInfo &info)
-    {
+            {
         auto &session      = m_sessions[profileId];
         session.connected  = true;
         session.serverInfo = info;
@@ -337,12 +344,11 @@ MainWindow::MainWindow(QWidget *parent)
             renderSelectedServerView();
             statusBar()->showMessage(tr("Server information retrieved."), 3000);
         }
-        updateActionStates();
-    });
+        updateActionStates(); });
 
     connect(m_client, &SoftEtherRpcClient::enumHubReceived,
             this, [this](const QString &profileId, const QList<HubSummary> &hubs)
-    {
+            {
         auto &session     = m_sessions[profileId];
         session.connected = true;
         session.hubs      = hubs;
@@ -353,12 +359,11 @@ MainWindow::MainWindow(QWidget *parent)
             renderSelectedServerView();
             statusBar()->showMessage(tr("Retrieved %1 virtual HUB(s).").arg(hubs.size()), 3000);
         }
-        updateActionStates();
-    });
+        updateActionStates(); });
 
     connect(m_client, &SoftEtherRpcClient::rpcError,
             this, [this](const QString &profileId, const QString &method, const QString &err)
-    {
+            {
         // If initial connection failed before establishing session, keep it marked disconnected
         if (!m_sessions.value(profileId).serverInfo.has_value())
         {
@@ -367,8 +372,46 @@ MainWindow::MainWindow(QWidget *parent)
             updateActionStates();
         }
         statusBar()->showMessage(tr("Communication error occurred."), 5000);
-        QMessageBox::critical(this, tr("RPC Error (%1)").arg(method), err);
-    });
+        QMessageBox::critical(this, tr("RPC Error (%1)").arg(method), err); });
+
+    connect(m_client, &SoftEtherRpcClient::serverStatusReceived, this,
+            [this](const QString &profileId, const ServerStatusInfo &st)
+            {
+                const auto *prof = currentProfile();
+                if (!prof || prof->id != profileId)
+                    return;
+
+                auto formatMiB = [](quint64 bytes) -> QString
+                {
+                    return QString::number(bytes / (1024.0 * 1024.0), 'f', 1) + QStringLiteral(" MiB");
+                };
+
+                QStringList lines;
+                lines << tr("Server Start Time: %1").arg(st.startTime)
+                      << tr("Server Current Time: %1").arg(st.currentTime)
+                      << tr("TCP Connections: %1 (Local: %2, Remote: %3)")
+                             .arg(st.numTcpConnections)
+                             .arg(st.numTcpConnectionsLocal)
+                             .arg(st.numTcpConnectionsRemote)
+                      << tr("Virtual HUBs: %1 (Standalone: %2, Static: %3, Dynamic: %4)")
+                             .arg(st.numHubTotal)
+                             .arg(st.numHubStandalone)
+                             .arg(st.numHubStatic)
+                             .arg(st.numHubDynamic)
+                      << tr("Active Sessions: %1 (Local: %2, Remote: %3)")
+                             .arg(st.numSessionsTotal)
+                             .arg(st.numSessionsLocal)
+                             .arg(st.numSessionsRemote)
+                      << tr("Users / Groups: %1 / %2").arg(st.numUsers).arg(st.numGroups)
+                      << tr("MAC Tables / IP Tables: %1 / %2").arg(st.numMacTables).arg(st.numIpTables)
+                      << tr("Physical Memory (Used / Total): %1 / %2").arg(formatMiB(st.usedPhys), formatMiB(st.totalPhys))
+                      << tr("Virtual Memory (Used / Total): %1 / %2").arg(formatMiB(st.usedMemory), formatMiB(st.totalMemory))
+                      << QStringLiteral("---")
+                      << tr("Recv Unicast / Broadcast: %1 / %2 bytes").arg(st.recvUnicastBytes).arg(st.recvBroadcastBytes)
+                      << tr("Send Unicast / Broadcast: %1 / %2 bytes").arg(st.sendUnicastBytes).arg(st.sendBroadcastBytes);
+
+                QMessageBox::information(this, tr("Server Status - %1").arg(prof->name), lines.join(QLatin1Char('\n')));
+            });
 
     m_profiles = ProfileStore::loadAll();
     reloadProfileList();
@@ -389,7 +432,7 @@ void MainWindow::reloadProfileList()
     m_profileList->blockSignals(true);
     m_profileList->clear();
 
-    const QIcon onlineIcon  = makeStatusDotIcon(QColor("#2ecc71"));
+    const QIcon onlineIcon = makeStatusDotIcon(QColor("#2ecc71"));
     const QIcon offlineIcon = makeStatusDotIcon(QColor("#95a5a6"));
 
     for (const auto &p : m_profiles)
@@ -399,7 +442,7 @@ void MainWindow::reloadProfileList()
                                  ? tr("%1 (%2:%3) [Connected]").arg(p.name, p.host).arg(p.port)
                                  : QString("%1 (%2:%3)").arg(p.name, p.host).arg(p.port);
         auto *item = new QListWidgetItem(isConnected ? onlineIcon : offlineIcon, text);
-        QFont f    = item->font();
+        QFont f = item->font();
         f.setBold(isConnected);
         item->setFont(f);
         m_profileList->addItem(item);
@@ -468,24 +511,24 @@ void MainWindow::renderSelectedServerView()
     if (session.serverInfo.has_value())
     {
         const auto &info = *session.serverInfo;
-        QString typeStr  = tr("Standalone");
+        QString typeStr = tr("Standalone");
         if (info.serverType == 1)
             typeStr = tr("Cluster Controller");
         else if (info.serverType == 2)
             typeStr = tr("Cluster Member");
 
         m_serverSummaryLabel->setText(tr(
-            "<b>Product:</b> %1<br>"
-            "<b>Version:</b> %2 (%3)<br>"
-            "<b>Host Name:</b> %4 &nbsp;|&nbsp; <b>Server Mode:</b> %5<br>"
-            "<b>OS:</b> %6 (%7)")
-            .arg(info.serverProductName.toHtmlEscaped(),
-                 info.serverVersionString.toHtmlEscaped(),
-                 info.serverBuildInfoString.toHtmlEscaped(),
-                 info.serverHostName.toHtmlEscaped(),
-                 typeStr.toHtmlEscaped(),
-                 info.osProductName.toHtmlEscaped(),
-                 info.osVersion.toHtmlEscaped()));
+                                          "<b>Product:</b> %1<br>"
+                                          "<b>Version:</b> %2 (%3)<br>"
+                                          "<b>Host Name:</b> %4 &nbsp;|&nbsp; <b>Server Mode:</b> %5<br>"
+                                          "<b>OS:</b> %6 (%7)")
+                                          .arg(info.serverProductName.toHtmlEscaped(),
+                                               info.serverVersionString.toHtmlEscaped(),
+                                               info.serverBuildInfoString.toHtmlEscaped(),
+                                               info.serverHostName.toHtmlEscaped(),
+                                               typeStr.toHtmlEscaped(),
+                                               info.osProductName.toHtmlEscaped(),
+                                               info.osVersion.toHtmlEscaped()));
     }
     else
     {
@@ -496,8 +539,8 @@ void MainWindow::renderSelectedServerView()
     m_hubTable->setRowCount(hubs.size());
     for (int row = 0; row < hubs.size(); ++row)
     {
-        const auto &h       = hubs[row];
-        QString hubTypeStr  = tr("Standalone");
+        const auto &h = hubs[row];
+        QString hubTypeStr = tr("Standalone");
         if (h.hubType == 1)
             hubTypeStr = tr("Static Virtual HUB");
         else if (h.hubType == 2)
@@ -518,10 +561,10 @@ void MainWindow::renderSelectedServerView()
 
 void MainWindow::updateActionStates()
 {
-    const auto *p            = currentProfile();
-    const bool hasSelection  = (p != nullptr);
-    const bool connected     = hasSelection && m_sessions.value(p->id).connected;
-    const bool hubMode       = hasSelection && !p->hubName.isEmpty();
+    const auto *p = currentProfile();
+    const bool hasSelection = (p != nullptr);
+    const bool connected = hasSelection && m_sessions.value(p->id).connected;
+    const bool hubMode = hasSelection && !p->hubName.isEmpty();
     const bool hasHubSelected = !selectedHubName().isEmpty();
 
     m_connectAction->setEnabled(hasSelection && !connected);
@@ -538,6 +581,11 @@ void MainWindow::updateActionStates()
     m_protocolBtn->setEnabled(connected && !hubMode);
     m_certDdnsBtn->setEnabled(connected && !hubMode);
     m_configFileBtn->setEnabled(connected && !hubMode);
+
+    m_l3SwitchBtn->setEnabled(connected && !hubMode);
+    m_clusterSyslogBtn->setEnabled(connected && !hubMode);
+    m_serverStatusBtn->setEnabled(connected);
+    m_logViewerBtn->setEnabled(connected && !hubMode);
 }
 
 // ============================================================================
@@ -657,7 +705,7 @@ void MainWindow::onCreateHub()
     dlg.resize(400, 200);
 
     auto *layout = new QVBoxLayout(&dlg);
-    auto *form   = new QFormLayout();
+    auto *form = new QFormLayout();
 
     auto *hubNameEdit = new QLineEdit();
     hubNameEdit->setPlaceholderText(tr("e.g. VPN-HUB1"));
@@ -765,7 +813,7 @@ void MainWindow::onChangeServerPassword()
     dlg.resize(380, 150);
 
     auto *layout = new QVBoxLayout(&dlg);
-    auto *form   = new QFormLayout();
+    auto *form = new QFormLayout();
 
     auto *pw1 = new QLineEdit();
     pw1->setEchoMode(QLineEdit::Password);
@@ -847,4 +895,39 @@ void MainWindow::onConfigFileSettings()
 
     m_client->fetchServerInfo(*p);
     m_client->fetchEnumHub(*p);
+}
+
+void MainWindow::onL3SwitchSettings()
+{
+    const ServerProfile *prof = currentProfile();
+    if (!prof || !m_sessions.value(prof->id).connected)
+        return;
+    L3SwitchDialog dlg(m_client, *prof, m_sessions.value(prof->id).hubs, this);
+    dlg.exec();
+}
+
+void MainWindow::onClusterAndSyslogSettings()
+{
+    const ServerProfile *prof = currentProfile();
+    if (!prof || !m_sessions.value(prof->id).connected)
+        return;
+    ClusterAndSyslogDialog dlg(m_client, *prof, this);
+    dlg.exec();
+}
+
+void MainWindow::onServerStatus()
+{
+    const auto *prof = currentProfile();
+    if (!prof)
+        return;
+    m_client->fetchServerStatus(*prof);
+}
+
+void MainWindow::onLogViewer()
+{
+    const auto *prof = currentProfile();
+    if (!prof)
+        return;
+    LogViewerDialog dlg(m_client, *prof, this);
+    dlg.exec();
 }

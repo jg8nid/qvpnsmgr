@@ -25,9 +25,9 @@ private slots:
     void onUploadConfig();
 
 private:
-    SoftEtherRpcClient *m_client      = nullptr;
-    ServerProfile       m_profile;
-    QPushButton        *m_downloadBtn = nullptr;
-    QPushButton        *m_uploadBtn   = nullptr;
-    QLabel             *m_statusLabel = nullptr;
+    SoftEtherRpcClient *m_client = nullptr;
+    ServerProfile m_profile;
+    QPushButton *m_downloadBtn = nullptr;
+    QPushButton *m_uploadBtn = nullptr;
+    QLabel *m_statusLabel = nullptr;
 };

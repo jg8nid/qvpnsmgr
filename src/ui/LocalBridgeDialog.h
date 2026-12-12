@@ -33,19 +33,19 @@ private slots:
 
 private:
     SoftEtherRpcClient *m_client = nullptr;
-    ServerProfile       m_profile;
+    ServerProfile m_profile;
 
     // Active bridges table
     QTableWidget *m_bridgeTable = nullptr;
-    QPushButton  *m_deleteBtn   = nullptr;
+    QPushButton *m_deleteBtn = nullptr;
 
     // New bridge configuration controls
-    QComboBox    *m_hubCombo    = nullptr;
-    QRadioButton *m_nicRadio    = nullptr;
-    QRadioButton *m_tapRadio    = nullptr;
-    QComboBox    *m_nicCombo    = nullptr;
-    QLineEdit    *m_tapEdit     = nullptr;
-    QPushButton  *m_addBtn      = nullptr;
+    QComboBox *m_hubCombo = nullptr;
+    QRadioButton *m_nicRadio = nullptr;
+    QRadioButton *m_tapRadio = nullptr;
+    QComboBox *m_nicCombo = nullptr;
+    QLineEdit *m_tapEdit = nullptr;
+    QPushButton *m_addBtn = nullptr;
 
     // Footer status label
     QLabel *m_statusLabel = nullptr;

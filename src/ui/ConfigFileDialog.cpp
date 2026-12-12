@@ -71,7 +71,7 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
     // RPC signal connections
     connect(m_client, &SoftEtherRpcClient::configFileReceived,
             this, [this](const QString &profileId, const QString &fileName, const QByteArray &fileData)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
@@ -115,12 +115,11 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
         else
         {
             QMessageBox::critical(this, tr("File Error"), tr("Failed to write file: %1").arg(f.errorString()));
-        }
-    });
+        } });
 
     connect(m_client, &SoftEtherRpcClient::configFileUploaded,
             this, [this](const QString &profileId)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
@@ -131,12 +130,11 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
             tr("Configuration Uploaded"),
             tr("The configuration file has been uploaded and applied.\n"
                "If you changed the admin password, listening ports, or certificates, "
-               "please update your connection profile accordingly."));
-    });
+               "please update your connection profile accordingly.")); });
 
     connect(m_client, &SoftEtherRpcClient::rpcError,
             this, [this](const QString &profileId, const QString &method, const QString &)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
@@ -145,8 +143,7 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
             m_downloadBtn->setEnabled(true);
             m_uploadBtn->setEnabled(true);
             m_statusLabel->setText(tr("Operation failed."));
-        }
-    });
+        } });
 }
 
 void ConfigFileDialog::onDownloadConfig()

@@ -18,9 +18,9 @@
 // Runtime connection state and cached server metadata per profile.
 struct ServerSessionState
 {
-    bool                      connected = false;
+    bool connected = false;
     std::optional<ServerInfo> serverInfo;
-    QList<HubSummary>         hubs;
+    QList<HubSummary> hubs;
 };
 
 // Primary application window managing server connection profiles, Virtual HUBs, and server-wide dialogs.
@@ -54,6 +54,12 @@ private slots:
     void onCertAndDdnsSettings();
     void onConfigFileSettings();
 
+    void onL3SwitchSettings();
+    void onClusterAndSyslogSettings();
+
+    void onServerStatus();
+    void onLogViewer();
+
 private:
     void reloadProfileList();
     void renderSelectedServerView();
@@ -65,30 +71,37 @@ private:
     void updateActionStates();
 
     // Core client & state
-    SoftEtherRpcClient                *m_client = nullptr;
-    QList<ServerProfile>               m_profiles;
+    SoftEtherRpcClient *m_client = nullptr;
+    QList<ServerProfile> m_profiles;
     QHash<QString, ServerSessionState> m_sessions;
 
     // Toolbar actions
-    QAction *m_connectAction    = nullptr;
+    QAction *m_connectAction = nullptr;
     QAction *m_disconnectAction = nullptr;
-    QAction *m_refreshAction    = nullptr;
+    QAction *m_refreshAction = nullptr;
 
     // Profile list & server overview widgets
-    QListWidget  *m_profileList        = nullptr;
-    QLabel       *m_serverSummaryLabel = nullptr;
-    QTableWidget *m_hubTable           = nullptr;
+    QListWidget *m_profileList = nullptr;
+    QLabel *m_serverSummaryLabel = nullptr;
+    QTableWidget *m_hubTable = nullptr;
 
     // Virtual HUB action buttons
-    QPushButton *m_createHubBtn    = nullptr;
+    QPushButton *m_createHubBtn = nullptr;
     QPushButton *m_toggleOnlineBtn = nullptr;
-    QPushButton *m_deleteHubBtn    = nullptr;
-    QPushButton *m_manageHubBtn    = nullptr;
+    QPushButton *m_deleteHubBtn = nullptr;
+    QPushButton *m_manageHubBtn = nullptr;
 
     // Server-level administration buttons
-    QPushButton *m_changePwBtn    = nullptr;
+    QPushButton *m_changePwBtn = nullptr;
     QPushButton *m_localBridgeBtn = nullptr;
-    QPushButton *m_protocolBtn    = nullptr;
-    QPushButton *m_certDdnsBtn    = nullptr;
-    QPushButton *m_configFileBtn  = nullptr;
+    QPushButton *m_protocolBtn = nullptr;
+    QPushButton *m_certDdnsBtn = nullptr;
+    QPushButton *m_configFileBtn = nullptr;
+
+    // Layer 3 Switch and Clustering / Syslog dialogs
+    QPushButton *m_l3SwitchBtn = nullptr;
+    QPushButton *m_clusterSyslogBtn = nullptr;
+
+    QPushButton *m_serverStatusBtn = nullptr;
+    QPushButton *m_logViewerBtn = nullptr;
 };

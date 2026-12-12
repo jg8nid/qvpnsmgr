@@ -33,20 +33,20 @@ private slots:
 
 private:
     SoftEtherRpcClient *m_client = nullptr;
-    ServerProfile       m_profile;
-    QSslCertificate     m_currentCert;
+    ServerProfile m_profile;
+    QSslCertificate m_currentCert;
 
     // Certificate tab widgets
-    QLabel      *m_certDetailLabel = nullptr;
-    QPushButton *m_exportCertBtn   = nullptr;
+    QLabel *m_certDetailLabel = nullptr;
+    QPushButton *m_exportCertBtn = nullptr;
 
     // DDNS tab widgets
-    QLabel      *m_ddnsFqdnLabel    = nullptr;
-    QLabel      *m_ddnsIpv4Label    = nullptr;
-    QLabel      *m_ddnsIpv6Label    = nullptr;
-    QLineEdit   *m_ddnsNewHostEdit  = nullptr;
-    QLabel      *m_ddnsSuffixLabel  = nullptr;
-    QPushButton *m_changeHostBtn    = nullptr;
+    QLabel *m_ddnsFqdnLabel = nullptr;
+    QLabel *m_ddnsIpv4Label = nullptr;
+    QLabel *m_ddnsIpv6Label = nullptr;
+    QLineEdit *m_ddnsNewHostEdit = nullptr;
+    QLabel *m_ddnsSuffixLabel = nullptr;
+    QPushButton *m_changeHostBtn = nullptr;
 
     // Footer status label
     QLabel *m_statusLabel = nullptr;

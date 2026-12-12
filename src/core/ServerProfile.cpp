@@ -18,12 +18,12 @@ QList<ServerProfile> ProfileStore::loadAll()
         settings.setArrayIndex(i);
 
         ServerProfile p;
-        p.id                = settings.value("id").toString();
-        p.name              = settings.value("name").toString();
-        p.host              = settings.value("host").toString();
-        p.port              = static_cast<quint16>(settings.value("port", 5555).toUInt());
-        p.adminPassword     = settings.value("adminPassword").toString();
-        p.hubName           = settings.value("hubName").toString();
+        p.id = settings.value("id").toString();
+        p.name = settings.value("name").toString();
+        p.host = settings.value("host").toString();
+        p.port = static_cast<quint16>(settings.value("port", 5555).toUInt());
+        p.adminPassword = settings.value("adminPassword").toString();
+        p.hubName = settings.value("hubName").toString();
         p.trustedCertSha256 = settings.value("trustedCertSha256").toString();
         list.append(p);
     }

@@ -40,6 +40,12 @@ qt_add_executable(qvpnsmgr
     src/ui/ProtocolSettingsDialog.cpp
     src/ui/ServerCertAndDdnsDialog.h
     src/ui/ServerCertAndDdnsDialog.cpp
+    src/ui/L3SwitchDialog.h
+    src/ui/L3SwitchDialog.cpp
+    src/ui/ClusterAndSyslogDialog.h
+    src/ui/ClusterAndSyslogDialog.cpp
+    src/ui/LogViewerDialog.h
+    src/ui/LogViewerDialog.cpp
 )
 
 target_include_directories(qvpnsmgr PRIVATE src)

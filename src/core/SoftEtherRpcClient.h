@@ -129,6 +129,52 @@ public:
     void setLinkOnline(const ServerProfile &profile, const QString &hubName, const QString &accountName, bool online);
     void fetchLinkStatus(const ServerProfile &profile, const QString &hubName, const QString &accountName);
 
+    // --- Virtual Layer 3 Switch Management (Server-level) ---
+    void fetchEnumL3Switch(const ServerProfile &profile);
+    void addL3Switch(const ServerProfile &profile, const QString &name);
+    void deleteL3Switch(const ServerProfile &profile, const QString &name);
+    void startL3Switch(const ServerProfile &profile, const QString &name);
+    void stopL3Switch(const ServerProfile &profile, const QString &name);
+
+    void fetchEnumL3If(const ServerProfile &profile, const QString &switchName);
+    void addL3If(const ServerProfile &profile, const L3IfInfo &iface);
+    void deleteL3If(const ServerProfile &profile, const QString &switchName, const QString &hubName);
+
+    void fetchEnumL3Table(const ServerProfile &profile, const QString &switchName);
+    void addL3Table(const ServerProfile &profile, const L3TableEntry &entry);
+    void deleteL3Table(const ServerProfile &profile, const L3TableEntry &entry);
+
+    // --- Clustering / Farm Management (Server-level) ---
+    void fetchFarmSetting(const ServerProfile &profile);
+    void saveFarmSetting(const ServerProfile &profile, const FarmSetting &setting);
+    void fetchEnumFarmMember(const ServerProfile &profile);
+    void fetchFarmConnectionStatus(const ServerProfile &profile);
+
+    // --- Server Syslog & Virtual HUB Log Settings ---
+    void fetchSysLog(const ServerProfile &profile);
+    void saveSysLog(const ServerProfile &profile, const SysLogConfig &cfg);
+    void fetchHubLog(const ServerProfile &profile, const QString &hubName);
+    void saveHubLog(const ServerProfile &profile, const HubLogConfig &cfg);
+
+    // --- Virtual HUB MAC & IP Table Management ---
+    void fetchEnumMacTable(const ServerProfile &profile, const QString &hubName);
+    void deleteMacTable(const ServerProfile &profile, const QString &hubName, quint32 key);
+    void fetchEnumIpTable(const ServerProfile &profile, const QString &hubName);
+    void deleteIpTable(const ServerProfile &profile, const QString &hubName, quint32 key);
+
+    // --- SecureNAT NAT & DHCP Tables ---
+    void fetchEnumNat(const ServerProfile &profile, const QString &hubName);
+    void fetchEnumDhcp(const ServerProfile &profile, const QString &hubName);
+
+    // --- Detailed Status (Session / HUB / Server) ---
+    void fetchSessionStatus(const ServerProfile &profile, const QString &hubName, const QString &sessionName);
+    void fetchHubStatus(const ServerProfile &profile, const QString &hubName);
+    void fetchServerStatus(const ServerProfile &profile);
+
+    // --- Log File Browser & Download ---
+    void fetchEnumLogFile(const ServerProfile &profile);
+    void readLogFile(const ServerProfile &profile, const QString &serverName, const QString &filePath, quint32 offset);
+
 signals:
     // --- General & Transport Signals ---
     void trustedFingerprintUpdated(const QString &profileId, const QString &newSha256);
@@ -210,6 +256,45 @@ signals:
     void linkDetailReceived(const QString &profileId, const QString &hubName, const LinkDetail &detail);
     void linkStatusReceived(const QString &profileId, const QString &hubName, const QString &accountName, const QString &statusSummary);
     void linkOperationSucceeded(const QString &profileId, const QString &hubName, const QString &message);
+
+    // --- Virtual Layer 3 Switch Signals ---
+    void enumL3SwitchReceived(const QString &profileId, const QList<L3SwitchSummary> &switches);
+    void l3SwitchOperationSucceeded(const QString &profileId, const QString &message);
+    void enumL3IfReceived(const QString &profileId, const QString &switchName, const QList<L3IfInfo> &interfaces);
+    void l3IfOperationSucceeded(const QString &profileId, const QString &switchName, const QString &message);
+    void enumL3TableReceived(const QString &profileId, const QString &switchName, const QList<L3TableEntry> &tables);
+    void l3TableOperationSucceeded(const QString &profileId, const QString &switchName, const QString &message);
+
+    // --- Clustering / Farm Signals ---
+    void farmSettingReceived(const QString &profileId, const FarmSetting &setting);
+    void farmSettingSaved(const QString &profileId);
+    void enumFarmMemberReceived(const QString &profileId, const QList<FarmMemberInfo> &members);
+    void farmConnectionStatusReceived(const QString &profileId, const FarmConnectionStatus &status);
+
+    // --- Server Syslog & Virtual HUB Log Signals ---
+    void sysLogReceived(const QString &profileId, const SysLogConfig &cfg);
+    void sysLogSaved(const QString &profileId);
+    void hubLogReceived(const QString &profileId, const QString &hubName, const HubLogConfig &cfg);
+    void hubLogSaved(const QString &profileId, const QString &hubName);
+
+    // --- MAC & IP Table Signals ---
+    void enumMacTableReceived(const QString &profileId, const QString &hubName, const QList<MacTableEntry> &entries);
+    void macTableDeleted(const QString &profileId, const QString &hubName, quint32 key);
+    void enumIpTableReceived(const QString &profileId, const QString &hubName, const QList<IpTableEntry> &entries);
+    void ipTableDeleted(const QString &profileId, const QString &hubName, quint32 key);
+
+    // --- SecureNAT NAT & DHCP Table Signals ---
+    void enumNatReceived(const QString &profileId, const QString &hubName, const QList<NatTableEntry> &entries);
+    void enumDhcpReceived(const QString &profileId, const QString &hubName, const QList<DhcpLeaseEntry> &entries);
+
+    // --- Detailed Status Signals ---
+    void sessionStatusReceived(const QString &profileId, const SessionStatusInfo &status);
+    void hubStatusReceived(const QString &profileId, const HubStatusInfo &status);
+    void serverStatusReceived(const QString &profileId, const ServerStatusInfo &status);
+
+    // --- Log File Signals ---
+    void enumLogFileReceived(const QString &profileId, const QList<LogFileInfo> &files);
+    void logFileChunkReceived(const QString &profileId, const QString &filePath, quint32 offset, const QByteArray &data);
 
 private:
     void callRpc(const ServerProfile &profile,

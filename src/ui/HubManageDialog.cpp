@@ -3,12 +3,14 @@
 
 #include "HubManageDialog.h"
 
+#include <QButtonGroup>
 #include <QComboBox>
 #include <QDateTimeEdit>
 #include <QDialogButtonBox>
 #include <QFile>
 #include <QFileDialog>
 #include <QFormLayout>
+#include <QGridLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -19,8 +21,10 @@
 #include <QSpinBox>
 #include <QSslCertificate>
 #include <QStackedWidget>
+#include <QTabBar>
 #include <QTabWidget>
 #include <QTimeZone>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 #include <openssl/evp.h>
@@ -31,416 +35,416 @@
 
 namespace
 {
-QString authTypeLabel(quint32 authType)
-{
-    switch (authType)
+    QString authTypeLabel(quint32 authType)
     {
-    case 0:
-        return QObject::tr("Anonymous");
-    case 1:
-        return QObject::tr("Password");
-    case 2:
-        return QObject::tr("User Certificate");
-    case 3:
-        return QObject::tr("Root Certificate");
-    case 4:
-        return QObject::tr("RADIUS");
-    case 5:
-        return QObject::tr("NT Domain");
-    default:
-        return QObject::tr("Other (%1)").arg(authType);
-    }
-}
-
-struct GeneratedClientCert
-{
-    bool       ok = false;
-    QByteArray certDer;
-    QByteArray certPem;
-    QByteArray keyPem;
-    QByteArray pkcs12Der;
-    QString    errorString;
-};
-
-// Generates a self-signed X.509 v3 client certificate and RSA-2048 private key using OpenSSL 3.x APIs.
-GeneratedClientCert generateClientCertificate(const QString &commonName,
-                                              const QString &organization,
-                                              int validDays,
-                                              const QString &p12Password)
-{
-    GeneratedClientCert out;
-
-    EVP_PKEY_CTX *kctx = EVP_PKEY_CTX_new_id(EVP_PKEY_RSA, nullptr);
-    if (!kctx)
-    {
-        out.errorString = QStringLiteral("EVP_PKEY_CTX_new_id failed");
-        return out;
+        switch (authType)
+        {
+        case 0:
+            return QObject::tr("Anonymous");
+        case 1:
+            return QObject::tr("Password");
+        case 2:
+            return QObject::tr("User Certificate");
+        case 3:
+            return QObject::tr("Root Certificate");
+        case 4:
+            return QObject::tr("RADIUS");
+        case 5:
+            return QObject::tr("NT Domain");
+        default:
+            return QObject::tr("Other (%1)").arg(authType);
+        }
     }
 
-    EVP_PKEY *pkey = nullptr;
-    if (EVP_PKEY_keygen_init(kctx) <= 0 ||
-        EVP_PKEY_CTX_set_rsa_keygen_bits(kctx, 2048) <= 0 ||
-        EVP_PKEY_keygen(kctx, &pkey) <= 0)
+    struct GeneratedClientCert
     {
+        bool ok = false;
+        QByteArray certDer;
+        QByteArray certPem;
+        QByteArray keyPem;
+        QByteArray pkcs12Der;
+        QString errorString;
+    };
+
+    // Generates a self-signed X.509 v3 client certificate and RSA-2048 private key using OpenSSL 3.x APIs.
+    GeneratedClientCert generateClientCertificate(const QString &commonName,
+                                                  const QString &organization,
+                                                  int validDays,
+                                                  const QString &p12Password)
+    {
+        GeneratedClientCert out;
+
+        EVP_PKEY_CTX *kctx = EVP_PKEY_CTX_new_id(EVP_PKEY_RSA, nullptr);
+        if (!kctx)
+        {
+            out.errorString = QStringLiteral("EVP_PKEY_CTX_new_id failed");
+            return out;
+        }
+
+        EVP_PKEY *pkey = nullptr;
+        if (EVP_PKEY_keygen_init(kctx) <= 0 ||
+            EVP_PKEY_CTX_set_rsa_keygen_bits(kctx, 2048) <= 0 ||
+            EVP_PKEY_keygen(kctx, &pkey) <= 0)
+        {
+            EVP_PKEY_CTX_free(kctx);
+            out.errorString = QStringLiteral("RSA 2048 key generation failed");
+            return out;
+        }
         EVP_PKEY_CTX_free(kctx);
-        out.errorString = QStringLiteral("RSA 2048 key generation failed");
-        return out;
-    }
-    EVP_PKEY_CTX_free(kctx);
 
-    X509 *x509 = X509_new();
-    X509_set_version(x509, 2); // X.509 v3
+        X509 *x509 = X509_new();
+        X509_set_version(x509, 2); // X.509 v3
 
-    // Random 64-bit positive serial number
-    quint64 serial = 0;
-    RAND_bytes(reinterpret_cast<unsigned char *>(&serial), sizeof(serial));
-    serial &= 0x7FFFFFFFFFFFFFFFULL;
-    if (serial == 0)
-        serial = 1;
-    ASN1_INTEGER_set_uint64(X509_get_serialNumber(x509), serial);
+        // Random 64-bit positive serial number
+        quint64 serial = 0;
+        RAND_bytes(reinterpret_cast<unsigned char *>(&serial), sizeof(serial));
+        serial &= 0x7FFFFFFFFFFFFFFFULL;
+        if (serial == 0)
+            serial = 1;
+        ASN1_INTEGER_set_uint64(X509_get_serialNumber(x509), serial);
 
-    X509_gmtime_adj(X509_getm_notBefore(x509), 0);
-    X509_gmtime_adj(X509_getm_notAfter(x509), static_cast<long>(validDays) * 86400L);
-    X509_set_pubkey(x509, pkey);
+        X509_gmtime_adj(X509_getm_notBefore(x509), 0);
+        X509_gmtime_adj(X509_getm_notAfter(x509), static_cast<long>(validDays) * 86400L);
+        X509_set_pubkey(x509, pkey);
 
-    // OpenSSL 3.x: allocate a fresh X509_NAME instead of mutating X509_get_subject_name()
-    X509_NAME *name = X509_NAME_new();
-    const QByteArray cnUtf8 = commonName.toUtf8();
-    X509_NAME_add_entry_by_txt(name, "CN", MBSTRING_UTF8,
-                               reinterpret_cast<const unsigned char *>(cnUtf8.constData()), -1, -1, 0);
-    if (!organization.isEmpty())
-    {
-        const QByteArray orgUtf8 = organization.toUtf8();
-        X509_NAME_add_entry_by_txt(name, "O", MBSTRING_UTF8,
-                                   reinterpret_cast<const unsigned char *>(orgUtf8.constData()), -1, -1, 0);
-    }
-    X509_set_subject_name(x509, name);
-    X509_set_issuer_name(x509, name);
-    X509_NAME_free(name);
+        // OpenSSL 3.x: allocate a fresh X509_NAME instead of mutating X509_get_subject_name()
+        X509_NAME *name = X509_NAME_new();
+        const QByteArray cnUtf8 = commonName.toUtf8();
+        X509_NAME_add_entry_by_txt(name, "CN", MBSTRING_UTF8,
+                                   reinterpret_cast<const unsigned char *>(cnUtf8.constData()), -1, -1, 0);
+        if (!organization.isEmpty())
+        {
+            const QByteArray orgUtf8 = organization.toUtf8();
+            X509_NAME_add_entry_by_txt(name, "O", MBSTRING_UTF8,
+                                       reinterpret_cast<const unsigned char *>(orgUtf8.constData()), -1, -1, 0);
+        }
+        X509_set_subject_name(x509, name);
+        X509_set_issuer_name(x509, name);
+        X509_NAME_free(name);
 
-    if (X509_sign(x509, pkey, EVP_sha256()) <= 0)
-    {
+        if (X509_sign(x509, pkey, EVP_sha256()) <= 0)
+        {
+            X509_free(x509);
+            EVP_PKEY_free(pkey);
+            out.errorString = QStringLiteral("X509_sign failed");
+            return out;
+        }
+
+        // Export DER certificate for SoftEther UserX_bin parameter
+        unsigned char *derBuf = nullptr;
+        const int derLen = i2d_X509(x509, &derBuf);
+        if (derLen > 0 && derBuf)
+        {
+            out.certDer = QByteArray(reinterpret_cast<const char *>(derBuf), derLen);
+            OPENSSL_free(derBuf);
+        }
+
+        // Export PEM certificate & private key
+        BIO *certBio = BIO_new(BIO_s_mem());
+        PEM_write_bio_X509(certBio, x509);
+        BUF_MEM *certMem = nullptr;
+        BIO_get_mem_ptr(certBio, &certMem);
+        out.certPem = QByteArray(certMem->data, static_cast<int>(certMem->length));
+        BIO_free(certBio);
+
+        BIO *keyBio = BIO_new(BIO_s_mem());
+        PEM_write_bio_PrivateKey(keyBio, pkey, nullptr, nullptr, 0, nullptr, nullptr);
+        BUF_MEM *keyMem = nullptr;
+        BIO_get_mem_ptr(keyBio, &keyMem);
+        out.keyPem = QByteArray(keyMem->data, static_cast<int>(keyMem->length));
+        BIO_free(keyBio);
+
+        // Export PKCS#12 (.p12) bundle for client import
+        const QByteArray passUtf8 = p12Password.toUtf8();
+        PKCS12 *p12 = PKCS12_create(passUtf8.constData(), cnUtf8.constData(), pkey, x509, nullptr, 0, 0, 0, 0, 0);
+        if (p12)
+        {
+            BIO *p12Bio = BIO_new(BIO_s_mem());
+            i2d_PKCS12_bio(p12Bio, p12);
+            BUF_MEM *p12Mem = nullptr;
+            BIO_get_mem_ptr(p12Bio, &p12Mem);
+            out.pkcs12Der = QByteArray(p12Mem->data, static_cast<int>(p12Mem->length));
+            BIO_free(p12Bio);
+            PKCS12_free(p12);
+        }
+
         X509_free(x509);
         EVP_PKEY_free(pkey);
-        out.errorString = QStringLiteral("X509_sign failed");
+        out.ok = !out.certDer.isEmpty();
         return out;
     }
 
-    // Export DER certificate for SoftEther UserX_bin parameter
-    unsigned char *derBuf = nullptr;
-    const int derLen = i2d_X509(x509, &derBuf);
-    if (derLen > 0 && derBuf)
+    class PolicyEditorWidget : public QWidget
     {
-        out.certDer = QByteArray(reinterpret_cast<const char *>(derBuf), derLen);
-        OPENSSL_free(derBuf);
-    }
+    public:
+        explicit PolicyEditorWidget(const SecurityPolicy &initial, QWidget *parent = nullptr)
+            : QWidget(parent)
+        {
+            auto *rootLayout = new QVBoxLayout(this);
 
-    // Export PEM certificate & private key
-    BIO *certBio = BIO_new(BIO_s_mem());
-    PEM_write_bio_X509(certBio, x509);
-    BUF_MEM *certMem = nullptr;
-    BIO_get_mem_ptr(certBio, &certMem);
-    out.certPem = QByteArray(certMem->data, static_cast<int>(certMem->length));
-    BIO_free(certBio);
+            m_usePolicyCheck = new QCheckBox(QObject::tr("Enable Security Policy for this User / Group"));
+            m_usePolicyCheck->setChecked(initial.usePolicy);
+            rootLayout->addWidget(m_usePolicyCheck);
 
-    BIO *keyBio = BIO_new(BIO_s_mem());
-    PEM_write_bio_PrivateKey(keyBio, pkey, nullptr, nullptr, 0, nullptr, nullptr);
-    BUF_MEM *keyMem = nullptr;
-    BIO_get_mem_ptr(keyBio, &keyMem);
-    out.keyPem = QByteArray(keyMem->data, static_cast<int>(keyMem->length));
-    BIO_free(keyBio);
+            auto *scroll = new QScrollArea();
+            scroll->setWidgetResizable(true);
+            auto *container = new QWidget();
+            auto *form = new QFormLayout(container);
 
-    // Export PKCS#12 (.p12) bundle for client import
-    const QByteArray passUtf8 = p12Password.toUtf8();
-    PKCS12 *p12 = PKCS12_create(passUtf8.constData(), cnUtf8.constData(), pkey, x509, nullptr, 0, 0, 0, 0, 0);
-    if (p12)
-    {
-        BIO *p12Bio = BIO_new(BIO_s_mem());
-        i2d_PKCS12_bio(p12Bio, p12);
-        BUF_MEM *p12Mem = nullptr;
-        BIO_get_mem_ptr(p12Bio, &p12Mem);
-        out.pkcs12Der = QByteArray(p12Mem->data, static_cast<int>(p12Mem->length));
-        BIO_free(p12Bio);
-        PKCS12_free(p12);
-    }
+            m_accessCheck = new QCheckBox(QObject::tr("Allow VPN Access (Access)"));
+            m_ver3Check = new QCheckBox(QObject::tr("Enable SoftEther VPN 3.0/4.0 Policy Extensions (Ver3)"));
+            m_fixPasswordCheck = new QCheckBox(QObject::tr("Deny User from Changing Password (FixPassword)"));
+            m_noSavePasswordCheck = new QCheckBox(QObject::tr("Deny Client from Saving Password (NoSavePassword)"));
 
-    X509_free(x509);
-    EVP_PKEY_free(pkey);
-    out.ok = !out.certDer.isEmpty();
-    return out;
-}
+            m_accessCheck->setChecked(initial.access);
+            m_ver3Check->setChecked(true);
+            m_ver3Check->setEnabled(false);
+            m_ver3Check->setToolTip(QObject::tr("Always enabled by SoftEther VPN 4.x Server when Security Policy is active."));
+            m_fixPasswordCheck->setChecked(initial.fixPassword);
+            m_noSavePasswordCheck->setChecked(initial.noSavePassword);
 
-class PolicyEditorWidget : public QWidget
-{
-public:
-    explicit PolicyEditorWidget(const SecurityPolicy &initial, QWidget *parent = nullptr)
-        : QWidget(parent)
-    {
-        auto *rootLayout = new QVBoxLayout(this);
+            m_multiLoginsSpin = new QSpinBox();
+            m_multiLoginsSpin->setRange(0, 10000);
+            m_multiLoginsSpin->setSpecialValueText(QObject::tr("0 (Unlimited)"));
+            m_multiLoginsSpin->setValue(static_cast<int>(initial.multiLogins));
 
-        m_usePolicyCheck = new QCheckBox(QObject::tr("Enable Security Policy for this User / Group"));
-        m_usePolicyCheck->setChecked(initial.usePolicy);
-        rootLayout->addWidget(m_usePolicyCheck);
+            m_maxConnSpin = new QSpinBox();
+            m_maxConnSpin->setRange(1, 32);
+            m_maxConnSpin->setValue(static_cast<int>(initial.maxConnection > 0 ? initial.maxConnection : 32));
 
-        auto *scroll = new QScrollArea();
-        scroll->setWidgetResizable(true);
-        auto *container = new QWidget();
-        auto *form = new QFormLayout(container);
+            m_timeoutSpin = new QSpinBox();
+            m_timeoutSpin->setRange(5, 3600);
+            m_timeoutSpin->setSuffix(QObject::tr(" sec"));
+            m_timeoutSpin->setValue(static_cast<int>(initial.timeOut > 0 ? initial.timeOut : 20));
 
-        m_accessCheck         = new QCheckBox(QObject::tr("Allow VPN Access (Access)"));
-        m_ver3Check           = new QCheckBox(QObject::tr("Enable SoftEther VPN 3.0/4.0 Policy Extensions (Ver3)"));
-        m_fixPasswordCheck    = new QCheckBox(QObject::tr("Deny User from Changing Password (FixPassword)"));
-        m_noSavePasswordCheck = new QCheckBox(QObject::tr("Deny Client from Saving Password (NoSavePassword)"));
+            m_autoDiscSpin = new QSpinBox();
+            m_autoDiscSpin->setRange(0, 86400);
+            m_autoDiscSpin->setSpecialValueText(QObject::tr("0 (Disabled)"));
+            m_autoDiscSpin->setSuffix(QObject::tr(" sec"));
+            m_autoDiscSpin->setValue(static_cast<int>(initial.autoDisconnect));
 
-        m_accessCheck->setChecked(initial.access);
-        m_ver3Check->setChecked(true);
-        m_ver3Check->setEnabled(false);
-        m_ver3Check->setToolTip(QObject::tr("Always enabled by SoftEther VPN 4.x Server when Security Policy is active."));
-        m_fixPasswordCheck->setChecked(initial.fixPassword);
-        m_noSavePasswordCheck->setChecked(initial.noSavePassword);
+            m_maxUploadSpin = new QSpinBox();
+            m_maxUploadSpin->setRange(0, 1000000000);
+            m_maxUploadSpin->setSpecialValueText(QObject::tr("0 (Unlimited)"));
+            m_maxUploadSpin->setSuffix(QObject::tr(" bps"));
+            m_maxUploadSpin->setValue(static_cast<int>(initial.maxUpload));
 
-        m_multiLoginsSpin = new QSpinBox();
-        m_multiLoginsSpin->setRange(0, 10000);
-        m_multiLoginsSpin->setSpecialValueText(QObject::tr("0 (Unlimited)"));
-        m_multiLoginsSpin->setValue(static_cast<int>(initial.multiLogins));
+            m_maxDownloadSpin = new QSpinBox();
+            m_maxDownloadSpin->setRange(0, 1000000000);
+            m_maxDownloadSpin->setSpecialValueText(QObject::tr("0 (Unlimited)"));
+            m_maxDownloadSpin->setSuffix(QObject::tr(" bps"));
+            m_maxDownloadSpin->setValue(static_cast<int>(initial.maxDownload));
 
-        m_maxConnSpin = new QSpinBox();
-        m_maxConnSpin->setRange(1, 32);
-        m_maxConnSpin->setValue(static_cast<int>(initial.maxConnection > 0 ? initial.maxConnection : 32));
+            m_dhcpFilterCheck = new QCheckBox(QObject::tr("Filter All DHCPv4 Packets (DHCPFilter)"));
+            m_dhcpForceCheck = new QCheckBox(QObject::tr("Force DHCP-Assigned IPv4 Only (DHCPForce)"));
+            m_dhcpNoServerCheck = new QCheckBox(QObject::tr("Deny Acting as DHCPv4 Server (DHCPNoServer)"));
+            m_dhcpV6FilterCheck = new QCheckBox(QObject::tr("Filter All DHCPv6 Packets (DHCPv6Filter)"));
+            m_dhcpV6NoServerCheck = new QCheckBox(QObject::tr("Deny Acting as DHCPv6 Server (DHCPv6NoServer)"));
+            m_checkIpCheck = new QCheckBox(QObject::tr("Deny IPv4 Spoofing (CheckIP)"));
+            m_checkIpv6Check = new QCheckBox(QObject::tr("Deny IPv6 Spoofing (CheckIPv6)"));
+            m_checkMacCheck = new QCheckBox(QObject::tr("Deny MAC Spoofing (CheckMac)"));
+            m_arpDhcpOnlyCheck = new QCheckBox(QObject::tr("Allow ARP / DHCP Packets Only (ArpDhcpOnly)"));
 
-        m_timeoutSpin = new QSpinBox();
-        m_timeoutSpin->setRange(5, 3600);
-        m_timeoutSpin->setSuffix(QObject::tr(" sec"));
-        m_timeoutSpin->setValue(static_cast<int>(initial.timeOut > 0 ? initial.timeOut : 20));
+            m_dhcpFilterCheck->setChecked(initial.dhcpFilter);
+            m_dhcpForceCheck->setChecked(initial.dhcpForce);
+            m_dhcpNoServerCheck->setChecked(initial.dhcpNoServer);
+            m_dhcpV6FilterCheck->setChecked(initial.dhcpV6Filter);
+            m_dhcpV6NoServerCheck->setChecked(initial.dhcpV6NoServer);
+            m_checkIpCheck->setChecked(initial.checkIp);
+            m_checkIpv6Check->setChecked(initial.checkIpv6);
+            m_checkMacCheck->setChecked(initial.checkMac);
+            m_arpDhcpOnlyCheck->setChecked(initial.arpDhcpOnly);
 
-        m_autoDiscSpin = new QSpinBox();
-        m_autoDiscSpin->setRange(0, 86400);
-        m_autoDiscSpin->setSpecialValueText(QObject::tr("0 (Disabled)"));
-        m_autoDiscSpin->setSuffix(QObject::tr(" sec"));
-        m_autoDiscSpin->setValue(static_cast<int>(initial.autoDisconnect));
+            m_maxIpSpin = new QSpinBox();
+            m_maxIpSpin->setRange(0, 10000);
+            m_maxIpSpin->setSpecialValueText(QObject::tr("0 (Unlimited)"));
+            m_maxIpSpin->setValue(static_cast<int>(initial.maxIp));
 
-        m_maxUploadSpin = new QSpinBox();
-        m_maxUploadSpin->setRange(0, 1000000000);
-        m_maxUploadSpin->setSpecialValueText(QObject::tr("0 (Unlimited)"));
-        m_maxUploadSpin->setSuffix(QObject::tr(" bps"));
-        m_maxUploadSpin->setValue(static_cast<int>(initial.maxUpload));
+            m_maxIpv6Spin = new QSpinBox();
+            m_maxIpv6Spin->setRange(0, 10000);
+            m_maxIpv6Spin->setSpecialValueText(QObject::tr("0 (Unlimited)"));
+            m_maxIpv6Spin->setValue(static_cast<int>(initial.maxIpv6));
 
-        m_maxDownloadSpin = new QSpinBox();
-        m_maxDownloadSpin->setRange(0, 1000000000);
-        m_maxDownloadSpin->setSpecialValueText(QObject::tr("0 (Unlimited)"));
-        m_maxDownloadSpin->setSuffix(QObject::tr(" bps"));
-        m_maxDownloadSpin->setValue(static_cast<int>(initial.maxDownload));
+            m_maxMacSpin = new QSpinBox();
+            m_maxMacSpin->setRange(0, 10000);
+            m_maxMacSpin->setSpecialValueText(QObject::tr("0 (Unlimited)"));
+            m_maxMacSpin->setValue(static_cast<int>(initial.maxMac));
 
-        m_dhcpFilterCheck     = new QCheckBox(QObject::tr("Filter All DHCPv4 Packets (DHCPFilter)"));
-        m_dhcpForceCheck      = new QCheckBox(QObject::tr("Force DHCP-Assigned IPv4 Only (DHCPForce)"));
-        m_dhcpNoServerCheck   = new QCheckBox(QObject::tr("Deny Acting as DHCPv4 Server (DHCPNoServer)"));
-        m_dhcpV6FilterCheck   = new QCheckBox(QObject::tr("Filter All DHCPv6 Packets (DHCPv6Filter)"));
-        m_dhcpV6NoServerCheck = new QCheckBox(QObject::tr("Deny Acting as DHCPv6 Server (DHCPv6NoServer)"));
-        m_checkIpCheck        = new QCheckBox(QObject::tr("Deny IPv4 Spoofing (CheckIP)"));
-        m_checkIpv6Check      = new QCheckBox(QObject::tr("Deny IPv6 Spoofing (CheckIPv6)"));
-        m_checkMacCheck       = new QCheckBox(QObject::tr("Deny MAC Spoofing (CheckMac)"));
-        m_arpDhcpOnlyCheck    = new QCheckBox(QObject::tr("Allow ARP / DHCP Packets Only (ArpDhcpOnly)"));
+            m_noBridgeCheck = new QCheckBox(QObject::tr("Deny Bridge Operation (NoBridge)"));
+            m_noRoutingCheck = new QCheckBox(QObject::tr("Deny IPv4 Routing (NoRouting)"));
+            m_noRoutingV6Check = new QCheckBox(QObject::tr("Deny IPv6 Routing (NoRoutingV6)"));
+            m_noServerCheck = new QCheckBox(QObject::tr("Deny Acting as IPv4 Server (NoServer)"));
+            m_noServerV6Check = new QCheckBox(QObject::tr("Deny Acting as IPv6 Server (NoServerV6)"));
+            m_privacyCheck = new QCheckBox(QObject::tr("Privacy Filter: Block Client-to-Client Traffic (PrivacyFilter)"));
+            m_monitorCheck = new QCheckBox(QObject::tr("Allow Monitoring Mode (MonitorPort)"));
+            m_noBcastLimCheck = new QCheckBox(QObject::tr("Disable Broadcast Limiter (NoBroadcastLimiter)"));
+            m_noQosCheck = new QCheckBox(QObject::tr("Disable VoIP / QoS (NoQoS)"));
 
-        m_dhcpFilterCheck->setChecked(initial.dhcpFilter);
-        m_dhcpForceCheck->setChecked(initial.dhcpForce);
-        m_dhcpNoServerCheck->setChecked(initial.dhcpNoServer);
-        m_dhcpV6FilterCheck->setChecked(initial.dhcpV6Filter);
-        m_dhcpV6NoServerCheck->setChecked(initial.dhcpV6NoServer);
-        m_checkIpCheck->setChecked(initial.checkIp);
-        m_checkIpv6Check->setChecked(initial.checkIpv6);
-        m_checkMacCheck->setChecked(initial.checkMac);
-        m_arpDhcpOnlyCheck->setChecked(initial.arpDhcpOnly);
+            m_noBridgeCheck->setChecked(initial.noBridge);
+            m_noRoutingCheck->setChecked(initial.noRouting);
+            m_noRoutingV6Check->setChecked(initial.noRoutingV6);
+            m_noServerCheck->setChecked(initial.noServer);
+            m_noServerV6Check->setChecked(initial.noServerV6);
+            m_privacyCheck->setChecked(initial.privacyFilter);
+            m_monitorCheck->setChecked(initial.monitorPort);
+            m_noBcastLimCheck->setChecked(initial.noBroadcastLimiter);
+            m_noQosCheck->setChecked(initial.noQoS);
 
-        m_maxIpSpin = new QSpinBox();
-        m_maxIpSpin->setRange(0, 10000);
-        m_maxIpSpin->setSpecialValueText(QObject::tr("0 (Unlimited)"));
-        m_maxIpSpin->setValue(static_cast<int>(initial.maxIp));
+            m_vlanSpin = new QSpinBox();
+            m_vlanSpin->setRange(0, 4095);
+            m_vlanSpin->setSpecialValueText(QObject::tr("0 (Disabled)"));
+            m_vlanSpin->setValue(static_cast<int>(initial.vlanId));
 
-        m_maxIpv6Spin = new QSpinBox();
-        m_maxIpv6Spin->setRange(0, 10000);
-        m_maxIpv6Spin->setSpecialValueText(QObject::tr("0 (Unlimited)"));
-        m_maxIpv6Spin->setValue(static_cast<int>(initial.maxIpv6));
+            m_filterIpv4Check = new QCheckBox(QObject::tr("Filter All IPv4 Packets (FilterIPv4)"));
+            m_filterIpv6Check = new QCheckBox(QObject::tr("Filter All IPv6 Packets (FilterIPv6)"));
+            m_filterNonIpCheck = new QCheckBox(QObject::tr("Filter All Non-IP Packets (FilterNonIP)"));
+            m_raFilterCheck = new QCheckBox(QObject::tr("Filter IPv6 Router Advertisements (RAFilter)"));
+            m_rsRaFilterCheck = new QCheckBox(QObject::tr("Filter IPv6 RS and RA Packets (RSandRAFilter)"));
+            m_noIpv6RaCheck = new QCheckBox(QObject::tr("Remove Default Router in IPv6 RA (NoIPv6DefaultRouterInRA)"));
+            m_noIpv6RaV6Check = new QCheckBox(QObject::tr("Remove Default Router in RA when IPv6 Used"));
 
-        m_maxMacSpin = new QSpinBox();
-        m_maxMacSpin->setRange(0, 10000);
-        m_maxMacSpin->setSpecialValueText(QObject::tr("0 (Unlimited)"));
-        m_maxMacSpin->setValue(static_cast<int>(initial.maxMac));
+            m_filterIpv4Check->setChecked(initial.filterIpv4);
+            m_filterIpv6Check->setChecked(initial.filterIpv6);
+            m_filterNonIpCheck->setChecked(initial.filterNonIp);
+            m_raFilterCheck->setChecked(initial.raFilter);
+            m_rsRaFilterCheck->setChecked(initial.rsAndRaFilter);
+            m_noIpv6RaCheck->setChecked(initial.noIpv6DefaultRouterInRa);
+            m_noIpv6RaV6Check->setChecked(initial.noIpv6DefaultRouterInRaWhenIpv6);
 
-        m_noBridgeCheck    = new QCheckBox(QObject::tr("Deny Bridge Operation (NoBridge)"));
-        m_noRoutingCheck   = new QCheckBox(QObject::tr("Deny IPv4 Routing (NoRouting)"));
-        m_noRoutingV6Check = new QCheckBox(QObject::tr("Deny IPv6 Routing (NoRoutingV6)"));
-        m_noServerCheck    = new QCheckBox(QObject::tr("Deny Acting as IPv4 Server (NoServer)"));
-        m_noServerV6Check  = new QCheckBox(QObject::tr("Deny Acting as IPv6 Server (NoServerV6)"));
-        m_privacyCheck     = new QCheckBox(QObject::tr("Privacy Filter: Block Client-to-Client Traffic (PrivacyFilter)"));
-        m_monitorCheck     = new QCheckBox(QObject::tr("Allow Monitoring Mode (MonitorPort)"));
-        m_noBcastLimCheck  = new QCheckBox(QObject::tr("Disable Broadcast Limiter (NoBroadcastLimiter)"));
-        m_noQosCheck       = new QCheckBox(QObject::tr("Disable VoIP / QoS (NoQoS)"));
+            form->addRow(QString(), m_accessCheck);
+            form->addRow(QString(), m_ver3Check);
+            form->addRow(QString(), m_fixPasswordCheck);
+            form->addRow(QString(), m_noSavePasswordCheck);
+            form->addRow(QObject::tr("Max Concurrent Logins:"), m_multiLoginsSpin);
+            form->addRow(QObject::tr("Max TCP Connections:"), m_maxConnSpin);
+            form->addRow(QObject::tr("Communication Timeout:"), m_timeoutSpin);
+            form->addRow(QObject::tr("Auto Disconnect Idle:"), m_autoDiscSpin);
+            form->addRow(QObject::tr("Upload Bandwidth Limit:"), m_maxUploadSpin);
+            form->addRow(QObject::tr("Download Bandwidth Limit:"), m_maxDownloadSpin);
+            form->addRow(QString(), m_dhcpFilterCheck);
+            form->addRow(QString(), m_dhcpForceCheck);
+            form->addRow(QString(), m_dhcpNoServerCheck);
+            form->addRow(QString(), m_dhcpV6FilterCheck);
+            form->addRow(QString(), m_dhcpV6NoServerCheck);
+            form->addRow(QString(), m_checkIpCheck);
+            form->addRow(QString(), m_checkIpv6Check);
+            form->addRow(QString(), m_checkMacCheck);
+            form->addRow(QString(), m_arpDhcpOnlyCheck);
+            form->addRow(QObject::tr("Max IPv4 Addresses:"), m_maxIpSpin);
+            form->addRow(QObject::tr("Max IPv6 Addresses:"), m_maxIpv6Spin);
+            form->addRow(QObject::tr("Max MAC Addresses:"), m_maxMacSpin);
+            form->addRow(QString(), m_noBridgeCheck);
+            form->addRow(QString(), m_noRoutingCheck);
+            form->addRow(QString(), m_noRoutingV6Check);
+            form->addRow(QString(), m_noServerCheck);
+            form->addRow(QString(), m_noServerV6Check);
+            form->addRow(QString(), m_privacyCheck);
+            form->addRow(QString(), m_monitorCheck);
+            form->addRow(QString(), m_noBcastLimCheck);
+            form->addRow(QString(), m_noQosCheck);
+            form->addRow(QObject::tr("Force VLAN ID (IEEE 802.1Q):"), m_vlanSpin);
+            form->addRow(QString(), m_filterIpv4Check);
+            form->addRow(QString(), m_filterIpv6Check);
+            form->addRow(QString(), m_filterNonIpCheck);
+            form->addRow(QString(), m_raFilterCheck);
+            form->addRow(QString(), m_rsRaFilterCheck);
+            form->addRow(QString(), m_noIpv6RaCheck);
+            form->addRow(QString(), m_noIpv6RaV6Check);
 
-        m_noBridgeCheck->setChecked(initial.noBridge);
-        m_noRoutingCheck->setChecked(initial.noRouting);
-        m_noRoutingV6Check->setChecked(initial.noRoutingV6);
-        m_noServerCheck->setChecked(initial.noServer);
-        m_noServerV6Check->setChecked(initial.noServerV6);
-        m_privacyCheck->setChecked(initial.privacyFilter);
-        m_monitorCheck->setChecked(initial.monitorPort);
-        m_noBcastLimCheck->setChecked(initial.noBroadcastLimiter);
-        m_noQosCheck->setChecked(initial.noQoS);
+            scroll->setWidget(container);
+            scroll->setEnabled(initial.usePolicy);
+            connect(m_usePolicyCheck, &QCheckBox::toggled, scroll, &QScrollArea::setEnabled);
+            rootLayout->addWidget(scroll);
+        }
 
-        m_vlanSpin = new QSpinBox();
-        m_vlanSpin->setRange(0, 4095);
-        m_vlanSpin->setSpecialValueText(QObject::tr("0 (Disabled)"));
-        m_vlanSpin->setValue(static_cast<int>(initial.vlanId));
+        SecurityPolicy policy() const
+        {
+            SecurityPolicy p;
+            p.usePolicy = m_usePolicyCheck->isChecked();
+            p.access = m_accessCheck->isChecked();
+            p.ver3 = m_ver3Check->isChecked();
+            p.fixPassword = m_fixPasswordCheck->isChecked();
+            p.noSavePassword = m_noSavePasswordCheck->isChecked();
+            p.multiLogins = static_cast<quint32>(m_multiLoginsSpin->value());
+            p.maxConnection = static_cast<quint32>(m_maxConnSpin->value());
+            p.timeOut = static_cast<quint32>(m_timeoutSpin->value());
+            p.autoDisconnect = static_cast<quint32>(m_autoDiscSpin->value());
+            p.maxUpload = static_cast<quint32>(m_maxUploadSpin->value());
+            p.maxDownload = static_cast<quint32>(m_maxDownloadSpin->value());
+            p.dhcpFilter = m_dhcpFilterCheck->isChecked();
+            p.dhcpForce = m_dhcpForceCheck->isChecked();
+            p.dhcpNoServer = m_dhcpNoServerCheck->isChecked();
+            p.dhcpV6Filter = m_dhcpV6FilterCheck->isChecked();
+            p.dhcpV6NoServer = m_dhcpV6NoServerCheck->isChecked();
+            p.checkIp = m_checkIpCheck->isChecked();
+            p.checkIpv6 = m_checkIpv6Check->isChecked();
+            p.checkMac = m_checkMacCheck->isChecked();
+            p.arpDhcpOnly = m_arpDhcpOnlyCheck->isChecked();
+            p.maxIp = static_cast<quint32>(m_maxIpSpin->value());
+            p.maxIpv6 = static_cast<quint32>(m_maxIpv6Spin->value());
+            p.maxMac = static_cast<quint32>(m_maxMacSpin->value());
+            p.noBridge = m_noBridgeCheck->isChecked();
+            p.noRouting = m_noRoutingCheck->isChecked();
+            p.noRoutingV6 = m_noRoutingV6Check->isChecked();
+            p.noServer = m_noServerCheck->isChecked();
+            p.noServerV6 = m_noServerV6Check->isChecked();
+            p.privacyFilter = m_privacyCheck->isChecked();
+            p.monitorPort = m_monitorCheck->isChecked();
+            p.noBroadcastLimiter = m_noBcastLimCheck->isChecked();
+            p.noQoS = m_noQosCheck->isChecked();
+            p.vlanId = static_cast<quint32>(m_vlanSpin->value());
+            p.filterIpv4 = m_filterIpv4Check->isChecked();
+            p.filterIpv6 = m_filterIpv6Check->isChecked();
+            p.filterNonIp = m_filterNonIpCheck->isChecked();
+            p.raFilter = m_raFilterCheck->isChecked();
+            p.rsAndRaFilter = m_rsRaFilterCheck->isChecked();
+            p.noIpv6DefaultRouterInRa = m_noIpv6RaCheck->isChecked();
+            p.noIpv6DefaultRouterInRaWhenIpv6 = m_noIpv6RaV6Check->isChecked();
+            return p;
+        }
 
-        m_filterIpv4Check  = new QCheckBox(QObject::tr("Filter All IPv4 Packets (FilterIPv4)"));
-        m_filterIpv6Check  = new QCheckBox(QObject::tr("Filter All IPv6 Packets (FilterIPv6)"));
-        m_filterNonIpCheck = new QCheckBox(QObject::tr("Filter All Non-IP Packets (FilterNonIP)"));
-        m_raFilterCheck    = new QCheckBox(QObject::tr("Filter IPv6 Router Advertisements (RAFilter)"));
-        m_rsRaFilterCheck  = new QCheckBox(QObject::tr("Filter IPv6 RS and RA Packets (RSandRAFilter)"));
-        m_noIpv6RaCheck    = new QCheckBox(QObject::tr("Remove Default Router in IPv6 RA (NoIPv6DefaultRouterInRA)"));
-        m_noIpv6RaV6Check  = new QCheckBox(QObject::tr("Remove Default Router in RA when IPv6 Used"));
-
-        m_filterIpv4Check->setChecked(initial.filterIpv4);
-        m_filterIpv6Check->setChecked(initial.filterIpv6);
-        m_filterNonIpCheck->setChecked(initial.filterNonIp);
-        m_raFilterCheck->setChecked(initial.raFilter);
-        m_rsRaFilterCheck->setChecked(initial.rsAndRaFilter);
-        m_noIpv6RaCheck->setChecked(initial.noIpv6DefaultRouterInRa);
-        m_noIpv6RaV6Check->setChecked(initial.noIpv6DefaultRouterInRaWhenIpv6);
-
-        form->addRow(QString(), m_accessCheck);
-        form->addRow(QString(), m_ver3Check);
-        form->addRow(QString(), m_fixPasswordCheck);
-        form->addRow(QString(), m_noSavePasswordCheck);
-        form->addRow(QObject::tr("Max Concurrent Logins:"), m_multiLoginsSpin);
-        form->addRow(QObject::tr("Max TCP Connections:"), m_maxConnSpin);
-        form->addRow(QObject::tr("Communication Timeout:"), m_timeoutSpin);
-        form->addRow(QObject::tr("Auto Disconnect Idle:"), m_autoDiscSpin);
-        form->addRow(QObject::tr("Upload Bandwidth Limit:"), m_maxUploadSpin);
-        form->addRow(QObject::tr("Download Bandwidth Limit:"), m_maxDownloadSpin);
-        form->addRow(QString(), m_dhcpFilterCheck);
-        form->addRow(QString(), m_dhcpForceCheck);
-        form->addRow(QString(), m_dhcpNoServerCheck);
-        form->addRow(QString(), m_dhcpV6FilterCheck);
-        form->addRow(QString(), m_dhcpV6NoServerCheck);
-        form->addRow(QString(), m_checkIpCheck);
-        form->addRow(QString(), m_checkIpv6Check);
-        form->addRow(QString(), m_checkMacCheck);
-        form->addRow(QString(), m_arpDhcpOnlyCheck);
-        form->addRow(QObject::tr("Max IPv4 Addresses:"), m_maxIpSpin);
-        form->addRow(QObject::tr("Max IPv6 Addresses:"), m_maxIpv6Spin);
-        form->addRow(QObject::tr("Max MAC Addresses:"), m_maxMacSpin);
-        form->addRow(QString(), m_noBridgeCheck);
-        form->addRow(QString(), m_noRoutingCheck);
-        form->addRow(QString(), m_noRoutingV6Check);
-        form->addRow(QString(), m_noServerCheck);
-        form->addRow(QString(), m_noServerV6Check);
-        form->addRow(QString(), m_privacyCheck);
-        form->addRow(QString(), m_monitorCheck);
-        form->addRow(QString(), m_noBcastLimCheck);
-        form->addRow(QString(), m_noQosCheck);
-        form->addRow(QObject::tr("Force VLAN ID (IEEE 802.1Q):"), m_vlanSpin);
-        form->addRow(QString(), m_filterIpv4Check);
-        form->addRow(QString(), m_filterIpv6Check);
-        form->addRow(QString(), m_filterNonIpCheck);
-        form->addRow(QString(), m_raFilterCheck);
-        form->addRow(QString(), m_rsRaFilterCheck);
-        form->addRow(QString(), m_noIpv6RaCheck);
-        form->addRow(QString(), m_noIpv6RaV6Check);
-
-        scroll->setWidget(container);
-        scroll->setEnabled(initial.usePolicy);
-        connect(m_usePolicyCheck, &QCheckBox::toggled, scroll, &QScrollArea::setEnabled);
-        rootLayout->addWidget(scroll);
-    }
-
-    SecurityPolicy policy() const
-    {
-        SecurityPolicy p;
-        p.usePolicy                       = m_usePolicyCheck->isChecked();
-        p.access                          = m_accessCheck->isChecked();
-        p.ver3                            = m_ver3Check->isChecked();
-        p.fixPassword                     = m_fixPasswordCheck->isChecked();
-        p.noSavePassword                  = m_noSavePasswordCheck->isChecked();
-        p.multiLogins                     = static_cast<quint32>(m_multiLoginsSpin->value());
-        p.maxConnection                   = static_cast<quint32>(m_maxConnSpin->value());
-        p.timeOut                         = static_cast<quint32>(m_timeoutSpin->value());
-        p.autoDisconnect                  = static_cast<quint32>(m_autoDiscSpin->value());
-        p.maxUpload                       = static_cast<quint32>(m_maxUploadSpin->value());
-        p.maxDownload                     = static_cast<quint32>(m_maxDownloadSpin->value());
-        p.dhcpFilter                      = m_dhcpFilterCheck->isChecked();
-        p.dhcpForce                       = m_dhcpForceCheck->isChecked();
-        p.dhcpNoServer                    = m_dhcpNoServerCheck->isChecked();
-        p.dhcpV6Filter                    = m_dhcpV6FilterCheck->isChecked();
-        p.dhcpV6NoServer                  = m_dhcpV6NoServerCheck->isChecked();
-        p.checkIp                         = m_checkIpCheck->isChecked();
-        p.checkIpv6                       = m_checkIpv6Check->isChecked();
-        p.checkMac                        = m_checkMacCheck->isChecked();
-        p.arpDhcpOnly                     = m_arpDhcpOnlyCheck->isChecked();
-        p.maxIp                           = static_cast<quint32>(m_maxIpSpin->value());
-        p.maxIpv6                         = static_cast<quint32>(m_maxIpv6Spin->value());
-        p.maxMac                          = static_cast<quint32>(m_maxMacSpin->value());
-        p.noBridge                        = m_noBridgeCheck->isChecked();
-        p.noRouting                       = m_noRoutingCheck->isChecked();
-        p.noRoutingV6                     = m_noRoutingV6Check->isChecked();
-        p.noServer                        = m_noServerCheck->isChecked();
-        p.noServerV6                      = m_noServerV6Check->isChecked();
-        p.privacyFilter                   = m_privacyCheck->isChecked();
-        p.monitorPort                     = m_monitorCheck->isChecked();
-        p.noBroadcastLimiter              = m_noBcastLimCheck->isChecked();
-        p.noQoS                           = m_noQosCheck->isChecked();
-        p.vlanId                          = static_cast<quint32>(m_vlanSpin->value());
-        p.filterIpv4                      = m_filterIpv4Check->isChecked();
-        p.filterIpv6                      = m_filterIpv6Check->isChecked();
-        p.filterNonIp                     = m_filterNonIpCheck->isChecked();
-        p.raFilter                        = m_raFilterCheck->isChecked();
-        p.rsAndRaFilter                   = m_rsRaFilterCheck->isChecked();
-        p.noIpv6DefaultRouterInRa         = m_noIpv6RaCheck->isChecked();
-        p.noIpv6DefaultRouterInRaWhenIpv6 = m_noIpv6RaV6Check->isChecked();
-        return p;
-    }
-
-private:
-    QCheckBox *m_usePolicyCheck      = nullptr;
-    QCheckBox *m_accessCheck         = nullptr;
-    QCheckBox *m_ver3Check           = nullptr;
-    QCheckBox *m_fixPasswordCheck    = nullptr;
-    QCheckBox *m_noSavePasswordCheck = nullptr;
-    QSpinBox  *m_multiLoginsSpin     = nullptr;
-    QSpinBox  *m_maxConnSpin         = nullptr;
-    QSpinBox  *m_timeoutSpin         = nullptr;
-    QSpinBox  *m_autoDiscSpin        = nullptr;
-    QSpinBox  *m_maxUploadSpin       = nullptr;
-    QSpinBox  *m_maxDownloadSpin     = nullptr;
-    QCheckBox *m_dhcpFilterCheck     = nullptr;
-    QCheckBox *m_dhcpForceCheck      = nullptr;
-    QCheckBox *m_dhcpNoServerCheck   = nullptr;
-    QCheckBox *m_dhcpV6FilterCheck   = nullptr;
-    QCheckBox *m_dhcpV6NoServerCheck = nullptr;
-    QCheckBox *m_checkIpCheck        = nullptr;
-    QCheckBox *m_checkIpv6Check      = nullptr;
-    QCheckBox *m_checkMacCheck       = nullptr;
-    QCheckBox *m_arpDhcpOnlyCheck    = nullptr;
-    QSpinBox  *m_maxIpSpin           = nullptr;
-    QSpinBox  *m_maxIpv6Spin         = nullptr;
-    QSpinBox  *m_maxMacSpin          = nullptr;
-    QCheckBox *m_noBridgeCheck       = nullptr;
-    QCheckBox *m_noRoutingCheck      = nullptr;
-    QCheckBox *m_noRoutingV6Check    = nullptr;
-    QCheckBox *m_noServerCheck       = nullptr;
-    QCheckBox *m_noServerV6Check     = nullptr;
-    QCheckBox *m_privacyCheck        = nullptr;
-    QCheckBox *m_monitorCheck        = nullptr;
-    QCheckBox *m_noBcastLimCheck     = nullptr;
-    QCheckBox *m_noQosCheck          = nullptr;
-    QSpinBox  *m_vlanSpin            = nullptr;
-    QCheckBox *m_filterIpv4Check     = nullptr;
-    QCheckBox *m_filterIpv6Check     = nullptr;
-    QCheckBox *m_filterNonIpCheck    = nullptr;
-    QCheckBox *m_raFilterCheck       = nullptr;
-    QCheckBox *m_rsRaFilterCheck     = nullptr;
-    QCheckBox *m_noIpv6RaCheck       = nullptr;
-    QCheckBox *m_noIpv6RaV6Check     = nullptr;
-};
+    private:
+        QCheckBox *m_usePolicyCheck = nullptr;
+        QCheckBox *m_accessCheck = nullptr;
+        QCheckBox *m_ver3Check = nullptr;
+        QCheckBox *m_fixPasswordCheck = nullptr;
+        QCheckBox *m_noSavePasswordCheck = nullptr;
+        QSpinBox *m_multiLoginsSpin = nullptr;
+        QSpinBox *m_maxConnSpin = nullptr;
+        QSpinBox *m_timeoutSpin = nullptr;
+        QSpinBox *m_autoDiscSpin = nullptr;
+        QSpinBox *m_maxUploadSpin = nullptr;
+        QSpinBox *m_maxDownloadSpin = nullptr;
+        QCheckBox *m_dhcpFilterCheck = nullptr;
+        QCheckBox *m_dhcpForceCheck = nullptr;
+        QCheckBox *m_dhcpNoServerCheck = nullptr;
+        QCheckBox *m_dhcpV6FilterCheck = nullptr;
+        QCheckBox *m_dhcpV6NoServerCheck = nullptr;
+        QCheckBox *m_checkIpCheck = nullptr;
+        QCheckBox *m_checkIpv6Check = nullptr;
+        QCheckBox *m_checkMacCheck = nullptr;
+        QCheckBox *m_arpDhcpOnlyCheck = nullptr;
+        QSpinBox *m_maxIpSpin = nullptr;
+        QSpinBox *m_maxIpv6Spin = nullptr;
+        QSpinBox *m_maxMacSpin = nullptr;
+        QCheckBox *m_noBridgeCheck = nullptr;
+        QCheckBox *m_noRoutingCheck = nullptr;
+        QCheckBox *m_noRoutingV6Check = nullptr;
+        QCheckBox *m_noServerCheck = nullptr;
+        QCheckBox *m_noServerV6Check = nullptr;
+        QCheckBox *m_privacyCheck = nullptr;
+        QCheckBox *m_monitorCheck = nullptr;
+        QCheckBox *m_noBcastLimCheck = nullptr;
+        QCheckBox *m_noQosCheck = nullptr;
+        QSpinBox *m_vlanSpin = nullptr;
+        QCheckBox *m_filterIpv4Check = nullptr;
+        QCheckBox *m_filterIpv6Check = nullptr;
+        QCheckBox *m_filterNonIpCheck = nullptr;
+        QCheckBox *m_raFilterCheck = nullptr;
+        QCheckBox *m_rsRaFilterCheck = nullptr;
+        QCheckBox *m_noIpv6RaCheck = nullptr;
+        QCheckBox *m_noIpv6RaV6Check = nullptr;
+    };
 } // namespace
 
 // ============================================================================
@@ -461,12 +465,48 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     auto *topBar = new QHBoxLayout();
     topBar->addWidget(new QLabel(QString("<b>%1:</b> %2").arg(tr("Virtual HUB"), m_hubName.toHtmlEscaped())));
     topBar->addStretch();
+    m_hubStatusBtn = new QPushButton(tr("HUB Status..."), this);
+    connect(m_hubStatusBtn, &QPushButton::clicked, this, &HubManageDialog::onShowHubStatus);
+    topBar->addWidget(m_hubStatusBtn);
     auto *refreshBtn = new QPushButton(tr("Refresh"));
     connect(refreshBtn, &QPushButton::clicked, this, &HubManageDialog::refreshAll);
     topBar->addWidget(refreshBtn);
     mainLayout->addLayout(topBar);
 
-    auto *tabs = new QTabWidget();
+// --- 2-Row Tab Buttons + Stacked Widget (12 Tabs: 6 Top + 6 Bottom) ---
+    auto *tabContainer = new QWidget(this);
+    auto *tabContainerLayout = new QVBoxLayout(tabContainer);
+    tabContainerLayout->setContentsMargins(0, 0, 0, 0);
+    tabContainerLayout->setSpacing(4);
+
+    auto *tabGridWidget = new QWidget(tabContainer);
+    auto *tabGrid = new QGridLayout(tabGridWidget);
+    tabGrid->setContentsMargins(0, 0, 0, 0);
+    tabGrid->setHorizontalSpacing(4);
+    tabGrid->setVerticalSpacing(4);
+
+    auto *tabBtnGroup = new QButtonGroup(tabContainer);
+    tabBtnGroup->setExclusive(true);
+
+    auto *pageStack = new QStackedWidget(tabContainer);
+
+    int row0Col = 0;
+    int row1Col = 0;
+    auto addMultiRowTab = [&](int row, QWidget *page, const QString &label) {
+        const int stackIdx = pageStack->addWidget(page);
+        auto *btn = new QToolButton(tabGridWidget);
+        btn->setText(label);
+        btn->setCheckable(true);
+        btn->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        btn->setMinimumHeight(28);
+        tabBtnGroup->addButton(btn, stackIdx);
+
+        const int col = (row == 0) ? row0Col++ : row1Col++;
+        tabGrid->addWidget(btn, row, col);
+        tabGrid->setColumnStretch(col, 1);
+    };
+
+    QObject::connect(tabBtnGroup, &QButtonGroup::idClicked, pageStack, &QStackedWidget::setCurrentIndex);
 
     // --- Tab 1: Users ---
     auto *userTab = new QWidget();
@@ -488,9 +528,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     userLayout->addLayout(userBtnRow);
 
     m_userTable = new QTableWidget(0, 6);
-    m_userTable->setHorizontalHeaderLabels({
-        tr("User Name"), tr("Full Name"), tr("Group"), tr("Auth Method"), tr("Logins"), tr("Transfer Bytes")
-    });
+    m_userTable->setHorizontalHeaderLabels({tr("User Name"), tr("Full Name"), tr("Group"), tr("Auth Method"), tr("Logins"), tr("Transfer Bytes")});
     m_userTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     m_userTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     m_userTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
@@ -504,7 +542,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     connect(m_userTable, &QTableWidget::itemDoubleClicked, this, &HubManageDialog::onEditUser);
     userLayout->addWidget(m_userTable);
 
-    tabs->addTab(userTab, tr("Users"));
+    addMultiRowTab(0, userTab, tr("Users"));
 
     // --- Tab 2: Groups ---
     auto *groupTab = new QWidget();
@@ -526,9 +564,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     groupLayout->addLayout(groupBtnRow);
 
     m_groupTable = new QTableWidget(0, 5);
-    m_groupTable->setHorizontalHeaderLabels({
-        tr("Group Name"), tr("Full Name"), tr("Description"), tr("Users"), tr("Transfer Bytes")
-    });
+    m_groupTable->setHorizontalHeaderLabels({tr("Group Name"), tr("Full Name"), tr("Description"), tr("Users"), tr("Transfer Bytes")});
     m_groupTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     m_groupTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     m_groupTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
@@ -541,7 +577,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     connect(m_groupTable, &QTableWidget::itemDoubleClicked, this, &HubManageDialog::onEditGroup);
     groupLayout->addWidget(m_groupTable);
 
-    tabs->addTab(groupTab, tr("Groups"));
+    addMultiRowTab(0, groupTab, tr("Groups"));
 
     // --- Tab 3: Active Sessions ---
     auto *sessionTab = new QWidget();
@@ -549,15 +585,17 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
 
     auto *sessionBtnRow = new QHBoxLayout();
     m_disconnectSessionBtn = new QPushButton(tr("Disconnect Session"));
+    m_sessionDetailBtn = new QPushButton(tr("Session Details"), sessionTab);
+    m_sessionDetailBtn->setEnabled(false);
     connect(m_disconnectSessionBtn, &QPushButton::clicked, this, &HubManageDialog::onDisconnectSession);
+    connect(m_sessionDetailBtn, &QPushButton::clicked, this, &HubManageDialog::onShowSessionStatus);
     sessionBtnRow->addWidget(m_disconnectSessionBtn);
+    sessionBtnRow->addWidget(m_sessionDetailBtn);
     sessionBtnRow->addStretch();
     sessionLayout->addLayout(sessionBtnRow);
 
     m_sessionTable = new QTableWidget(0, 6);
-    m_sessionTable->setHorizontalHeaderLabels({
-        tr("Session Name"), tr("User Name"), tr("Client Host"), tr("Client IP"), tr("TCP Connections"), tr("Transfer Bytes")
-    });
+    m_sessionTable->setHorizontalHeaderLabels({tr("Session Name"), tr("User Name"), tr("Client Host"), tr("Client IP"), tr("TCP Connections"), tr("Transfer Bytes")});
     m_sessionTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     m_sessionTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     m_sessionTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
@@ -568,11 +606,72 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     m_sessionTable->setSelectionMode(QAbstractItemView::SingleSelection);
     m_sessionTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     connect(m_sessionTable, &QTableWidget::itemSelectionChanged, this, &HubManageDialog::updateButtonStates);
+    connect(m_sessionTable, &QTableWidget::itemDoubleClicked, this, [this](QTableWidgetItem *)
+            { onShowSessionStatus(); });
     sessionLayout->addWidget(m_sessionTable);
 
-    tabs->addTab(sessionTab, tr("Sessions"));
+    addMultiRowTab(0, sessionTab, tr("Sessions"));
 
-    // --- Tab 4: Auth Settings (RADIUS & Trusted Root CA) ---
+    // --- Tab 4: MAC Table ---
+    {
+        auto *macTab = new QWidget(this);
+        auto *macLayout = new QVBoxLayout(macTab);
+
+        m_macTable = new QTableWidget(0, 5, macTab);
+        m_macTable->setHorizontalHeaderLabels({tr("Session Name"),
+                                               tr("MAC Address"),
+                                               tr("VLAN ID"),
+                                               tr("Created Time"),
+                                               tr("Updated Time")});
+        m_macTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+        m_macTable->setSelectionMode(QAbstractItemView::ExtendedSelection);
+        m_macTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+        m_macTable->horizontalHeader()->setStretchLastSection(true);
+        macLayout->addWidget(m_macTable);
+
+        auto *btnLayout = new QHBoxLayout();
+        m_deleteMacBtn = new QPushButton(tr("Delete Selected"), macTab);
+        m_deleteMacBtn->setEnabled(false);
+        btnLayout->addWidget(m_deleteMacBtn);
+        btnLayout->addStretch();
+        macLayout->addLayout(btnLayout);
+
+        connect(m_macTable, &QTableWidget::itemSelectionChanged, this, &HubManageDialog::updateButtonStates);
+        connect(m_deleteMacBtn, &QPushButton::clicked, this, &HubManageDialog::onDeleteMacTable);
+
+        addMultiRowTab(0, macTab, tr("MAC Table"));
+    }
+
+    // --- Tab 5: IP Table ---
+    {
+        auto *ipTab = new QWidget(this);
+        auto *ipLayout = new QVBoxLayout(ipTab);
+
+        m_ipTable = new QTableWidget(0, 5, ipTab);
+        m_ipTable->setHorizontalHeaderLabels({tr("Session Name"),
+                                              tr("IP Address"),
+                                              tr("DHCP"),
+                                              tr("Created Time"),
+                                              tr("Updated Time")});
+        m_ipTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+        m_ipTable->setSelectionMode(QAbstractItemView::ExtendedSelection);
+        m_ipTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+        m_ipTable->horizontalHeader()->setStretchLastSection(true);
+        ipLayout->addWidget(m_ipTable);
+
+        auto *btnLayout = new QHBoxLayout();
+        m_deleteIpBtn = new QPushButton(tr("Delete Selected"), ipTab);
+        m_deleteIpBtn->setEnabled(false);
+        btnLayout->addWidget(m_deleteIpBtn);
+        btnLayout->addStretch();
+        ipLayout->addLayout(btnLayout);
+
+        connect(m_ipTable, &QTableWidget::itemSelectionChanged, this, &HubManageDialog::updateButtonStates);
+        connect(m_deleteIpBtn, &QPushButton::clicked, this, &HubManageDialog::onDeleteIpTable);
+
+        addMultiRowTab(0, ipTab, tr("IP Table"));
+    }
+    // --- Tab 6: Auth Settings (RADIUS & Trusted Root CA) ---
     auto *authTab = new QWidget();
     auto *authLayout = new QVBoxLayout(authTab);
 
@@ -610,12 +709,11 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     radiusLayout->addLayout(radiusSaveRow);
 
     connect(m_useRadiusCheck, &QCheckBox::toggled, this, [this](bool checked)
-    {
+            {
         m_radiusHostEdit->setEnabled(checked);
         m_radiusPortSpin->setEnabled(checked);
         m_radiusSecretEdit->setEnabled(checked);
-        m_radiusRetrySpin->setEnabled(checked);
-    });
+        m_radiusRetrySpin->setEnabled(checked); });
     authLayout->addWidget(radiusBox);
 
     auto *caBox = new QGroupBox(tr("Trusted Root CA Certificates (for Signed Certificate Auth)"));
@@ -643,21 +741,71 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     caLayout->addWidget(m_caTable);
 
     authLayout->addWidget(caBox);
-    tabs->addTab(authTab, tr("Auth Settings"));
+    addMultiRowTab(1, authTab, tr("Auth Settings"));
 
-    // --- Tab 5: SecureNAT (Virtual NAT & DHCP Server) ---
+    // --- Tab 7: SecureNAT (Virtual NAT & DHCP Server) ---
     auto *snatScroll = new QScrollArea();
     snatScroll->setWidgetResizable(true);
     auto *snatTab = new QWidget();
     auto *snatLayout = new QVBoxLayout(snatTab);
 
+    // --- Tab 8: Log Settings ---
+    auto *logTab = new QWidget(this);
+    auto *logLayout = new QVBoxLayout(logTab);
+
+    auto *secGroup = new QGroupBox(tr("Security Log"), this);
+    auto *secForm = new QFormLayout(secGroup);
+    m_saveSecLogCheck = new QCheckBox(tr("Save Security Log"), this);
+    m_secLogSwitchCombo = new QComboBox(this);
+    const QList<QPair<QString, int>> switchTypes = {
+        {tr("No rotation"), 0},
+        {tr("Every second"), 1},
+        {tr("Every minute"), 2},
+        {tr("Every hour"), 3},
+        {tr("Every day"), 4},
+        {tr("Every month"), 5}};
+    for (const auto &st : switchTypes)
+        m_secLogSwitchCombo->addItem(st.first, st.second);
+    secForm->addRow(QString(), m_saveSecLogCheck);
+    secForm->addRow(tr("Log File Rotation:"), m_secLogSwitchCombo);
+    logLayout->addWidget(secGroup);
+
+    auto *pktGroup = new QGroupBox(tr("Packet Log"), this);
+    auto *pktForm = new QFormLayout(pktGroup);
+    m_savePktLogCheck = new QCheckBox(tr("Save Packet Log"), this);
+    m_pktLogSwitchCombo = new QComboBox(this);
+    for (const auto &st : switchTypes)
+        m_pktLogSwitchCombo->addItem(st.first, st.second);
+    pktForm->addRow(QString(), m_savePktLogCheck);
+    pktForm->addRow(tr("Log File Rotation:"), m_pktLogSwitchCombo);
+
+    const QStringList pktLabels = {
+        tr("TCP Connection"), tr("TCP Data"), tr("DHCP"), tr("UDP"),
+        tr("ICMP"), tr("IP"), tr("ARP"), tr("Ethernet")};
+    for (int i = 0; i < 8; ++i)
+    {
+        m_pktLogItemCombos[i] = new QComboBox(this);
+        m_pktLogItemCombos[i]->addItem(tr("None"), 0);
+        m_pktLogItemCombos[i]->addItem(tr("Header only"), 1);
+        m_pktLogItemCombos[i]->addItem(tr("Full packet"), 2);
+        pktForm->addRow(pktLabels.at(i) + QStringLiteral(":"), m_pktLogItemCombos[i]);
+    }
+    logLayout->addWidget(pktGroup);
+
+    m_saveHubLogBtn = new QPushButton(tr("Save Log Settings"), this);
+    logLayout->addWidget(m_saveHubLogBtn, 0, Qt::AlignRight);
+    logLayout->addStretch();
+    addMultiRowTab(1, logTab, tr("Log Settings"));
+
     // Enable / Disable action bar
     auto *snatTopBox = new QGroupBox(tr("SecureNAT Function Control"));
     auto *snatTopLayout = new QHBoxLayout(snatTopBox);
     m_snatStateLabel = new QLabel(tr("Status: Checking..."));
-    m_enableSnatBtn  = new QPushButton(tr("Enable SecureNAT"));
+    m_enableSnatBtn = new QPushButton(tr("Enable SecureNAT"));
     m_disableSnatBtn = new QPushButton(tr("Disable SecureNAT"));
+    m_snatTablesBtn = new QPushButton(tr("NAT && DHCP Tables..."), snatTab);
     auto *saveSnatBtn = new QPushButton(tr("Save SecureNAT Settings"));
+    connect(m_snatTablesBtn, &QPushButton::clicked, this, &HubManageDialog::onShowSecureNatTables);
     connect(m_enableSnatBtn, &QPushButton::clicked, this, &HubManageDialog::onEnableSecureNat);
     connect(m_disableSnatBtn, &QPushButton::clicked, this, &HubManageDialog::onDisableSecureNat);
     connect(saveSnatBtn, &QPushButton::clicked, this, &HubManageDialog::onSaveSecureNatOption);
@@ -666,6 +814,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     snatTopLayout->addSpacing(12);
     snatTopLayout->addWidget(m_enableSnatBtn);
     snatTopLayout->addWidget(m_disableSnatBtn);
+    snatTopLayout->addWidget(m_snatTablesBtn);
     snatTopLayout->addStretch();
     snatTopLayout->addWidget(saveSnatBtn);
     snatLayout->addWidget(snatTopBox);
@@ -754,9 +903,9 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     snatLayout->addWidget(dhcpBox);
 
     snatScroll->setWidget(snatTab);
-    tabs->addTab(snatScroll, tr("SecureNAT"));
+    addMultiRowTab(1, snatScroll, tr("SecureNAT"));
 
-    // --- Tab 6: Virtual HUB Properties ---
+    // --- Tab 9: Virtual HUB Properties ---
     auto *propTab = new QWidget();
     auto *propLayout = new QVBoxLayout(propTab);
 
@@ -793,15 +942,14 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     propLayout->addWidget(hubPassBox);
 
     connect(m_changeHubPassCheck, &QCheckBox::toggled, this, [this](bool checked)
-    {
+            {
         m_hubPassEdit->setEnabled(checked);
         m_hubPassConfirmEdit->setEnabled(checked);
         if (!checked)
         {
             m_hubPassEdit->clear();
             m_hubPassConfirmEdit->clear();
-        }
-    });
+        } });
 
     auto *propSaveRow = new QHBoxLayout();
     propSaveRow->addStretch();
@@ -811,9 +959,9 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     propLayout->addLayout(propSaveRow);
     propLayout->addStretch();
 
-    tabs->addTab(propTab, tr("Properties"));
+    addMultiRowTab(1, propTab, tr("Properties"));
 
-    // --- Tab 7: Source IP Access Control List (ACList) ---
+    // --- Tab 10: Source IP Access Control List (ACList) ---
     auto *acTab = new QWidget();
     auto *acLayout = new QVBoxLayout(acTab);
 
@@ -824,12 +972,12 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     acLayout->addWidget(acHelpLabel);
 
     auto *acBtnRow = new QHBoxLayout();
-    m_addAcBtn      = new QPushButton(tr("Add Rule..."));
-    m_editAcBtn     = new QPushButton(tr("Edit Rule..."));
-    m_deleteAcBtn   = new QPushButton(tr("Delete Rule"));
-    m_moveUpAcBtn   = new QPushButton(tr("Move Up"));
+    m_addAcBtn = new QPushButton(tr("Add Rule..."));
+    m_editAcBtn = new QPushButton(tr("Edit Rule..."));
+    m_deleteAcBtn = new QPushButton(tr("Delete Rule"));
+    m_moveUpAcBtn = new QPushButton(tr("Move Up"));
     m_moveDownAcBtn = new QPushButton(tr("Move Down"));
-    m_saveAcBtn     = new QPushButton(tr("Save ACL Changes"));
+    m_saveAcBtn = new QPushButton(tr("Save ACL Changes"));
 
     connect(m_addAcBtn, &QPushButton::clicked, this, &HubManageDialog::onAddAcItem);
     connect(m_editAcBtn, &QPushButton::clicked, this, &HubManageDialog::onEditAcItem);
@@ -849,9 +997,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     acLayout->addLayout(acBtnRow);
 
     m_acTable = new QTableWidget(0, 4);
-    m_acTable->setHorizontalHeaderLabels({
-        tr("Priority"), tr("Action"), tr("Source IP Address"), tr("Subnet Mask")
-    });
+    m_acTable->setHorizontalHeaderLabels({tr("Priority"), tr("Action"), tr("Source IP Address"), tr("Subnet Mask")});
     m_acTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     m_acTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     m_acTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
@@ -863,20 +1009,20 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     connect(m_acTable, &QTableWidget::itemDoubleClicked, this, &HubManageDialog::onEditAcItem);
     acLayout->addWidget(m_acTable);
 
-    tabs->addTab(acTab, tr("Source IP ACL"));
+    addMultiRowTab(1, acTab, tr("Source IP ACL"));
 
-    // --- Tab 8: Packet Filtering (Access List) ---
+    // --- Tab 11: Packet Filtering (Access List) ---
     auto *pfTab = new QWidget();
     auto *pfLayout = new QVBoxLayout(pfTab);
 
     auto *pfBtnRow = new QHBoxLayout();
-    m_addAccessBtn      = new QPushButton(tr("Add Filter..."));
-    m_editAccessBtn     = new QPushButton(tr("Edit Filter..."));
-    m_deleteAccessBtn   = new QPushButton(tr("Delete Filter"));
-    m_toggleAccessBtn   = new QPushButton(tr("Enable / Disable"));
-    m_moveUpAccessBtn   = new QPushButton(tr("Move Up"));
+    m_addAccessBtn = new QPushButton(tr("Add Filter..."));
+    m_editAccessBtn = new QPushButton(tr("Edit Filter..."));
+    m_deleteAccessBtn = new QPushButton(tr("Delete Filter"));
+    m_toggleAccessBtn = new QPushButton(tr("Enable / Disable"));
+    m_moveUpAccessBtn = new QPushButton(tr("Move Up"));
     m_moveDownAccessBtn = new QPushButton(tr("Move Down"));
-    m_saveAccessBtn     = new QPushButton(tr("Save Access List"));
+    m_saveAccessBtn = new QPushButton(tr("Save Access List"));
 
     connect(m_addAccessBtn, &QPushButton::clicked, this, &HubManageDialog::onAddAccessItem);
     connect(m_editAccessBtn, &QPushButton::clicked, this, &HubManageDialog::onEditAccessItem);
@@ -898,10 +1044,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     pfLayout->addLayout(pfBtnRow);
 
     m_accessTable = new QTableWidget(0, 7);
-    m_accessTable->setHorizontalHeaderLabels({
-        tr("Priority"), tr("Status"), tr("Action"), tr("Protocol / Ports"),
-        tr("Source"), tr("Destination"), tr("Note")
-    });
+    m_accessTable->setHorizontalHeaderLabels({tr("Priority"), tr("Status"), tr("Action"), tr("Protocol / Ports"),
+                                              tr("Source"), tr("Destination"), tr("Note")});
     m_accessTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     m_accessTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     m_accessTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
@@ -916,19 +1060,19 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     connect(m_accessTable, &QTableWidget::itemDoubleClicked, this, &HubManageDialog::onEditAccessItem);
     pfLayout->addWidget(m_accessTable);
 
-    tabs->addTab(pfTab, tr("Access List"));
+    addMultiRowTab(1, pfTab, tr("Access List"));
 
-    // --- Tab 9: Cascade Connections (Links) ---
+    // --- Tab 12: Cascade Connections (Links) ---
     auto *linkTab = new QWidget();
     auto *linkLayout = new QVBoxLayout(linkTab);
 
     auto *linkBtnRow = new QHBoxLayout();
     auto *createLinkBtn = new QPushButton(tr("New Cascade..."));
-    m_editLinkBtn       = new QPushButton(tr("Edit..."));
-    m_deleteLinkBtn     = new QPushButton(tr("Delete"));
-    m_onlineLinkBtn     = new QPushButton(tr("Online"));
-    m_offlineLinkBtn    = new QPushButton(tr("Offline"));
-    m_statusLinkBtn     = new QPushButton(tr("Status..."));
+    m_editLinkBtn = new QPushButton(tr("Edit..."));
+    m_deleteLinkBtn = new QPushButton(tr("Delete"));
+    m_onlineLinkBtn = new QPushButton(tr("Online"));
+    m_offlineLinkBtn = new QPushButton(tr("Offline"));
+    m_statusLinkBtn = new QPushButton(tr("Status..."));
 
     connect(createLinkBtn, &QPushButton::clicked, this, &HubManageDialog::onCreateLink);
     connect(m_editLinkBtn, &QPushButton::clicked, this, &HubManageDialog::onEditLink);
@@ -949,9 +1093,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     linkLayout->addLayout(linkBtnRow);
 
     m_linkTable = new QTableWidget(0, 5);
-    m_linkTable->setHorizontalHeaderLabels({
-        tr("Connection Name"), tr("Status"), tr("Destination Host"), tr("Destination HUB"), tr("Last Error")
-    });
+    m_linkTable->setHorizontalHeaderLabels({tr("Connection Name"), tr("Status"), tr("Destination Host"), tr("Destination HUB"), tr("Last Error")});
     m_linkTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     m_linkTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     m_linkTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
@@ -964,9 +1106,16 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     connect(m_linkTable, &QTableWidget::itemDoubleClicked, this, &HubManageDialog::onEditLink);
     linkLayout->addWidget(m_linkTable);
 
-    tabs->addTab(linkTab, tr("Cascade Connections"));
+    addMultiRowTab(0, linkTab, tr("Cascade Connections"));
 
-    mainLayout->addWidget(tabs);
+    // Select first tab (Users) by default
+    if (auto *firstBtn = tabBtnGroup->button(0))
+        firstBtn->setChecked(true);
+    pageStack->setCurrentIndex(0);
+
+    tabContainerLayout->addWidget(tabGridWidget);
+    tabContainerLayout->addWidget(pageStack, 1);
+    mainLayout->addWidget(tabContainer, 1);
 
     // Bottom status & close
     auto *bottomRow = new QHBoxLayout();
@@ -980,7 +1129,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     // RPC signal connections
     connect(m_client, &SoftEtherRpcClient::enumUserReceived,
             this, [this](const QString &profileId, const QString &hub, const QList<UserSummary> &users)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
@@ -998,12 +1147,11 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             m_userTable->setItem(row, 5, new QTableWidgetItem(loc.formattedDataSize(static_cast<qint64>(u.totalBytes()))));
         }
         updateButtonStates();
-        m_statusLabel->setText(tr("Loaded %1 user(s) and %2 group(s).").arg(m_users.size()).arg(m_groups.size()));
-    });
+        m_statusLabel->setText(tr("Loaded %1 user(s) and %2 group(s).").arg(m_users.size()).arg(m_groups.size())); });
 
     connect(m_client, &SoftEtherRpcClient::enumGroupReceived,
             this, [this](const QString &profileId, const QString &hub, const QList<GroupSummary> &groups)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
@@ -1020,12 +1168,11 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             m_groupTable->setItem(row, 4, new QTableWidgetItem(loc.formattedDataSize(static_cast<qint64>(g.totalBytes()))));
         }
         updateButtonStates();
-        m_statusLabel->setText(tr("Loaded %1 user(s) and %2 group(s).").arg(m_users.size()).arg(m_groups.size()));
-    });
+        m_statusLabel->setText(tr("Loaded %1 user(s) and %2 group(s).").arg(m_users.size()).arg(m_groups.size())); });
 
     connect(m_client, &SoftEtherRpcClient::enumSessionReceived,
             this, [this](const QString &profileId, const QString &hub, const QList<SessionSummary> &sessions)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
@@ -1042,32 +1189,29 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             m_sessionTable->setItem(row, 4, new QTableWidgetItem(tcpStr));
             m_sessionTable->setItem(row, 5, new QTableWidgetItem(loc.formattedDataSize(static_cast<qint64>(s.totalBytes()))));
         }
-        updateButtonStates();
-    });
+        updateButtonStates(); });
 
     connect(m_client, &SoftEtherRpcClient::hubSubOperationSucceeded,
             this, [this](const QString &profileId, const QString &hub, const QString &message)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
         m_statusLabel->setText(message);
-        refreshAll();
-    });
+        refreshAll(); });
 
     connect(m_client, &SoftEtherRpcClient::groupOperationSucceeded,
             this, [this](const QString &profileId, const QString &hub, const QString &message)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
         m_statusLabel->setText(message);
-        refreshAll();
-    });
+        refreshAll(); });
 
     connect(m_client, &SoftEtherRpcClient::hubRadiusReceived,
             this, [this](const QString &profileId, const QString &hub, const HubRadiusConfig &cfg)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
@@ -1081,22 +1225,20 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         m_radiusHostEdit->setEnabled(enabled);
         m_radiusPortSpin->setEnabled(enabled);
         m_radiusSecretEdit->setEnabled(enabled);
-        m_radiusRetrySpin->setEnabled(enabled);
-    });
+        m_radiusRetrySpin->setEnabled(enabled); });
 
     connect(m_client, &SoftEtherRpcClient::hubRadiusSaved,
             this, [this](const QString &profileId, const QString &hub)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
         m_statusLabel->setText(tr("RADIUS settings saved."));
-        m_client->fetchHubRadius(m_profile, m_hubName);
-    });
+        m_client->fetchHubRadius(m_profile, m_hubName); });
 
     connect(m_client, &SoftEtherRpcClient::enumHubCaReceived,
             this, [this](const QString &profileId, const QString &hub, const QList<HubCaSummary> &caList)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
@@ -1112,22 +1254,20 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             m_caTable->setItem(row, 1, new QTableWidgetItem(ca.issuerName));
             m_caTable->setItem(row, 2, new QTableWidgetItem(ca.expires));
         }
-        updateButtonStates();
-    });
+        updateButtonStates(); });
 
     connect(m_client, &SoftEtherRpcClient::hubCaOperationSucceeded,
             this, [this](const QString &profileId, const QString &hub, const QString &message)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
         m_statusLabel->setText(message);
-        m_client->fetchEnumHubCa(m_profile, m_hubName);
-    });
+        m_client->fetchEnumHubCa(m_profile, m_hubName); });
 
     connect(m_client, &SoftEtherRpcClient::hubCaNotSupported,
             this, [this](const QString &profileId, const QString &hub)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
@@ -1135,12 +1275,11 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         m_caTable->setRowCount(0);
         m_caTable->setEnabled(false);
         m_addCaBtn->setEnabled(false);
-        m_deleteCaBtn->setEnabled(false);
-    });
+        m_deleteCaBtn->setEnabled(false); });
 
     connect(m_client, &SoftEtherRpcClient::secureNatOptionReceived,
             this, [this, snatTab, snatScroll](const QString &profileId, const QString &hub, const SecureNatOption &opt)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
@@ -1166,32 +1305,29 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         m_snatDhcpDns1Edit->setText(opt.dhcpDnsServerAddress);
         m_snatDhcpDns2Edit->setText(opt.dhcpDnsServerAddress2);
         m_snatDhcpDomainEdit->setText(opt.dhcpDomainName);
-        m_snatDhcpRoutesEdit->setText(opt.dhcpPushRoutes);
-    });
+        m_snatDhcpRoutesEdit->setText(opt.dhcpPushRoutes); });
 
     connect(m_client, &SoftEtherRpcClient::secureNatNotSupported,
             this, [this, snatTab](const QString &profileId, const QString &hub)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
-        snatTab->setEnabled(false);
-    });
+        snatTab->setEnabled(false); });
 
     connect(m_client, &SoftEtherRpcClient::secureNatOperationSucceeded,
             this, [this](const QString &profileId, const QString &hub, const QString &message)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
         m_statusLabel->setText(message);
         m_client->fetchSecureNatOption(m_profile, m_hubName);
-        m_client->fetchSecureNatStatus(m_profile, m_hubName);
-    });
+        m_client->fetchSecureNatStatus(m_profile, m_hubName); });
 
     connect(m_client, &SoftEtherRpcClient::secureNatStatusChanged,
             this, [this](const QString &profileId, const QString &hub, bool enabled, const QString &modeSummary)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
@@ -1206,12 +1342,11 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         else
         {
             m_snatStateLabel->setText(tr("Status: Disabled"));
-        }
-    });
+        } });
 
     connect(m_client, &SoftEtherRpcClient::hubPropertiesReceived,
             this, [this](const QString &profileId, const QString &hub, const HubProperties &props)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
@@ -1220,64 +1355,58 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         m_noEnumCheck->setChecked(props.noEnum);
         m_changeHubPassCheck->setChecked(false);
         m_hubPassEdit->clear();
-        m_hubPassConfirmEdit->clear();
-    });
+        m_hubPassConfirmEdit->clear(); });
 
     connect(m_client, &SoftEtherRpcClient::hubPropertiesSaved,
             this, [this](const QString &profileId, const QString &hub)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
         m_statusLabel->setText(tr("Virtual HUB properties saved."));
-        m_client->fetchHub(m_profile, m_hubName);
-    });
+        m_client->fetchHub(m_profile, m_hubName); });
 
     connect(m_client, &SoftEtherRpcClient::acListReceived,
             this, [this](const QString &profileId, const QString &hub, const QList<AcListItem> &items)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
         m_acList = items;
         rebuildAcTable();
-        updateButtonStates();
-    });
+        updateButtonStates(); });
 
     connect(m_client, &SoftEtherRpcClient::acListSaved,
             this, [this](const QString &profileId, const QString &hub)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
         m_statusLabel->setText(tr("Source IP access control list saved."));
-        m_client->fetchAcList(m_profile, m_hubName);
-    });
+        m_client->fetchAcList(m_profile, m_hubName); });
 
     connect(m_client, &SoftEtherRpcClient::enumAccessReceived,
             this, [this](const QString &profileId, const QString &hub, const QList<AccessListItem> &items)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
         m_accessList = items;
         rebuildAccessTable();
-        updateButtonStates();
-    });
+        updateButtonStates(); });
 
     connect(m_client, &SoftEtherRpcClient::accessListSaved,
             this, [this](const QString &profileId, const QString &hub)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
         m_statusLabel->setText(tr("Packet filter access list saved."));
-        m_client->fetchEnumAccess(m_profile, m_hubName);
-    });
+        m_client->fetchEnumAccess(m_profile, m_hubName); });
 
     connect(m_client, &SoftEtherRpcClient::enumLinkReceived,
             this, [this](const QString &profileId, const QString &hub, const QList<LinkSummary> &links)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
@@ -1300,54 +1429,198 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             m_linkTable->setItem(row, 3, new QTableWidgetItem(l.targetHubName));
             m_linkTable->setItem(row, 4, new QTableWidgetItem(l.lastError == 0 ? tr("None") : QString::number(l.lastError)));
         }
-        updateButtonStates();
-    });
+        updateButtonStates(); });
 
     connect(m_client, &SoftEtherRpcClient::linkDetailReceived,
             this, [this](const QString &profileId, const QString &hub, const LinkDetail &detail)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
-        openLinkEditor(true, detail);
-    });
+        openLinkEditor(true, detail); });
 
     connect(m_client, &SoftEtherRpcClient::linkStatusReceived,
             this, [this](const QString &profileId, const QString &hub, const QString &accountName, const QString &statusSummary)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
-        QMessageBox::information(this, tr("Cascade Status - %1").arg(accountName), statusSummary);
-    });
+        QMessageBox::information(this, tr("Cascade Status - %1").arg(accountName), statusSummary); });
 
     connect(m_client, &SoftEtherRpcClient::linkOperationSucceeded,
             this, [this](const QString &profileId, const QString &hub, const QString &message)
-    {
+            {
         if (profileId != m_profile.id || hub != m_hubName)
             return;
 
         m_statusLabel->setText(message);
-        m_client->fetchEnumLink(m_profile, m_hubName);
-    });
+        m_client->fetchEnumLink(m_profile, m_hubName); });
 
     connect(m_client, &SoftEtherRpcClient::userDetailReceived,
             this, [this](const QString &profileId, const UserDetail &user)
-    {
+            {
         if (profileId != m_profile.id || user.hubName != m_hubName)
             return;
 
-        openUserEditor(true, user);
-    });
+        openUserEditor(true, user); });
 
     connect(m_client, &SoftEtherRpcClient::groupDetailReceived,
             this, [this](const QString &profileId, const GroupDetail &group)
-    {
+            {
         if (profileId != m_profile.id || group.hubName != m_hubName)
             return;
 
-        openGroupEditor(true, group);
-    });
+        openGroupEditor(true, group); });
+
+    connect(m_saveHubLogBtn, &QPushButton::clicked, this, &HubManageDialog::onSaveHubLog);
+
+    connect(m_client, &SoftEtherRpcClient::hubLogReceived, this,
+            [this](const QString &pid, const QString &hub, const HubLogConfig &cfg)
+            {
+                if (pid != m_profile.id || hub != m_hubName)
+                    return;
+                m_saveSecLogCheck->setChecked(cfg.saveSecurityLog);
+                int sIdx = m_secLogSwitchCombo->findData(static_cast<int>(cfg.securityLogSwitchType));
+                if (sIdx >= 0)
+                    m_secLogSwitchCombo->setCurrentIndex(sIdx);
+
+                m_savePktLogCheck->setChecked(cfg.savePacketLog);
+                int pIdx = m_pktLogSwitchCombo->findData(static_cast<int>(cfg.packetLogSwitchType));
+                if (pIdx >= 0)
+                    m_pktLogSwitchCombo->setCurrentIndex(pIdx);
+
+                for (int i = 0; i < 8; ++i)
+                {
+                    int cIdx = m_pktLogItemCombos[i]->findData(static_cast<int>(cfg.packetLogConfig[i]));
+                    if (cIdx >= 0)
+                        m_pktLogItemCombos[i]->setCurrentIndex(cIdx);
+                }
+            });
+
+    connect(m_client, &SoftEtherRpcClient::hubLogSaved, this,
+            [this](const QString &pid, const QString &hub)
+            {
+                if (pid != m_profile.id || hub != m_hubName)
+                    return;
+                m_statusLabel->setText(tr("Virtual HUB log settings saved."));
+            });
+
+    connect(m_client, &SoftEtherRpcClient::enumMacTableReceived, this,
+            [this](const QString &profileId, const QString &hubName, const QList<MacTableEntry> &entries)
+            {
+                if (profileId != m_profile.id || hubName != m_hubName)
+                    return;
+                m_macEntries = entries;
+                m_macTable->setRowCount(entries.size());
+                for (int row = 0; row < entries.size(); ++row)
+                {
+                    const auto &e = entries.at(row);
+                    m_macTable->setItem(row, 0, new QTableWidgetItem(e.sessionName));
+                    m_macTable->setItem(row, 1, new QTableWidgetItem(e.macAddress));
+                    m_macTable->setItem(row, 2, new QTableWidgetItem(e.vlanId == 0 ? QStringLiteral("-") : QString::number(e.vlanId)));
+                    m_macTable->setItem(row, 3, new QTableWidgetItem(e.createdTime));
+                    m_macTable->setItem(row, 4, new QTableWidgetItem(e.updatedTime));
+                }
+                m_macTable->resizeColumnsToContents();
+                updateButtonStates();
+            });
+
+    connect(m_client, &SoftEtherRpcClient::macTableDeleted, this,
+            [this](const QString &profileId, const QString &hubName, quint32)
+            {
+                if (profileId != m_profile.id || hubName != m_hubName)
+                    return;
+                m_statusLabel->setText(tr("MAC table entry deleted."));
+                m_client->fetchEnumMacTable(m_profile, m_hubName);
+            });
+
+    connect(m_client, &SoftEtherRpcClient::enumIpTableReceived, this,
+            [this](const QString &profileId, const QString &hubName, const QList<IpTableEntry> &entries)
+            {
+                if (profileId != m_profile.id || hubName != m_hubName)
+                    return;
+                m_ipEntries = entries;
+                m_ipTable->setRowCount(entries.size());
+                for (int row = 0; row < entries.size(); ++row)
+                {
+                    const auto &e = entries.at(row);
+                    m_ipTable->setItem(row, 0, new QTableWidgetItem(e.sessionName));
+                    m_ipTable->setItem(row, 1, new QTableWidgetItem(e.ipAddress));
+                    m_ipTable->setItem(row, 2, new QTableWidgetItem(e.dhcpAllocated ? tr("Yes") : tr("No")));
+                    m_ipTable->setItem(row, 3, new QTableWidgetItem(e.createdTime));
+                    m_ipTable->setItem(row, 4, new QTableWidgetItem(e.updatedTime));
+                }
+                m_ipTable->resizeColumnsToContents();
+                updateButtonStates();
+            });
+
+    connect(m_client, &SoftEtherRpcClient::ipTableDeleted, this,
+            [this](const QString &profileId, const QString &hubName, quint32)
+            {
+                if (profileId != m_profile.id || hubName != m_hubName)
+                    return;
+                m_statusLabel->setText(tr("IP table entry deleted."));
+                m_client->fetchEnumIpTable(m_profile, m_hubName);
+            });
+
+    connect(m_client, &SoftEtherRpcClient::sessionStatusReceived, this,
+            [this](const QString &profileId, const SessionStatusInfo &st)
+            {
+                if (profileId != m_profile.id || st.hubName != m_hubName)
+                    return;
+
+                QStringList lines;
+                lines << tr("Session Name: %1").arg(st.name)
+                      << tr("User / Real User: %1 / %2").arg(st.username, st.realUsername)
+                      << tr("Group: %1").arg(st.groupName.isEmpty() ? tr("(None)") : st.groupName)
+                      << tr("Client IP / Host: %1 (%2)").arg(st.clientIp, st.clientHostname)
+                      << tr("Client Product: %1 (Ver %2 Build %3)").arg(st.clientProductName).arg(st.clientProductVer).arg(st.clientProductBuild)
+                      << tr("Cipher / Encrypt / Compress: %1 / %2 / %3")
+                             .arg(st.cipherName.isEmpty() ? QStringLiteral("-") : st.cipherName,
+                                  st.useEncrypt ? tr("Yes") : tr("No"),
+                                  st.useCompress ? tr("Yes") : tr("No"))
+                      << tr("TCP Connections: %1 / %2 (Half: %3)")
+                             .arg(st.currentNumTcp)
+                             .arg(st.maxNumTcp)
+                             .arg(st.halfConnection ? tr("Yes") : tr("No"))
+                      << tr("VLAN ID: %1").arg(st.vlanId == 0 ? tr("None") : QString::number(st.vlanId))
+                      << tr("Session Key: %1").arg(st.sessionKey)
+                      << tr("Connected Since: %1").arg(st.startTime)
+                      << tr("Last Comm: %1").arg(st.lastCommTime)
+                      << QStringLiteral("---")
+                      << tr("Recv Unicast: %1 bytes (%2 packets)").arg(st.recvUnicastBytes).arg(st.recvUnicastCount)
+                      << tr("Recv Broadcast: %1 bytes (%2 packets)").arg(st.recvBroadcastBytes).arg(st.recvBroadcastCount)
+                      << tr("Send Unicast: %1 bytes (%2 packets)").arg(st.sendUnicastBytes).arg(st.sendUnicastCount)
+                      << tr("Send Broadcast: %1 bytes (%2 packets)").arg(st.sendBroadcastBytes).arg(st.sendBroadcastCount);
+
+                QMessageBox::information(this, tr("Session Status - %1").arg(st.name), lines.join(QLatin1Char('\n')));
+            });
+
+    connect(m_client, &SoftEtherRpcClient::hubStatusReceived, this,
+            [this](const QString &profileId, const HubStatusInfo &st)
+            {
+                if (profileId != m_profile.id || st.hubName != m_hubName)
+                    return;
+
+                QStringList lines;
+                lines << tr("Virtual HUB: %1 (%2)").arg(st.hubName, st.online ? tr("Online") : tr("Offline"))
+                      << tr("SecureNAT: %1").arg(st.secureNatEnabled ? tr("Enabled") : tr("Disabled"))
+                      << tr("Sessions: %1 (Client: %2, Bridge: %3)").arg(st.numSessions).arg(st.numSessionsClient).arg(st.numSessionsBridge)
+                      << tr("Users / Groups: %1 / %2").arg(st.numUsers).arg(st.numGroups)
+                      << tr("MAC Tables / IP Tables: %1 / %2").arg(st.numMacTables).arg(st.numIpTables)
+                      << tr("Access Lists: %1").arg(st.numAccessLists)
+                      << tr("Total Logins: %1").arg(st.numLogin)
+                      << tr("Created Time: %1").arg(st.createdTime)
+                      << tr("Last Comm Time: %1").arg(st.lastCommTime)
+                      << tr("Last Login Time: %1").arg(st.lastLoginTime)
+                      << QStringLiteral("---")
+                      << tr("Recv Unicast: %1 bytes").arg(st.recvUnicastBytes)
+                      << tr("Recv Broadcast: %1 bytes").arg(st.recvBroadcastBytes)
+                      << tr("Send Unicast: %1 bytes").arg(st.sendUnicastBytes)
+                      << tr("Send Broadcast: %1 bytes").arg(st.sendBroadcastBytes);
+
+                QMessageBox::information(this, tr("Virtual HUB Status - %1").arg(st.hubName), lines.join(QLatin1Char('\n')));
+            });
 
     updateButtonStates();
     refreshAll();
@@ -1371,6 +1644,9 @@ void HubManageDialog::refreshAll()
     m_client->fetchAcList(m_profile, m_hubName);
     m_client->fetchEnumAccess(m_profile, m_hubName);
     m_client->fetchEnumLink(m_profile, m_hubName);
+    m_client->fetchHubLog(m_profile, m_hubName);
+    m_client->fetchEnumMacTable(m_profile, m_hubName);
+    m_client->fetchEnumIpTable(m_profile, m_hubName);
 }
 
 void HubManageDialog::updateButtonStates()
@@ -1410,7 +1686,8 @@ void HubManageDialog::updateButtonStates()
     if (m_moveUpAccessBtn)
         m_moveUpAccessBtn->setEnabled(hasPf && pfRow > 0);
     if (m_moveDownAccessBtn)
-        m_moveDownAccessBtn->setEnabled(hasPf && pfRow + 1 < m_accessList.size());const int accessRow = m_accessTable ? m_accessTable->currentRow() : -1;
+        m_moveDownAccessBtn->setEnabled(hasPf && pfRow + 1 < m_accessList.size());
+    const int accessRow = m_accessTable ? m_accessTable->currentRow() : -1;
 
     const int linkRow = m_linkTable ? m_linkTable->currentRow() : -1;
     const bool hasLink = (linkRow >= 0 && linkRow < m_links.size());
@@ -1424,7 +1701,13 @@ void HubManageDialog::updateButtonStates()
         m_onlineLinkBtn->setEnabled(hasLink && !m_links[linkRow].online);
     if (m_offlineLinkBtn)
         m_offlineLinkBtn->setEnabled(hasLink && m_links[linkRow].online);
-    }
+    if (m_deleteMacBtn && m_macTable && m_macTable->selectionModel())
+        m_deleteMacBtn->setEnabled(!m_macTable->selectionModel()->selectedRows().isEmpty());
+    if (m_deleteIpBtn && m_ipTable && m_ipTable->selectionModel())
+        m_deleteIpBtn->setEnabled(!m_ipTable->selectionModel()->selectedRows().isEmpty());
+    if (m_sessionDetailBtn && m_sessionTable)
+        m_sessionDetailBtn->setEnabled(m_sessionTable->currentRow() >= 0);
+}
 
 // ============================================================================
 // Users Tab Slots & Editor
@@ -1574,7 +1857,7 @@ void HubManageDialog::openUserEditor(bool isEdit, const UserDetail &existing)
 
     QByteArray loadedCertDer = existing.userCertDer;
     connect(loadCertBtn, &QPushButton::clicked, &dlg, [&]()
-    {
+            {
         const QString path = QFileDialog::getOpenFileName(
             &dlg,
             tr("Select Client X.509 Certificate"),
@@ -1606,11 +1889,10 @@ void HubManageDialog::openUserEditor(bool isEdit, const UserDetail &existing)
         const QString cn = cert.subjectInfo(QSslCertificate::CommonName).join(", ");
         certInfoLabel->setText(tr("Loaded: CN=%1 (Expires: %2)")
                                    .arg(cn.isEmpty() ? tr("(None)") : cn,
-                                        cert.expiryDate().toString(Qt::ISODate)));
-    });
+                                        cert.expiryDate().toString(Qt::ISODate))); });
 
     connect(createCertBtn, &QPushButton::clicked, &dlg, [&]()
-    {
+            {
         QDialog genDlg(&dlg);
         genDlg.setWindowTitle(tr("Create New User Certificate"));
         genDlg.resize(420, 220);
@@ -1703,8 +1985,7 @@ void HubManageDialog::openUserEditor(bool isEdit, const UserDetail &existing)
         loadedCertDer = generated.certDer;
         const QSslCertificate parsed(loadedCertDer, QSsl::Der);
         certInfoLabel->setText(tr("Generated & Ready: CN=%1 (Expires: %2)")
-                                   .arg(cn, parsed.expiryDate().toString(Qt::ISODate)));
-    });
+                                   .arg(cn, parsed.expiryDate().toString(Qt::ISODate))); });
 
     // Page 2: Root Certificate CN restriction (authType == 3)
     auto *rootCertPage = new QWidget();
@@ -1793,22 +2074,22 @@ void HubManageDialog::openUserEditor(bool isEdit, const UserDetail &existing)
     }
 
     UserEditRequest req;
-    req.hubName                = m_hubName;
-    req.name                   = userName;
-    req.groupName              = groupCombo->currentData().toString();
-    req.realname               = realnameEdit->text().trimmed();
-    req.note                   = noteEdit->text().trimmed();
-    req.authType               = authType;
-    req.password               = pwEdit->text();
-    req.updatePassword         = !pwEdit->text().isEmpty() || !isEdit;
-    req.existingHashedKey      = existing.hashedKey;
+    req.hubName = m_hubName;
+    req.name = userName;
+    req.groupName = groupCombo->currentData().toString();
+    req.realname = realnameEdit->text().trimmed();
+    req.note = noteEdit->text().trimmed();
+    req.authType = authType;
+    req.password = pwEdit->text();
+    req.updatePassword = !pwEdit->text().isEmpty() || !isEdit;
+    req.existingHashedKey = existing.hashedKey;
     req.existingNtLmSecureHash = existing.ntLmSecureHash;
-    req.userCertDer            = loadedCertDer;
-    req.rootCertCommonName     = rootCnEdit->text().trimmed();
-    req.expireTime             = hasExpireCheck->isChecked()
-                                     ? expireEdit->dateTime().toUTC().toString(Qt::ISODateWithMs)
-                                     : QStringLiteral("1970-01-01T00:00:00.000Z");
-    req.policy                 = policyWidget->policy();
+    req.userCertDer = loadedCertDer;
+    req.rootCertCommonName = rootCnEdit->text().trimmed();
+    req.expireTime = hasExpireCheck->isChecked()
+                         ? expireEdit->dateTime().toUTC().toString(Qt::ISODateWithMs)
+                         : QStringLiteral("1970-01-01T00:00:00.000Z");
+    req.policy = policyWidget->policy();
 
     m_client->saveUserFull(m_profile, isEdit, req);
 }
@@ -1898,11 +2179,11 @@ void HubManageDialog::openGroupEditor(bool isEdit, const GroupDetail &existing)
     }
 
     GroupDetail out;
-    out.hubName  = m_hubName;
-    out.name     = groupName;
+    out.hubName = m_hubName;
+    out.name = groupName;
     out.realname = realnameEdit->text().trimmed();
-    out.note     = noteEdit->text().trimmed();
-    out.policy   = policyWidget->policy();
+    out.note = noteEdit->text().trimmed();
+    out.policy = policyWidget->policy();
 
     m_client->saveGroupFull(m_profile, isEdit, out);
 }
@@ -1941,15 +2222,15 @@ void HubManageDialog::onSaveRadius()
             QMessageBox::warning(this, tr("Input Error"), tr("Please enter a RADIUS server host name or IP."));
             return;
         }
-        cfg.radiusPort          = static_cast<quint32>(m_radiusPortSpin->value());
-        cfg.radiusSecret        = m_radiusSecretEdit->text();
+        cfg.radiusPort = static_cast<quint32>(m_radiusPortSpin->value());
+        cfg.radiusSecret = m_radiusSecretEdit->text();
         cfg.radiusRetryInterval = static_cast<quint32>(m_radiusRetrySpin->value());
     }
     else
     {
-        cfg.radiusServerName    = QString();
-        cfg.radiusPort          = 1812;
-        cfg.radiusSecret        = QString();
+        cfg.radiusServerName = QString();
+        cfg.radiusPort = 1812;
+        cfg.radiusSecret = QString();
         cfg.radiusRetryInterval = 500;
     }
 
@@ -2015,7 +2296,8 @@ void HubManageDialog::onEnableSecureNat()
             tr("Enable SecureNAT"),
             tr("Enable SecureNAT (Virtual NAT and Virtual DHCP Server) on Virtual HUB \"%1\"?\n"
                "Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a physical LAN "
-               "with an active DHCP server, as it may cause IP conflicts.").arg(m_hubName),
+               "with an active DHCP server, as it may cause IP conflicts.")
+                .arg(m_hubName),
             QMessageBox::Yes | QMessageBox::No,
             QMessageBox::No) == QMessageBox::Yes)
     {
@@ -2039,26 +2321,26 @@ void HubManageDialog::onDisableSecureNat()
 void HubManageDialog::onSaveSecureNatOption()
 {
     SecureNatOption opt;
-    opt.macAddress            = m_snatMacEdit->text().trimmed();
-    opt.ipAddress             = m_snatIpEdit->text().trimmed();
-    opt.mask                  = m_snatMaskEdit->text().trimmed();
+    opt.macAddress = m_snatMacEdit->text().trimmed();
+    opt.ipAddress = m_snatIpEdit->text().trimmed();
+    opt.mask = m_snatMaskEdit->text().trimmed();
 
-    opt.useNat                = m_snatUseNatCheck->isChecked();
-    opt.mtu                   = static_cast<quint32>(m_snatMtuSpin->value());
-    opt.natTcpTimeout         = static_cast<quint32>(m_snatTcpTimeoutSpin->value());
-    opt.natUdpTimeout         = static_cast<quint32>(m_snatUdpTimeoutSpin->value());
-    opt.saveLog               = m_snatSaveLogCheck->isChecked();
+    opt.useNat = m_snatUseNatCheck->isChecked();
+    opt.mtu = static_cast<quint32>(m_snatMtuSpin->value());
+    opt.natTcpTimeout = static_cast<quint32>(m_snatTcpTimeoutSpin->value());
+    opt.natUdpTimeout = static_cast<quint32>(m_snatUdpTimeoutSpin->value());
+    opt.saveLog = m_snatSaveLogCheck->isChecked();
 
-    opt.useDhcp               = m_snatUseDhcpCheck->isChecked();
-    opt.dhcpLeaseIPStart      = m_snatDhcpStartEdit->text().trimmed();
-    opt.dhcpLeaseIPEnd        = m_snatDhcpEndEdit->text().trimmed();
-    opt.dhcpSubnetMask        = m_snatDhcpMaskEdit->text().trimmed();
-    opt.dhcpExpireTimeSpan    = static_cast<quint32>(m_snatDhcpExpireSpin->value());
-    opt.dhcpGatewayAddress    = m_snatDhcpGwEdit->text().trimmed();
-    opt.dhcpDnsServerAddress  = m_snatDhcpDns1Edit->text().trimmed();
+    opt.useDhcp = m_snatUseDhcpCheck->isChecked();
+    opt.dhcpLeaseIPStart = m_snatDhcpStartEdit->text().trimmed();
+    opt.dhcpLeaseIPEnd = m_snatDhcpEndEdit->text().trimmed();
+    opt.dhcpSubnetMask = m_snatDhcpMaskEdit->text().trimmed();
+    opt.dhcpExpireTimeSpan = static_cast<quint32>(m_snatDhcpExpireSpin->value());
+    opt.dhcpGatewayAddress = m_snatDhcpGwEdit->text().trimmed();
+    opt.dhcpDnsServerAddress = m_snatDhcpDns1Edit->text().trimmed();
     opt.dhcpDnsServerAddress2 = m_snatDhcpDns2Edit->text().trimmed();
-    opt.dhcpDomainName        = m_snatDhcpDomainEdit->text().trimmed();
-    opt.dhcpPushRoutes        = m_snatDhcpRoutesEdit->text().trimmed();
+    opt.dhcpDomainName = m_snatDhcpDomainEdit->text().trimmed();
+    opt.dhcpPushRoutes = m_snatDhcpRoutesEdit->text().trimmed();
 
     m_statusLabel->setText(tr("Saving SecureNAT settings..."));
     m_client->saveSecureNatOption(m_profile, m_hubName, opt);
@@ -2071,9 +2353,9 @@ void HubManageDialog::onSaveSecureNatOption()
 void HubManageDialog::onSaveHubProperties()
 {
     HubProperties props = m_hubProps;
-    props.hubName    = m_hubName;
+    props.hubName = m_hubName;
     props.maxSession = static_cast<quint32>(m_maxSessionSpin->value());
-    props.noEnum     = m_noEnumCheck->isChecked();
+    props.noEnum = m_noEnumCheck->isChecked();
 
     if (m_changeHubPassCheck->isChecked())
     {
@@ -2229,9 +2511,9 @@ void HubManageDialog::openAcItemEditor(bool isEdit)
         return;
     }
 
-    current.deny       = actionCombo->currentData().toBool();
-    current.ipAddress  = ip;
-    current.masked     = masked;
+    current.deny = actionCombo->currentData().toBool();
+    current.ipAddress = ip;
+    current.masked = masked;
     current.subnetMask = masked ? mask : QStringLiteral("255.255.255.255");
 
     if (isEdit)
@@ -2249,70 +2531,70 @@ void HubManageDialog::openAcItemEditor(bool isEdit)
 
 namespace
 {
-QString protocolSummary(const AccessListItem &item)
-{
-    QString proto;
-    switch (item.protocol)
+    QString protocolSummary(const AccessListItem &item)
     {
-    case 0:
-        proto = QObject::tr("All");
-        break;
-    case 1:
-        proto = QStringLiteral("ICMPv4");
-        break;
-    case 2:
-        proto = QStringLiteral("IGMP");
-        break;
-    case 6:
-        proto = QStringLiteral("TCP");
-        break;
-    case 17:
-        proto = QStringLiteral("UDP");
-        break;
-    case 58:
-        proto = QStringLiteral("ICMPv6");
-        break;
-    default:
-        proto = QObject::tr("Proto %1").arg(item.protocol);
-        break;
-    }
-
-    if (item.protocol == 6 || item.protocol == 17)
-    {
-        QStringList ports;
-        if (item.srcPortStart > 0)
+        QString proto;
+        switch (item.protocol)
         {
-            ports << (item.srcPortEnd > item.srcPortStart
-                          ? QString("src:%1-%2").arg(item.srcPortStart).arg(item.srcPortEnd)
-                          : QString("src:%1").arg(item.srcPortStart));
+        case 0:
+            proto = QObject::tr("All");
+            break;
+        case 1:
+            proto = QStringLiteral("ICMPv4");
+            break;
+        case 2:
+            proto = QStringLiteral("IGMP");
+            break;
+        case 6:
+            proto = QStringLiteral("TCP");
+            break;
+        case 17:
+            proto = QStringLiteral("UDP");
+            break;
+        case 58:
+            proto = QStringLiteral("ICMPv6");
+            break;
+        default:
+            proto = QObject::tr("Proto %1").arg(item.protocol);
+            break;
         }
-        if (item.destPortStart > 0)
+
+        if (item.protocol == 6 || item.protocol == 17)
         {
-            ports << (item.destPortEnd > item.destPortStart
-                          ? QString("dst:%1-%2").arg(item.destPortStart).arg(item.destPortEnd)
-                          : QString("dst:%1").arg(item.destPortStart));
+            QStringList ports;
+            if (item.srcPortStart > 0)
+            {
+                ports << (item.srcPortEnd > item.srcPortStart
+                              ? QString("src:%1-%2").arg(item.srcPortStart).arg(item.srcPortEnd)
+                              : QString("src:%1").arg(item.srcPortStart));
+            }
+            if (item.destPortStart > 0)
+            {
+                ports << (item.destPortEnd > item.destPortStart
+                              ? QString("dst:%1-%2").arg(item.destPortStart).arg(item.destPortEnd)
+                              : QString("dst:%1").arg(item.destPortStart));
+            }
+            if (!ports.isEmpty())
+                proto += QString(" (%1)").arg(ports.join(", "));
         }
-        if (!ports.isEmpty())
-            proto += QString(" (%1)").arg(ports.join(", "));
+        return proto;
     }
-    return proto;
-}
 
-QString endpointSummary(bool isIPv6, const QString &ip, const QString &mask, const QString &user, bool checkMac, const QString &mac)
-{
-    QStringList parts;
-    const QString anyIp = isIPv6 ? QStringLiteral("::") : QStringLiteral("0.0.0.0");
-    if (!ip.isEmpty() && ip != anyIp)
+    QString endpointSummary(bool isIPv6, const QString &ip, const QString &mask, const QString &user, bool checkMac, const QString &mac)
     {
-        parts << (mask.isEmpty() || mask == anyIp ? ip : QString("%1/%2").arg(ip, mask));
-    }
-    if (!user.isEmpty())
-        parts << QString("user:%1").arg(user);
-    if (checkMac && !mac.isEmpty())
-        parts << QString("mac:%1").arg(mac);
+        QStringList parts;
+        const QString anyIp = isIPv6 ? QStringLiteral("::") : QStringLiteral("0.0.0.0");
+        if (!ip.isEmpty() && ip != anyIp)
+        {
+            parts << (mask.isEmpty() || mask == anyIp ? ip : QString("%1/%2").arg(ip, mask));
+        }
+        if (!user.isEmpty())
+            parts << QString("user:%1").arg(user);
+        if (checkMac && !mac.isEmpty())
+            parts << QString("mac:%1").arg(mac);
 
-    return parts.isEmpty() ? QObject::tr("Any") : parts.join(", ");
-}
+        return parts.isEmpty() ? QObject::tr("Any") : parts.join(", ");
+    }
 } // namespace
 
 void HubManageDialog::rebuildAccessTable()
@@ -2437,9 +2719,9 @@ void HubManageDialog::openAccessItemEditor(bool isEdit)
     ipVerCombo->addItem(tr("IPv6"), true);
     ipVerCombo->setCurrentIndex(current.isIPv6 ? 1 : 0);
 
-    auto *srcIpEdit   = new QLineEdit(current.srcIpAddress);
+    auto *srcIpEdit = new QLineEdit(current.srcIpAddress);
     auto *srcMaskEdit = new QLineEdit(current.srcSubnetMask);
-    auto *dstIpEdit   = new QLineEdit(current.destIpAddress);
+    auto *dstIpEdit = new QLineEdit(current.destIpAddress);
     auto *dstMaskEdit = new QLineEdit(current.destSubnetMask);
 
     srcIpEdit->setPlaceholderText(tr("0.0.0.0 or :: for any"));
@@ -2524,13 +2806,13 @@ void HubManageDialog::openAccessItemEditor(bool isEdit)
 
     auto *checkSrcMac = new QCheckBox(tr("Filter by Source MAC Address"));
     checkSrcMac->setChecked(current.checkSrcMac);
-    auto *srcMacEdit  = new QLineEdit(current.srcMacAddress);
+    auto *srcMacEdit = new QLineEdit(current.srcMacAddress);
     srcMacEdit->setPlaceholderText("XX:XX:XX:XX:XX:XX");
     auto *srcMacMaskEdit = new QLineEdit(current.srcMacMask.isEmpty() ? QStringLiteral("FF:FF:FF:FF:FF:FF") : current.srcMacMask);
 
     auto *checkDstMac = new QCheckBox(tr("Filter by Destination MAC Address"));
     checkDstMac->setChecked(current.checkDstMac);
-    auto *dstMacEdit  = new QLineEdit(current.dstMacAddress);
+    auto *dstMacEdit = new QLineEdit(current.dstMacAddress);
     dstMacEdit->setPlaceholderText("XX:XX:XX:XX:XX:XX");
     auto *dstMacMaskEdit = new QLineEdit(current.dstMacMask.isEmpty() ? QStringLiteral("FF:FF:FF:FF:FF:FF") : current.dstMacMask);
 
@@ -2585,43 +2867,43 @@ void HubManageDialog::openAccessItemEditor(bool isEdit)
     if (dlg.exec() != QDialog::Accepted)
         return;
 
-    current.note     = noteEdit->text().trimmed();
-    current.active   = activeCheck->isChecked();
-    current.discard  = actionCombo->currentData().toBool();
-    current.isIPv6   = ipVerCombo->currentData().toBool();
+    current.note = noteEdit->text().trimmed();
+    current.active = activeCheck->isChecked();
+    current.discard = actionCombo->currentData().toBool();
+    current.isIPv6 = ipVerCombo->currentData().toBool();
 
-    current.srcIpAddress   = srcIpEdit->text().trimmed();
-    current.srcSubnetMask  = srcMaskEdit->text().trimmed();
-    current.destIpAddress  = dstIpEdit->text().trimmed();
+    current.srcIpAddress = srcIpEdit->text().trimmed();
+    current.srcSubnetMask = srcMaskEdit->text().trimmed();
+    current.destIpAddress = dstIpEdit->text().trimmed();
     current.destSubnetMask = dstMaskEdit->text().trimmed();
 
-    current.protocol      = protoCombo->currentData().toUInt();
-    current.srcPortStart  = static_cast<quint32>(srcPortStartSpin->value());
-    current.srcPortEnd    = static_cast<quint32>(srcPortEndSpin->value());
+    current.protocol = protoCombo->currentData().toUInt();
+    current.srcPortStart = static_cast<quint32>(srcPortStartSpin->value());
+    current.srcPortEnd = static_cast<quint32>(srcPortEndSpin->value());
     if (current.srcPortStart > 0 && current.srcPortEnd == 0)
         current.srcPortEnd = current.srcPortStart;
 
     current.destPortStart = static_cast<quint32>(dstPortStartSpin->value());
-    current.destPortEnd   = static_cast<quint32>(dstPortEndSpin->value());
+    current.destPortEnd = static_cast<quint32>(dstPortEndSpin->value());
     if (current.destPortStart > 0 && current.destPortEnd == 0)
         current.destPortEnd = current.destPortStart;
 
-    current.srcUsername  = srcUserEdit->text().trimmed();
+    current.srcUsername = srcUserEdit->text().trimmed();
     current.destUsername = dstUserEdit->text().trimmed();
 
-    current.checkSrcMac   = checkSrcMac->isChecked();
+    current.checkSrcMac = checkSrcMac->isChecked();
     current.srcMacAddress = srcMacEdit->text().trimmed();
-    current.srcMacMask    = srcMacMaskEdit->text().trimmed();
-    current.checkDstMac   = checkDstMac->isChecked();
+    current.srcMacMask = srcMacMaskEdit->text().trimmed();
+    current.checkDstMac = checkDstMac->isChecked();
     current.dstMacAddress = dstMacEdit->text().trimmed();
-    current.dstMacMask    = dstMacMaskEdit->text().trimmed();
+    current.dstMacMask = dstMacMaskEdit->text().trimmed();
 
     current.checkTcpState = checkTcpState->isChecked();
-    current.established   = tcpEstCombo->currentData().toBool();
-    current.delay         = static_cast<quint32>(delaySpin->value());
-    current.jitter        = static_cast<quint32>(jitterSpin->value());
-    current.loss          = static_cast<quint32>(lossSpin->value());
-    current.redirectUrl   = redirectEdit->text().trimmed();
+    current.established = tcpEstCombo->currentData().toBool();
+    current.delay = static_cast<quint32>(delaySpin->value());
+    current.jitter = static_cast<quint32>(jitterSpin->value());
+    current.loss = static_cast<quint32>(lossSpin->value());
+    current.redirectUrl = redirectEdit->text().trimmed();
 
     if (isEdit)
         m_accessList[row] = current;
@@ -2739,7 +3021,7 @@ void HubManageDialog::openLinkEditor(bool isEdit, const LinkDetail &initial)
 
     auto *certRow = new QHBoxLayout();
     auto *loadCertBtn = new QPushButton(tr("Load Client Cert (.crt)..."));
-    auto *loadKeyBtn  = new QPushButton(tr("Load Private Key (.key)..."));
+    auto *loadKeyBtn = new QPushButton(tr("Load Private Key (.key)..."));
     auto *certStatusLabel = new QLabel(
         !initial.clientCertDer.isEmpty() ? tr("Client cert loaded.") : tr("No cert loaded."));
     certRow->addWidget(loadCertBtn);
@@ -2747,10 +3029,10 @@ void HubManageDialog::openLinkEditor(bool isEdit, const LinkDetail &initial)
     certRow->addWidget(certStatusLabel, 1);
 
     QByteArray certDer = initial.clientCertDer;
-    QByteArray keyDer  = initial.clientKeyDer;
+    QByteArray keyDer = initial.clientKeyDer;
 
     connect(loadCertBtn, &QPushButton::clicked, &dlg, [&]()
-    {
+            {
         const QString p = QFileDialog::getOpenFileName(&dlg, tr("Select Client Certificate"), QString(),
                                                        tr("Certificates (*.crt *.cer *.pem *.der);;All Files (*)"));
         if (p.isEmpty())
@@ -2767,11 +3049,10 @@ void HubManageDialog::openLinkEditor(bool isEdit, const LinkDetail &initial)
                 certDer = c.toDer();
                 certStatusLabel->setText(tr("Cert ready (Key: %1)").arg(keyDer.isEmpty() ? tr("Missing") : tr("Ready")));
             }
-        }
-    });
+        } });
 
     connect(loadKeyBtn, &QPushButton::clicked, &dlg, [&]()
-    {
+            {
         const QString p = QFileDialog::getOpenFileName(&dlg, tr("Select Private Key"), QString(),
                                                        tr("Private Keys (*.key *.pem *.der);;All Files (*)"));
         if (p.isEmpty())
@@ -2781,8 +3062,7 @@ void HubManageDialog::openLinkEditor(bool isEdit, const LinkDetail &initial)
         {
             keyDer = f.readAll();
             certStatusLabel->setText(tr("Key ready (Cert: %1)").arg(certDer.isEmpty() ? tr("Missing") : tr("Ready")));
-        }
-    });
+        } });
 
     auto *onlineCheck = new QCheckBox(tr("Start Cascade Connection immediately (Online)"));
     onlineCheck->setChecked(initial.online);
@@ -2898,8 +3178,8 @@ void HubManageDialog::openLinkEditor(bool isEdit, const LinkDetail &initial)
         return;
 
     const QString accountName = nameEdit->text().trimmed();
-    const QString hostname    = hostEdit->text().trimmed();
-    const QString targetHub   = targetHubEdit->text().trimmed();
+    const QString hostname = hostEdit->text().trimmed();
+    const QString targetHub = targetHubEdit->text().trimmed();
     if (accountName.isEmpty() || hostname.isEmpty() || targetHub.isEmpty())
     {
         QMessageBox::warning(this, tr("Input Error"),
@@ -2908,34 +3188,223 @@ void HubManageDialog::openLinkEditor(bool isEdit, const LinkDetail &initial)
     }
 
     LinkDetail out = initial;
-    out.hubName           = m_hubName;
-    out.accountName       = accountName;
-    out.online            = onlineCheck->isChecked();
-    out.hostname          = hostname;
-    out.port              = static_cast<quint32>(portSpin->value());
-    out.targetHubName     = targetHub;
-    out.authType          = authCombo->currentData().toUInt();
-    out.username          = userEdit->text().trimmed();
-    out.plainPassword     = passEdit->text();
-    out.updatePassword    = !passEdit->text().isEmpty() || !isEdit;
-    out.clientCertDer     = certDer;
-    out.clientKeyDer      = keyDer;
-    out.checkServerCert   = checkServerCertCheck->isChecked();
+    out.hubName = m_hubName;
+    out.accountName = accountName;
+    out.online = onlineCheck->isChecked();
+    out.hostname = hostname;
+    out.port = static_cast<quint32>(portSpin->value());
+    out.targetHubName = targetHub;
+    out.authType = authCombo->currentData().toUInt();
+    out.username = userEdit->text().trimmed();
+    out.plainPassword = passEdit->text();
+    out.updatePassword = !passEdit->text().isEmpty() || !isEdit;
+    out.clientCertDer = certDer;
+    out.clientKeyDer = keyDer;
+    out.checkServerCert = checkServerCertCheck->isChecked();
 
-    out.maxConnection     = static_cast<quint32>(maxConnSpin->value());
-    out.retryInterval     = static_cast<quint32>(retryIntervalSpin->value());
-    out.useEncrypt        = useEncryptCheck->isChecked();
-    out.useCompress       = useCompressCheck->isChecked();
-    out.halfConnection    = halfConnCheck->isChecked();
+    out.maxConnection = static_cast<quint32>(maxConnSpin->value());
+    out.retryInterval = static_cast<quint32>(retryIntervalSpin->value());
+    out.useEncrypt = useEncryptCheck->isChecked();
+    out.useCompress = useCompressCheck->isChecked();
+    out.halfConnection = halfConnCheck->isChecked();
     out.noUdpAcceleration = noUdpCheck->isChecked();
     out.noRoutingTracking = noRoutingCheck->isChecked();
-    out.disableQoS        = disableQosCheck->isChecked();
+    out.disableQoS = disableQosCheck->isChecked();
 
-    out.proxyType         = proxyCombo->currentData().toUInt();
-    out.proxyName         = proxyHostEdit->text().trimmed();
-    out.proxyPort         = static_cast<quint32>(proxyPortSpin->value());
-    out.proxyUsername     = proxyUserEdit->text().trimmed();
-    out.proxyPassword     = proxyPassEdit->text();
+    out.proxyType = proxyCombo->currentData().toUInt();
+    out.proxyName = proxyHostEdit->text().trimmed();
+    out.proxyPort = static_cast<quint32>(proxyPortSpin->value());
+    out.proxyUsername = proxyUserEdit->text().trimmed();
+    out.proxyPassword = proxyPassEdit->text();
 
     m_client->saveLink(m_profile, isEdit, out);
+}
+
+void HubManageDialog::onSaveHubLog()
+{
+    HubLogConfig cfg;
+    cfg.hubName = m_hubName;
+    cfg.saveSecurityLog = m_saveSecLogCheck->isChecked();
+    cfg.securityLogSwitchType = static_cast<quint32>(m_secLogSwitchCombo->currentData().toInt());
+    cfg.savePacketLog = m_savePktLogCheck->isChecked();
+    cfg.packetLogSwitchType = static_cast<quint32>(m_pktLogSwitchCombo->currentData().toInt());
+    for (int i = 0; i < 8; ++i)
+    {
+        cfg.packetLogConfig[i] = static_cast<quint32>(m_pktLogItemCombos[i]->currentData().toInt());
+    }
+    m_client->saveHubLog(m_profile, cfg);
+}
+
+void HubManageDialog::onDeleteMacTable()
+{
+    if (!m_macTable->selectionModel())
+        return;
+    const QModelIndexList selected = m_macTable->selectionModel()->selectedRows();
+    if (selected.isEmpty())
+        return;
+
+    const QString msg = (selected.size() == 1)
+                            ? tr("Delete MAC address entry %1 (Session: %2)?")
+                                  .arg(m_macEntries.at(selected.first().row()).macAddress,
+                                       m_macEntries.at(selected.first().row()).sessionName)
+                            : tr("Delete %1 selected MAC table entries?").arg(selected.size());
+
+    if (QMessageBox::question(this, tr("Delete MAC Table Entry"), msg) != QMessageBox::Yes)
+    {
+        return;
+    }
+
+    for (const QModelIndex &idx : selected)
+    {
+        const int row = idx.row();
+        if (row >= 0 && row < m_macEntries.size())
+        {
+            m_client->deleteMacTable(m_profile, m_hubName, m_macEntries.at(row).key);
+        }
+    }
+}
+
+void HubManageDialog::onDeleteIpTable()
+{
+    if (!m_ipTable->selectionModel())
+        return;
+    const QModelIndexList selected = m_ipTable->selectionModel()->selectedRows();
+    if (selected.isEmpty())
+        return;
+
+    const QString msg = (selected.size() == 1)
+                            ? tr("Delete IP address entry %1 (Session: %2)?")
+                                  .arg(m_ipEntries.at(selected.first().row()).ipAddress,
+                                       m_ipEntries.at(selected.first().row()).sessionName)
+                            : tr("Delete %1 selected IP table entries?").arg(selected.size());
+
+    if (QMessageBox::question(this, tr("Delete IP Table Entry"), msg) != QMessageBox::Yes)
+    {
+        return;
+    }
+
+    for (const QModelIndex &idx : selected)
+    {
+        const int row = idx.row();
+        if (row >= 0 && row < m_ipEntries.size())
+        {
+            m_client->deleteIpTable(m_profile, m_hubName, m_ipEntries.at(row).key);
+        }
+    }
+}
+
+void HubManageDialog::onShowSessionStatus()
+{
+    const int row = m_sessionTable->currentRow();
+    if (row < 0)
+        return;
+    const QString sessionName = m_sessionTable->item(row, 0)->text();
+    m_client->fetchSessionStatus(m_profile, m_hubName, sessionName);
+}
+
+void HubManageDialog::onShowHubStatus()
+{
+    m_client->fetchHubStatus(m_profile, m_hubName);
+}
+
+void HubManageDialog::onShowSecureNatTables()
+{
+    auto *dlg = new QDialog(this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose);
+    dlg->setWindowTitle(tr("SecureNAT Tables - %1").arg(m_hubName));
+    dlg->resize(760, 460);
+
+    auto *layout = new QVBoxLayout(dlg);
+    auto *tabs = new QTabWidget(dlg);
+
+    // NAT Table
+    auto *natTable = new QTableWidget(0, 7, tabs);
+    natTable->setHorizontalHeaderLabels({tr("ID"), tr("Protocol"), tr("Source"), tr("Destination"),
+                                         tr("Send / Recv (Bytes)"), tr("Created"), tr("Last Comm")});
+    natTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    natTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    tabs->addTab(natTable, tr("Virtual NAT Sessions"));
+
+    // DHCP Table
+    auto *dhcpTable = new QTableWidget(0, 5, tabs);
+    dhcpTable->setHorizontalHeaderLabels({tr("ID"), tr("IP Address"), tr("MAC Address"), tr("Hostname"), tr("Expires")});
+    dhcpTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    dhcpTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    tabs->addTab(dhcpTable, tr("Virtual DHCP Leases"));
+
+    layout->addWidget(tabs);
+
+    auto *btnRow = new QHBoxLayout();
+    auto *refreshBtn = new QPushButton(tr("Refresh"), dlg);
+    auto *closeBtn = new QPushButton(tr("Close"), dlg);
+    btnRow->addWidget(refreshBtn);
+    btnRow->addStretch();
+    btnRow->addWidget(closeBtn);
+    layout->addLayout(btnRow);
+
+    auto protoName = [](quint32 p) -> QString
+    {
+        switch (p)
+        {
+        case 0:
+            return QStringLiteral("TCP");
+        case 1:
+            return QStringLiteral("UDP");
+        case 2:
+            return QStringLiteral("ICMP");
+        case 3:
+            return QStringLiteral("IP");
+        default:
+            return QString::number(p);
+        }
+    };
+
+    connect(m_client, &SoftEtherRpcClient::enumNatReceived, dlg,
+            [this, natTable, protoName](const QString &profileId, const QString &hubName, const QList<NatTableEntry> &entries)
+            {
+                if (profileId != m_profile.id || hubName != m_hubName)
+                    return;
+                natTable->setRowCount(entries.size());
+                for (int r = 0; r < entries.size(); ++r)
+                {
+                    const auto &e = entries.at(r);
+                    natTable->setItem(r, 0, new QTableWidgetItem(QString::number(e.id)));
+                    natTable->setItem(r, 1, new QTableWidgetItem(protoName(e.protocol)));
+                    natTable->setItem(r, 2, new QTableWidgetItem(QStringLiteral("%1:%2").arg(e.srcHost).arg(e.srcPort)));
+                    natTable->setItem(r, 3, new QTableWidgetItem(QStringLiteral("%1:%2").arg(e.destHost).arg(e.destPort)));
+                    natTable->setItem(r, 4, new QTableWidgetItem(QStringLiteral("%1 / %2").arg(e.sendSize).arg(e.recvSize)));
+                    natTable->setItem(r, 5, new QTableWidgetItem(e.createdTime));
+                    natTable->setItem(r, 6, new QTableWidgetItem(e.lastCommTime));
+                }
+                natTable->resizeColumnsToContents();
+            });
+
+    connect(m_client, &SoftEtherRpcClient::enumDhcpReceived, dlg,
+            [this, dhcpTable](const QString &profileId, const QString &hubName, const QList<DhcpLeaseEntry> &entries)
+            {
+                if (profileId != m_profile.id || hubName != m_hubName)
+                    return;
+                dhcpTable->setRowCount(entries.size());
+                for (int r = 0; r < entries.size(); ++r)
+                {
+                    const auto &e = entries.at(r);
+                    dhcpTable->setItem(r, 0, new QTableWidgetItem(QString::number(e.id)));
+                    dhcpTable->setItem(r, 1, new QTableWidgetItem(e.ipAddress));
+                    dhcpTable->setItem(r, 2, new QTableWidgetItem(e.macAddress));
+                    dhcpTable->setItem(r, 3, new QTableWidgetItem(e.hostname));
+                    dhcpTable->setItem(r, 4, new QTableWidgetItem(e.expireTime));
+                }
+                dhcpTable->resizeColumnsToContents();
+            });
+
+    auto fetchBoth = [this]()
+    {
+        m_client->fetchEnumNat(m_profile, m_hubName);
+        m_client->fetchEnumDhcp(m_profile, m_hubName);
+    };
+    connect(refreshBtn, &QPushButton::clicked, dlg, fetchBoth);
+    connect(closeBtn, &QPushButton::clicked, dlg, &QDialog::accept);
+
+    fetchBoth();
+    dlg->exec();
 }

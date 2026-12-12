@@ -23,10 +23,10 @@ public:
 private:
     ServerProfile m_profile;
 
-    QLineEdit *m_nameEdit         = nullptr;
-    QLineEdit *m_hostEdit         = nullptr;
-    QSpinBox  *m_portSpin         = nullptr;
-    QLineEdit *m_passwordEdit     = nullptr;
-    QLineEdit *m_hubEdit          = nullptr;
-    QLabel    *m_fingerprintLabel = nullptr;
+    QLineEdit *m_nameEdit = nullptr;
+    QLineEdit *m_hostEdit = nullptr;
+    QSpinBox *m_portSpin = nullptr;
+    QLineEdit *m_passwordEdit = nullptr;
+    QLineEdit *m_hubEdit = nullptr;
+    QLabel *m_fingerprintLabel = nullptr;
 };

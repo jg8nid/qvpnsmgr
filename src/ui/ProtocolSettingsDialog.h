@@ -46,30 +46,30 @@ private:
     bool selectedListenerEnabled() const;
 
     SoftEtherRpcClient *m_client = nullptr;
-    ServerProfile       m_profile;
-    OpenVpnSstpConfig   m_lastOpenVpnConfig;
+    ServerProfile m_profile;
+    OpenVpnSstpConfig m_lastOpenVpnConfig;
 
     // OpenVPN / MS-SSTP widgets
-    QCheckBox   *m_enableOpenVpnCheck = nullptr;
-    QLineEdit   *m_openVpnPortsEdit   = nullptr;
-    QCheckBox   *m_enableSstpCheck    = nullptr;
-    QPushButton *m_downloadOvpnBtn    = nullptr;
-    QPushButton *m_saveOpenVpnBtn     = nullptr;
+    QCheckBox *m_enableOpenVpnCheck = nullptr;
+    QLineEdit *m_openVpnPortsEdit = nullptr;
+    QCheckBox *m_enableSstpCheck = nullptr;
+    QPushButton *m_downloadOvpnBtn = nullptr;
+    QPushButton *m_saveOpenVpnBtn = nullptr;
 
     // L2TP / IPsec widgets
-    QCheckBox   *m_l2tpIpsecCheck     = nullptr;
-    QCheckBox   *m_l2tpRawCheck       = nullptr;
-    QCheckBox   *m_etherIpCheck       = nullptr;
-    QLineEdit   *m_ipsecSecretEdit    = nullptr;
-    QComboBox   *m_defaultHubCombo    = nullptr;
-    QPushButton *m_saveIpsecBtn       = nullptr;
+    QCheckBox *m_l2tpIpsecCheck = nullptr;
+    QCheckBox *m_l2tpRawCheck = nullptr;
+    QCheckBox *m_etherIpCheck = nullptr;
+    QLineEdit *m_ipsecSecretEdit = nullptr;
+    QComboBox *m_defaultHubCombo = nullptr;
+    QPushButton *m_saveIpsecBtn = nullptr;
 
     // TCP Listener widgets
-    QTableWidget *m_listenerTable     = nullptr;
-    QSpinBox     *m_newPortSpin       = nullptr;
-    QPushButton  *m_addListenerBtn    = nullptr;
-    QPushButton  *m_toggleListenerBtn = nullptr;
-    QPushButton  *m_deleteListenerBtn = nullptr;
+    QTableWidget *m_listenerTable = nullptr;
+    QSpinBox *m_newPortSpin = nullptr;
+    QPushButton *m_addListenerBtn = nullptr;
+    QPushButton *m_toggleListenerBtn = nullptr;
+    QPushButton *m_deleteListenerBtn = nullptr;
 
     // Footer status label
     QLabel *m_statusLabel = nullptr;

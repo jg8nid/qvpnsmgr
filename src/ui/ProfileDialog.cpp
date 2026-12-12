@@ -15,7 +15,7 @@ ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
     resize(460, 270);
 
     auto *mainLayout = new QVBoxLayout(this);
-    auto *form       = new QFormLayout();
+    auto *form = new QFormLayout();
 
     m_nameEdit = new QLineEdit(m_profile.name);
     m_nameEdit->setPlaceholderText(tr("e.g. AlmaLinux 9 VPN Server"));
@@ -46,11 +46,10 @@ ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
     auto *clearFpBtn = new QPushButton(tr("Clear Trusted Certificate"));
     clearFpBtn->setEnabled(!m_profile.trustedCertSha256.isEmpty());
     connect(clearFpBtn, &QPushButton::clicked, this, [this, clearFpBtn]()
-    {
+            {
         m_profile.trustedCertSha256.clear();
         m_fingerprintLabel->setText(tr("(Cleared - will prompt on next connection)"));
-        clearFpBtn->setEnabled(false);
-    });
+        clearFpBtn->setEnabled(false); });
 
     form->addRow(tr("Setting Name:"), m_nameEdit);
     form->addRow(tr("Host Name / IP:"), m_hostEdit);
@@ -70,13 +69,13 @@ ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
 
 ServerProfile ProfileDialog::profile() const
 {
-    ServerProfile p   = m_profile;
+    ServerProfile p = m_profile;
     const QString raw = m_nameEdit->text().trimmed();
 
-    p.name          = raw.isEmpty() ? m_hostEdit->text().trimmed() : raw;
-    p.host          = m_hostEdit->text().trimmed();
-    p.port          = static_cast<quint16>(m_portSpin->value());
+    p.name = raw.isEmpty() ? m_hostEdit->text().trimmed() : raw;
+    p.host = m_hostEdit->text().trimmed();
+    p.port = static_cast<quint16>(m_portSpin->value());
     p.adminPassword = m_passwordEdit->text();
-    p.hubName       = m_hubEdit->text().trimmed();
+    p.hubName = m_hubEdit->text().trimmed();
     return p;
 }

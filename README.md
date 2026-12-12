@@ -4,12 +4,12 @@
 
 It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin API** over HTTP/HTTPS, providing a native desktop management experience on Linux, macOS, and Windows as a modern alternative to the Windows-only *SoftEther VPN Server Manager* (`vpnsmgr`).
 
-> **Current Version:** `0.2.0` (2nd Public Release)  
+> **Current Version:** `0.3.0`  
 > **License:** Apache License 2.0
 
 ---
 
-## ✨ Features (v0.2.0)
+## ✨ Features (v0.3.0)
 
 ### Connection & Security Management
 * **Multi-Server Profile Management**: Save and organize multiple connection profiles supporting both **Server Admin Mode** and **Virtual HUB Admin Mode**.
@@ -17,31 +17,37 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 * **Dynamic UI Localization**: Built-in runtime language switcher powered by Qt Linguist (`.qm` translation bundles).
 
 ### Server-Wide Administration
-* **Server Overview**: View product edition, version/build info, cluster mode, hostname, and host OS details (`GetServerInfo`).
+* **Server Overview & Detailed Statistics**: View product edition, version/build info, cluster mode, hostname, host OS details, and real-time server-wide traffic/resource statistics (`GetServerInfo`, `GetServerStatus`).
 * **Administrator Password**: Change the server-level administrator password and automatically sync the saved local profile (`SetServerPassword`).
-* **Local Bridge Management**: Create and delete local bridges between Virtual HUBs and physical/virtual NICs or Linux `tap` devices (`EnumLocalBridge`, `AddLocalBridge`, `DeleteLocalBridge`).
-* **TCP Listeners**: Add, remove, start, or stop TCP listening ports (e.g., `443`, `992`, `1194`, `5555`) with safeguards against locking out your active admin session.
+* **Local Bridge Management**: Create and delete local bridges between Virtual HUBs and physical/virtual NICs or Linux `tap` devices (`EnumLocalBridge`, `AddLocalBridge`, `DeleteLocalBridge`, `EnumEthernet`).
+* **TCP Listeners**: Add, remove, start, or stop TCP listening ports (e.g., `443`, `992`, `1194`, `5555`) with safeguards against locking out your active admin session (`EnumListener`, `CreateListener`, `EnableListener`, `DeleteListener`).
 * **VPN Protocol Configuration**:
-  * **OpenVPN Clone Server**: Enable/disable OpenVPN support, configure UDP port lists, and download a ready-to-use sample `.ovpn` configuration archive (`.zip`).
+  * **OpenVPN Clone Server**: Enable/disable OpenVPN support, configure UDP port lists, and download a ready-to-use sample `.ovpn` configuration archive (`.zip`) (`GetOpenVpnSstpConfig`, `SetOpenVpnSstpConfig`, `MakeOpenVpnConfigFile`).
   * **MS-SSTP Clone Server**: Toggle MS-SSTP VPN server support.
-  * **L2TP / IPsec / EtherIP**: Configure L2TP over IPsec, Raw L2TP, EtherIP / L2TPv3, IPsec Pre-Shared Key (PSK), and the default Virtual HUB.
+  * **L2TP / IPsec / EtherIP**: Configure L2TP over IPsec, Raw L2TP, EtherIP / L2TPv3, IPsec Pre-Shared Key (PSK), and the default Virtual HUB (`GetIPsecServices`, `SetIPsecServices`).
 * **Server X.509 Certificate & Dynamic DNS (DDNS)**:
-  * Inspect subject/issuer CN, validity dates, and SHA-256 fingerprint; export `.crt` files, import custom certificate/private key pairs, or regenerate self-signed certificates.
-  * View assigned SoftEther DDNS FQDN, IPv4/IPv6 global status, and change the DDNS hostname.
+  * Inspect subject/issuer CN, validity dates, and SHA-256 fingerprint; export `.crt` files, import custom certificate/private key pairs, or regenerate self-signed certificates (`GetServerCert`, `SetServerCert`, `RegenerateServerCert`).
+  * View assigned SoftEther DDNS FQDN, IPv4/IPv6 global status, and change the DDNS hostname (`GetDDnsClientStatus`, `ChangeDDnsClientHostname`).
+* **Virtual Layer 3 Switches**: Create, delete, start, and stop Virtual L3 Switches, and manage virtual IP interfaces and static routing tables across multiple Virtual HUBs (`EnumL3Switch`, `AddL3Switch`, `DelL3Switch`, `StartL3Switch`, `StopL3Switch`, `EnumL3If`, `AddL3If`, `DelL3If`, `EnumL3Table`, `AddL3Table`, `DelL3Table`).
+* **VPN Clustering (Farm) Management**: Switch server cluster roles (Standalone / Cluster Controller / Cluster Member) and monitor cluster members and connection statuses (`GetFarmSetting`, `SetFarmSetting`, `GetFarmInfo`, `EnumFarmMember`, `GetFarmConnectionStatus`).
+* **Syslog Forwarding**: Configure server-wide Syslog forwarding for security and packet logs (`GetSysLog`, `SetSysLog`).
 * **Configuration File Backup & Restore**: Download, preview, edit, and upload raw `vpn_server.config` files directly.
 
 ### Virtual HUB Administration
-* **Virtual HUB Lifecycle**: Create, delete, and toggle Virtual HUBs between Online and Offline states.
+* **2-Row Grid Management UI**: Clean 12-section Virtual HUB management interface organized into a 2-row button grid (Operations & Monitoring on the top row; Configuration & Security on the bottom row) for consistent rendering across Linux desktop themes such as KDE Breeze.
+* **Virtual HUB Lifecycle & Status**: Create, delete, toggle Virtual HUBs between Online and Offline states, and inspect detailed HUB statistics (`EnumHub`, `CreateHub`, `DeleteHub`, `SetHubOnline`, `GetHubStatus`).
 * **Virtual HUB Properties**: Configure maximum concurrent sessions, HUB enumeration visibility, and Virtual HUB administrator passwords (`GetHub`, `SetHub`).
 * **Source IP Access Control Lists (ACL)**: Restrict VPN connections by source IP address and subnet mask (`GetAcList`, `SetAcList`).
-* **User Management**: Full CRUD support for Virtual HUB users across all 6 authentication methods (Anonymous, Password, User Certificate, Root Certificate, RADIUS, NT Domain), account expiration dates (`ExpireTime_dt`), and one-click client certificate & PKCS#12 (`.p12`) generation.
-* **Group Management**: Create, edit, and delete user groups.
-* **Security Policies**: Configure all 38 granular security policy rules for both users and groups.
-* **Active Session Monitoring**: Inspect active client/bridge sessions and forcefully disconnect sessions (`EnumSession`, `DeleteSession`).
-* **Authentication & CA Management**: Configure external RADIUS servers and manage trusted Root Certification Authorities (`.cer` / `.crt` / `.pem`).
-* **SecureNAT Configuration**: Enable or disable SecureNAT and configure the Virtual Host IP/MAC, Virtual NAT, and Virtual DHCP Server parameters.
+* **User Management**: Full CRUD support for Virtual HUB users across all 6 authentication methods (Anonymous, Password, User Certificate, Root Certificate, RADIUS, NT Domain), account expiration dates (`ExpireTime_dt`), and one-click OpenSSL client certificate & PKCS#12 (`.p12`) / PEM generation (`EnumUser`, `GetUser`, `CreateUser`, `SetUser`, `DeleteUser`).
+* **Group Management**: Create, edit, and delete user groups (`EnumGroup`, `GetGroup`, `CreateGroup`, `SetGroup`, `DeleteGroup`).
+* **Security Policies**: Configure all 38 granular security policy rules for both users and groups (`policy:*`).
+* **Active Session Monitoring & Inspection**: Inspect active client/bridge sessions, view detailed session diagnostics (cipher suite, client product/version, TCP connection count, unicast/broadcast traffic counters), and forcefully disconnect sessions (`EnumSession`, `GetSessionStatus`, `DeleteSession`).
+* **MAC & IP Address Tables**: Inspect learned MAC address tables and tracked IP address tables, and delete individual entries (`EnumMacTable`, `DeleteMacTable`, `EnumIpTable`, `DeleteIpTable`).
+* **Authentication & CA Management**: Configure external RADIUS servers and manage trusted Root Certification Authorities (`.cer` / `.crt` / `.pem`) (`GetHubRadius`, `SetHubRadius`, `EnumCa`, `AddCa`, `DeleteCa`).
+* **SecureNAT Configuration & Runtime Tables**: Enable or disable SecureNAT, configure Virtual Host IP/MAC, Virtual NAT, and Virtual DHCP Server parameters (including static push routes), and inspect active Virtual NAT sessions and Virtual DHCP leases (`GetSecureNatOption`, `SetSecureNatOption`, `EnableSecureNat`, `DisableSecureNat`, `GetSecureNatStatus`, `EnumNat`, `EnumDhcp`).
 * **Packet Filtering (Access Lists)**: Manage IPv4/IPv6 packet filtering rules, network latency/packet-loss simulation, and HTTP redirection (`EnumAccess`, `SetAccessList`).
-* **Cascade Connections**: Create, edit, toggle Online/Offline, and monitor Site-to-Site VPN links between Virtual HUBs (`EnumLink`, `CreateLink`, `GetLink`, `SetLink`, `GetLinkStatus`).
+* **Cascade Connections**: Create, edit, toggle Online/Offline, and monitor Site-to-Site VPN links between Virtual HUBs (`EnumLink`, `CreateLink`, `GetLink`, `SetLink`, `DeleteLink`, `SetLinkOnline`, `SetLinkOffline`, `GetLinkStatus`).
+* **Virtual HUB Log Settings**: Configure per-HUB security log and packet log saving, rotation intervals, and packet capture granularity (None / Header only / Full packet across TCP, DHCP, UDP, ICMP, IP, ARP, and Ethernet) (`GetHubLog`, `SetHubLog`).
 
 ---
 
@@ -108,12 +114,13 @@ sudo cmake --install build
 
 ## 🗺️ Roadmap
 
-Planned features for upcoming releases toward parity with the Windows `vpnsmgr` client:
+Planned features for upcoming releases toward full parity with the Windows vpnsmgr client:
 
-* **VPN Clustering Configuration** (Cluster Controller / Cluster Member management)
-* **Virtual Layer 3 Switches** (Virtual interfaces & static routing tables)
-* **MAC / IP Address Tables** inspection and management
-* **Server/HUB Log File Viewer & Syslog Forwarding**
+* *Virtual HUB Extended & Admin Options (GetHubAdminOptions, SetHubAdminOptions, GetHubExtOptions, SetHubExtOptions)
+* Client Connection Login Message (GetHubMsg, SetHubMsg)
+* Server Encryption Cipher Suite & Special Listener Configuration (GetServerCipher, SetServerCipher, GetSpecialListener, SetSpecialListener)
+* Client Connection Setting (.vpn) Export & Import
+* VPN Azure Cloud Service Configuration (GetAzureStatus, SetAzureStatus)
 
 ---
 

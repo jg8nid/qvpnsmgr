@@ -17,7 +17,7 @@ int main(int argc, char *argv[])
 
     // Resolve target UI locale from user preferences
     QSettings settings("qvpnsmgr", "qvpnsmgr");
-    const QString langPref     = settings.value("ui/language", "system").toString();
+    const QString langPref = settings.value("ui/language", "system").toString();
     const QLocale targetLocale = (langPref == "system") ? QLocale::system() : QLocale(langPref);
 
     // Load Qt standard dialog translations (e.g. OK / Cancel / Yes / No)

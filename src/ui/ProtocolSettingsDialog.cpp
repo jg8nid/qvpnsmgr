@@ -27,10 +27,10 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
     resize(620, 400);
 
     auto *mainLayout = new QVBoxLayout(this);
-    auto *tabs       = new QTabWidget();
+    auto *tabs = new QTabWidget();
 
     // --- Tab 1: TCP Listeners (Native) ---
-    auto *listenerTab    = new QWidget();
+    auto *listenerTab = new QWidget();
     auto *listenerLayout = new QVBoxLayout(listenerTab);
 
     listenerLayout->addWidget(new QLabel(
@@ -52,11 +52,11 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
     m_newPortSpin->setRange(1, 65535);
     m_newPortSpin->setValue(5555);
 
-    m_addListenerBtn    = new QPushButton(tr("Add Port"));
+    m_addListenerBtn = new QPushButton(tr("Add Port"));
     m_toggleListenerBtn = new QPushButton(tr("Start / Stop"));
     m_deleteListenerBtn = new QPushButton(tr("Delete"));
 
-    connect(m_addListenerBtn,    &QPushButton::clicked, this, &ProtocolSettingsDialog::onAddListener);
+    connect(m_addListenerBtn, &QPushButton::clicked, this, &ProtocolSettingsDialog::onAddListener);
     connect(m_toggleListenerBtn, &QPushButton::clicked, this, &ProtocolSettingsDialog::onToggleListener);
     connect(m_deleteListenerBtn, &QPushButton::clicked, this, &ProtocolSettingsDialog::onDeleteListener);
 
@@ -72,14 +72,14 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
     tabs->addTab(listenerTab, tr("TCP Listeners (Native)"));
 
     // --- Tab 2: OpenVPN / MS-SSTP ---
-    auto *ovpnTab    = new QWidget();
+    auto *ovpnTab = new QWidget();
     auto *ovpnLayout = new QVBoxLayout(ovpnTab);
 
-    auto *ovpnBox  = new QGroupBox(tr("OpenVPN Clone Server Function"));
+    auto *ovpnBox = new QGroupBox(tr("OpenVPN Clone Server Function"));
     auto *ovpnForm = new QFormLayout(ovpnBox);
 
     m_enableOpenVpnCheck = new QCheckBox(tr("Enable OpenVPN Clone Server"));
-    m_openVpnPortsEdit   = new QLineEdit();
+    m_openVpnPortsEdit = new QLineEdit();
     m_openVpnPortsEdit->setPlaceholderText(tr("e.g. 1194 (comma-separated for multiple UDP ports)"));
 
     m_downloadOvpnBtn = new QPushButton(tr("Generate Sample .ovpn Config (.zip)..."));
@@ -90,7 +90,7 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
     ovpnForm->addRow(QString(), m_downloadOvpnBtn);
     ovpnLayout->addWidget(ovpnBox);
 
-    auto *sstpBox    = new QGroupBox(tr("MS-SSTP Clone Server Function"));
+    auto *sstpBox = new QGroupBox(tr("MS-SSTP Clone Server Function"));
     auto *sstpLayout = new QVBoxLayout(sstpBox);
     m_enableSstpCheck = new QCheckBox(tr("Enable MS-SSTP VPN Server (uses HTTPS listener ports)"));
     sstpLayout->addWidget(m_enableSstpCheck);
@@ -109,15 +109,15 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
     tabs->addTab(ovpnTab, tr("OpenVPN / MS-SSTP"));
 
     // --- Tab 3: L2TP / IPsec / EtherIP ---
-    auto *ipsecTab    = new QWidget();
+    auto *ipsecTab = new QWidget();
     auto *ipsecLayout = new QVBoxLayout(ipsecTab);
 
-    auto *ipsecBox  = new QGroupBox(tr("IPsec / L2TP / EtherIP Server Functions"));
+    auto *ipsecBox = new QGroupBox(tr("IPsec / L2TP / EtherIP Server Functions"));
     auto *ipsecForm = new QFormLayout(ipsecBox);
 
     m_l2tpIpsecCheck = new QCheckBox(tr("Enable L2TP over IPsec (for Windows / macOS / iOS / Android)"));
-    m_l2tpRawCheck   = new QCheckBox(tr("Enable Raw L2TP without Encryption"));
-    m_etherIpCheck   = new QCheckBox(tr("Enable EtherIP / L2TPv3 over IPsec"));
+    m_l2tpRawCheck = new QCheckBox(tr("Enable Raw L2TP without Encryption"));
+    m_etherIpCheck = new QCheckBox(tr("Enable EtherIP / L2TPv3 over IPsec"));
 
     m_ipsecSecretEdit = new QLineEdit();
     m_ipsecSecretEdit->setPlaceholderText(tr("Pre-Shared Key (PSK), e.g. vpn"));
@@ -160,7 +160,7 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
     // RPC signal connections
     connect(m_client, &SoftEtherRpcClient::openVpnSstpConfigReceived,
             this, [this](const QString &profileId, const OpenVpnSstpConfig &cfg)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
@@ -169,22 +169,20 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
         m_openVpnPortsEdit->setText(cfg.openVpnPortList);
         m_enableSstpCheck->setChecked(cfg.enableSstp);
         updateControlStates();
-        m_statusLabel->setText(tr("Protocol settings loaded."));
-    });
+        m_statusLabel->setText(tr("Protocol settings loaded.")); });
 
     connect(m_client, &SoftEtherRpcClient::openVpnSstpConfigSaved,
             this, [this](const QString &profileId)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
         m_statusLabel->setText(tr("OpenVPN / MS-SSTP settings saved."));
-        m_client->fetchOpenVpnSstpConfig(m_profile);
-    });
+        m_client->fetchOpenVpnSstpConfig(m_profile); });
 
     connect(m_client, &SoftEtherRpcClient::openVpnConfigZipReady,
             this, [this](const QString &profileId, const QByteArray &zipData)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
@@ -214,12 +212,11 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
         else
         {
             QMessageBox::critical(this, tr("File Error"), tr("Failed to write file: %1").arg(f.errorString()));
-        }
-    });
+        } });
 
     connect(m_client, &SoftEtherRpcClient::ipsecServicesReceived,
             this, [this](const QString &profileId, const IPsecServicesConfig &cfg)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
@@ -230,22 +227,20 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
 
         const int idx = m_defaultHubCombo->findData(cfg.l2tpDefaultHub);
         m_defaultHubCombo->setCurrentIndex(idx >= 0 ? idx : 0);
-        m_statusLabel->setText(tr("Protocol settings loaded."));
-    });
+        m_statusLabel->setText(tr("Protocol settings loaded.")); });
 
     connect(m_client, &SoftEtherRpcClient::ipsecServicesSaved,
             this, [this](const QString &profileId)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
         m_statusLabel->setText(tr("L2TP / IPsec settings saved."));
-        m_client->fetchIPsecServices(m_profile);
-    });
+        m_client->fetchIPsecServices(m_profile); });
 
     connect(m_client, &SoftEtherRpcClient::enumListenerReceived,
             this, [this](const QString &profileId, const QList<ListenerInfo> &listeners)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
@@ -268,18 +263,16 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
             m_listenerTable->setItem(row, 0, portItem);
             m_listenerTable->setItem(row, 1, new QTableWidgetItem(statusStr));
         }
-        updateControlStates();
-    });
+        updateControlStates(); });
 
     connect(m_client, &SoftEtherRpcClient::listenerOperationSucceeded,
             this, [this](const QString &profileId, const QString &message)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
         m_statusLabel->setText(message);
-        m_client->fetchEnumListener(m_profile);
-    });
+        m_client->fetchEnumListener(m_profile); });
 
     updateControlStates();
     m_client->fetchEnumListener(m_profile);
@@ -327,9 +320,9 @@ bool ProtocolSettingsDialog::selectedListenerEnabled() const
 void ProtocolSettingsDialog::onSaveOpenVpnSstp()
 {
     OpenVpnSstpConfig cfg = m_lastOpenVpnConfig;
-    cfg.enableOpenVpn     = m_enableOpenVpnCheck->isChecked();
-    cfg.openVpnPortList   = m_openVpnPortsEdit->text().trimmed();
-    cfg.enableSstp        = m_enableSstpCheck->isChecked();
+    cfg.enableOpenVpn = m_enableOpenVpnCheck->isChecked();
+    cfg.openVpnPortList = m_openVpnPortsEdit->text().trimmed();
+    cfg.enableSstp = m_enableSstpCheck->isChecked();
 
     if (cfg.enableOpenVpn && cfg.openVpnPortList.isEmpty())
     {
@@ -354,10 +347,10 @@ void ProtocolSettingsDialog::onDownloadOvpn()
 void ProtocolSettingsDialog::onSaveIPsec()
 {
     IPsecServicesConfig cfg;
-    cfg.l2tpIpsec      = m_l2tpIpsecCheck->isChecked();
-    cfg.l2tpRaw        = m_l2tpRawCheck->isChecked();
-    cfg.etherIpIpsec   = m_etherIpCheck->isChecked();
-    cfg.ipsecSecret    = m_ipsecSecretEdit->text();
+    cfg.l2tpIpsec = m_l2tpIpsecCheck->isChecked();
+    cfg.l2tpRaw = m_l2tpRawCheck->isChecked();
+    cfg.etherIpIpsec = m_etherIpCheck->isChecked();
+    cfg.ipsecSecret = m_ipsecSecretEdit->text();
     cfg.l2tpDefaultHub = m_defaultHubCombo->currentData().toString();
 
     if ((cfg.l2tpIpsec || cfg.etherIpIpsec) && cfg.ipsecSecret.isEmpty())
@@ -412,7 +405,8 @@ void ProtocolSettingsDialog::onDeleteListener()
         if (QMessageBox::warning(this, tr("Critical Warning"),
                                  tr("Port %1 is currently used for this admin connection!\n"
                                     "Deleting it will immediately lock you out of this port.\n\n"
-                                    "Are you sure you want to delete it?").arg(port),
+                                    "Are you sure you want to delete it?")
+                                     .arg(port),
                                  QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
         {
             return;

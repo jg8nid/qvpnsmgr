@@ -16,17 +16,17 @@
 
 namespace
 {
-// Formats a certificate's SHA-256 digest as colon-separated uppercase hex octets.
-QString formatCertSha256(const QSslCertificate &cert)
-{
-    const QByteArray digest = cert.digest(QCryptographicHash::Sha256).toHex().toUpper();
-    QStringList parts;
-    for (int i = 0; i < digest.size(); i += 2)
+    // Formats a certificate's SHA-256 digest as colon-separated uppercase hex octets.
+    QString formatCertSha256(const QSslCertificate &cert)
     {
-        parts << QString::fromLatin1(digest.mid(i, 2));
+        const QByteArray digest = cert.digest(QCryptographicHash::Sha256).toHex().toUpper();
+        QStringList parts;
+        for (int i = 0; i < digest.size(); i += 2)
+        {
+            parts << QString::fromLatin1(digest.mid(i, 2));
+        }
+        return parts.join(':');
     }
-    return parts.join(':');
-}
 } // namespace
 
 // ============================================================================
@@ -42,28 +42,28 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
     resize(660, 440);
 
     auto *mainLayout = new QVBoxLayout(this);
-    auto *tabs       = new QTabWidget();
+    auto *tabs = new QTabWidget();
 
     // --- Tab 1: Server SSL Certificate ---
-    auto *certTab    = new QWidget();
+    auto *certTab = new QWidget();
     auto *certLayout = new QVBoxLayout(certTab);
 
-    auto *curCertBox    = new QGroupBox(tr("Current Server X.509 Certificate"));
+    auto *curCertBox = new QGroupBox(tr("Current Server X.509 Certificate"));
     auto *curCertLayout = new QVBoxLayout(curCertBox);
-    m_certDetailLabel   = new QLabel(tr("Loading certificate..."));
+    m_certDetailLabel = new QLabel(tr("Loading certificate..."));
     m_certDetailLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_certDetailLabel->setWordWrap(true);
     curCertLayout->addWidget(m_certDetailLabel);
 
     auto *certActionRow = new QHBoxLayout();
-    m_exportCertBtn     = new QPushButton(tr("Export Certificate (.crt)..."));
+    m_exportCertBtn = new QPushButton(tr("Export Certificate (.crt)..."));
     m_exportCertBtn->setEnabled(false);
     auto *importCertBtn = new QPushButton(tr("Import Certificate & Key..."));
-    auto *regenCertBtn  = new QPushButton(tr("Regenerate Self-Signed..."));
+    auto *regenCertBtn = new QPushButton(tr("Regenerate Self-Signed..."));
 
     connect(m_exportCertBtn, &QPushButton::clicked, this, &ServerCertAndDdnsDialog::onExportCert);
-    connect(importCertBtn,   &QPushButton::clicked, this, &ServerCertAndDdnsDialog::onImportCert);
-    connect(regenCertBtn,    &QPushButton::clicked, this, &ServerCertAndDdnsDialog::onRegenerateCert);
+    connect(importCertBtn, &QPushButton::clicked, this, &ServerCertAndDdnsDialog::onImportCert);
+    connect(regenCertBtn, &QPushButton::clicked, this, &ServerCertAndDdnsDialog::onRegenerateCert);
 
     certActionRow->addWidget(m_exportCertBtn);
     certActionRow->addWidget(importCertBtn);
@@ -76,10 +76,10 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
     tabs->addTab(certTab, tr("Server Certificate"));
 
     // --- Tab 2: Dynamic DNS ---
-    auto *ddnsTab    = new QWidget();
+    auto *ddnsTab = new QWidget();
     auto *ddnsLayout = new QVBoxLayout(ddnsTab);
 
-    auto *ddnsStatusBox  = new QGroupBox(tr("Dynamic DNS Client Status"));
+    auto *ddnsStatusBox = new QGroupBox(tr("Dynamic DNS Client Status"));
     auto *ddnsStatusForm = new QFormLayout(ddnsStatusBox);
 
     m_ddnsFqdnLabel = new QLabel(tr("Loading..."));
@@ -94,12 +94,12 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
     ddnsStatusForm->addRow(tr("Global IPv6 Status:"), m_ddnsIpv6Label);
     ddnsLayout->addWidget(ddnsStatusBox);
 
-    auto *ddnsChangeBox    = new QGroupBox(tr("Change Dynamic DNS Hostname"));
+    auto *ddnsChangeBox = new QGroupBox(tr("Change Dynamic DNS Hostname"));
     auto *ddnsChangeLayout = new QHBoxLayout(ddnsChangeBox);
-    m_ddnsNewHostEdit      = new QLineEdit();
+    m_ddnsNewHostEdit = new QLineEdit();
     m_ddnsNewHostEdit->setPlaceholderText(tr("New hostname"));
-    m_ddnsSuffixLabel      = new QLabel(".softether.net");
-    m_changeHostBtn        = new QPushButton(tr("Change Hostname"));
+    m_ddnsSuffixLabel = new QLabel(".softether.net");
+    m_changeHostBtn = new QPushButton(tr("Change Hostname"));
     connect(m_changeHostBtn, &QPushButton::clicked, this, &ServerCertAndDdnsDialog::onChangeDDnsHostname);
 
     ddnsChangeLayout->addWidget(m_ddnsNewHostEdit, 1);
@@ -114,9 +114,9 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
 
     // Bottom status & close
     auto *bottomRow = new QHBoxLayout();
-    m_statusLabel   = new QLabel();
+    m_statusLabel = new QLabel();
     bottomRow->addWidget(m_statusLabel, 1);
-    auto *closeBtn  = new QPushButton(tr("Close"));
+    auto *closeBtn = new QPushButton(tr("Close"));
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
     bottomRow->addWidget(closeBtn);
     mainLayout->addLayout(bottomRow);
@@ -124,7 +124,7 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
     // RPC signal connections
     connect(m_client, &SoftEtherRpcClient::serverCertReceived,
             this, [this](const QString &profileId, const ServerCertInfo &info)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
@@ -159,22 +159,20 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
                  validFrom.toHtmlEscaped(),
                  validTo.toHtmlEscaped(),
                  fp.toHtmlEscaped()));
-        m_exportCertBtn->setEnabled(true);
-    });
+        m_exportCertBtn->setEnabled(true); });
 
     connect(m_client, &SoftEtherRpcClient::serverCertUpdated,
             this, [this](const QString &profileId, const QString &message)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
         m_statusLabel->setText(message);
-        m_client->fetchServerCert(m_profile);
-    });
+        m_client->fetchServerCert(m_profile); });
 
     connect(m_client, &SoftEtherRpcClient::ddnsStatusReceived,
             this, [this](const QString &profileId, const DDnsStatusInfo &st)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
@@ -194,22 +192,20 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
 
         m_ddnsIpv4Label->setText(v4Text);
         m_ddnsIpv6Label->setText(v6Text);
-        m_statusLabel->setText(tr("Certificate and DDNS information loaded."));
-    });
+        m_statusLabel->setText(tr("Certificate and DDNS information loaded.")); });
 
     connect(m_client, &SoftEtherRpcClient::ddnsHostnameChanged,
             this, [this](const QString &profileId, const QString &message)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
         m_statusLabel->setText(message);
-        m_client->fetchDDnsStatus(m_profile);
-    });
+        m_client->fetchDDnsStatus(m_profile); });
 
     connect(m_client, &SoftEtherRpcClient::ddnsNotSupported,
             this, [this](const QString &profileId)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
@@ -219,8 +215,7 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
         m_ddnsNewHostEdit->clear();
         m_ddnsNewHostEdit->setEnabled(false);
         m_changeHostBtn->setEnabled(false);
-        m_statusLabel->setText(tr("Certificate loaded (DDNS client is disabled on this server)."));
-    });
+        m_statusLabel->setText(tr("Certificate loaded (DDNS client is disabled on this server).")); });
 
     m_statusLabel->setText(tr("Loading..."));
     m_client->fetchServerCert(m_profile);
@@ -237,7 +232,7 @@ void ServerCertAndDdnsDialog::onExportCert()
         return;
 
     const QString defaultName = QString("%1_server.crt").arg(m_profile.host);
-    const QString filePath    = QFileDialog::getSaveFileName(
+    const QString filePath = QFileDialog::getSaveFileName(
         this,
         tr("Save Server Certificate"),
         defaultName,
@@ -286,7 +281,7 @@ void ServerCertAndDdnsDialog::onImportCert()
     }
 
     const QByteArray certBytes = cf.readAll();
-    const QByteArray keyBytes  = kf.readAll();
+    const QByteArray keyBytes = kf.readAll();
 
     // Quick local validation before sending to server
     const QSslCertificate testCert(certBytes, QSsl::Pem);
@@ -305,12 +300,13 @@ void ServerCertAndDdnsDialog::onRegenerateCert()
 {
     bool ok = false;
     const QString cn = QInputDialog::getText(
-        this,
-        tr("Regenerate Self-Signed Certificate"),
-        tr("Common Name (CN, e.g. server FQDN):"),
-        QLineEdit::Normal,
-        m_profile.host,
-        &ok).trimmed();
+                           this,
+                           tr("Regenerate Self-Signed Certificate"),
+                           tr("Common Name (CN, e.g. server FQDN):"),
+                           QLineEdit::Normal,
+                           m_profile.host,
+                           &ok)
+                           .trimmed();
 
     if (!ok || cn.isEmpty())
         return;

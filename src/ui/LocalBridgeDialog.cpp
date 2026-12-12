@@ -31,9 +31,7 @@ LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
     mainLayout->addLayout(listHeader);
 
     m_bridgeTable = new QTableWidget(0, 4);
-    m_bridgeTable->setHorizontalHeaderLabels({
-        tr("Virtual HUB"), tr("LAN Adapter / Device"), tr("Type"), tr("Status")
-    });
+    m_bridgeTable->setHorizontalHeaderLabels({tr("Virtual HUB"), tr("LAN Adapter / Device"), tr("Type"), tr("Status")});
     m_bridgeTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     m_bridgeTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     m_bridgeTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
@@ -99,7 +97,7 @@ LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
     // RPC signal connections
     connect(m_client, &SoftEtherRpcClient::enumLocalBridgeReceived,
             this, [this](const QString &profileId, const QList<LocalBridgeInfo> &bridges)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
@@ -120,12 +118,11 @@ LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
             m_bridgeTable->setItem(row, 3, new QTableWidgetItem(statusStr));
         }
         updateControlStates();
-        m_statusLabel->setText(tr("Loaded %1 local bridge(s).").arg(bridges.size()));
-    });
+        m_statusLabel->setText(tr("Loaded %1 local bridge(s).").arg(bridges.size())); });
 
     connect(m_client, &SoftEtherRpcClient::enumEthernetReceived,
             this, [this](const QString &profileId, const QList<EthernetDevice> &devices)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
@@ -137,19 +134,17 @@ LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
                                       : d.deviceName;
             m_nicCombo->addItem(label, d.deviceName);
         }
-        updateControlStates();
-    });
+        updateControlStates(); });
 
     connect(m_client, &SoftEtherRpcClient::localBridgeOperationSucceeded,
             this, [this](const QString &profileId, const QString &message)
-    {
+            {
         if (profileId != m_profile.id)
             return;
 
         m_statusLabel->setText(message);
         m_tapEdit->clear();
-        m_client->fetchEnumLocalBridge(m_profile);
-    });
+        m_client->fetchEnumLocalBridge(m_profile); });
 
     updateControlStates();
     refreshAll();
@@ -174,7 +169,7 @@ void LocalBridgeDialog::updateControlStates()
     m_nicCombo->setEnabled(useNic);
     m_tapEdit->setEnabled(!useNic);
 
-    const bool hasHub    = (m_hubCombo->count() > 0);
+    const bool hasHub = (m_hubCombo->count() > 0);
     const bool hasDevice = useNic ? (m_nicCombo->count() > 0) : true;
     m_addBtn->setEnabled(hasHub && hasDevice);
 }
@@ -207,7 +202,7 @@ void LocalBridgeDialog::onDeleteBridge()
     if (row < 0)
         return;
 
-    const QString hubName    = m_bridgeTable->item(row, 0)->text();
+    const QString hubName = m_bridgeTable->item(row, 0)->text();
     const QString deviceName = m_bridgeTable->item(row, 1)->text();
 
     if (QMessageBox::warning(this, tr("Confirm Delete"),
