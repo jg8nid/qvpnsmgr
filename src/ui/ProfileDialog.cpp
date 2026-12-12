@@ -3,8 +3,14 @@
 
 #include "ProfileDialog.h"
 
+#include <QCheckBox>
 #include <QDialogButtonBox>
+#include <QFile>
+#include <QFileDialog>
 #include <QFormLayout>
+#include <QHBoxLayout>
+#include <QInputDialog>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QVBoxLayout>
 
@@ -62,8 +68,17 @@ ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
     mainLayout->addLayout(form);
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    auto *vpnFileRow = new QHBoxLayout();
+    auto *importVpnBtn = new QPushButton(tr("Import from .vpn..."));
+    auto *exportVpnBtn = new QPushButton(tr("Export Client .vpn..."));
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    connect(importVpnBtn, &QPushButton::clicked, this, &ProfileDialog::onImportVpnFile);
+    connect(exportVpnBtn, &QPushButton::clicked, this, &ProfileDialog::onExportVpnFile);
+    vpnFileRow->addWidget(importVpnBtn);
+    vpnFileRow->addWidget(exportVpnBtn);
+    vpnFileRow->addStretch();
+    mainLayout->addLayout(vpnFileRow);
     mainLayout->addWidget(buttons);
 }
 
@@ -78,4 +93,101 @@ ServerProfile ProfileDialog::profile() const
     p.adminPassword = m_passwordEdit->text();
     p.hubName = m_hubEdit->text().trimmed();
     return p;
+}
+
+void ProfileDialog::onImportVpnFile()
+{
+    const QString filePath = QFileDialog::getOpenFileName(
+        this,
+        tr("Import SoftEther VPN Connection Setting (.vpn)"),
+        QString(),
+        tr("SoftEther VPN Connection Files (*.vpn);;All Files (*)"));
+    if (filePath.isEmpty())
+        return;
+
+    QFile f(filePath);
+    if (!f.open(QIODevice::ReadOnly))
+    {
+        QMessageBox::critical(this, tr("File Error"), tr("Failed to open file: %1").arg(f.errorString()));
+        return;
+    }
+
+    ServerProfile imported;
+    if (!VpnFileCodec::importFromVpnFile(QString::fromUtf8(f.readAll()), imported))
+    {
+        QMessageBox::warning(this, tr("Invalid .vpn File"),
+                             tr("Could not find a valid HostName entry in the selected .vpn file."));
+        return;
+    }
+
+    m_nameEdit->setText(imported.name);
+    m_hostEdit->setText(imported.host);
+    m_portSpin->setValue(imported.port);
+    m_hubEdit->setText(imported.hubName);
+}
+
+void ProfileDialog::onExportVpnFile()
+{
+    const ServerProfile cur = profile();
+    if (cur.host.isEmpty())
+    {
+        QMessageBox::warning(this, tr("Input Error"), tr("Please enter a Host Name / IP first."));
+        return;
+    }
+
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Export Client .vpn Setting File"));
+    dlg.resize(400, 210);
+
+    auto *layout = new QVBoxLayout(&dlg);
+    auto *form = new QFormLayout();
+
+    auto *accEdit = new QLineEdit(cur.name, &dlg);
+    auto *hubEdit = new QLineEdit(cur.hubName.isEmpty() ? QStringLiteral("DEFAULT") : cur.hubName, &dlg);
+    auto *userEdit = new QLineEdit(&dlg);
+    userEdit->setPlaceholderText(tr("Optional VPN client username"));
+    auto *checkCertBox = new QCheckBox(tr("Verify Server Certificate on Client"), &dlg);
+
+    form->addRow(tr("Connection Name:"), accEdit);
+    form->addRow(tr("Target Virtual HUB:"), hubEdit);
+    form->addRow(tr("Client Username:"), userEdit);
+    form->addRow(QString(), checkCertBox);
+    layout->addLayout(form);
+
+    auto *btns = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+    connect(btns, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(btns, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    layout->addWidget(btns);
+
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+
+    VpnClientExportOptions opts;
+    opts.accountName = accEdit->text().trimmed();
+    opts.hostName = cur.host;
+    opts.port = cur.port;
+    opts.hubName = hubEdit->text().trimmed();
+    opts.userName = userEdit->text().trimmed();
+    opts.checkServerCert = checkCertBox->isChecked();
+
+    const QString defaultName = QString("%1_%2.vpn").arg(cur.host, opts.hubName.isEmpty() ? QStringLiteral("DEFAULT") : opts.hubName);
+    const QString savePath = QFileDialog::getSaveFileName(
+        this,
+        tr("Save Client .vpn Connection File"),
+        defaultName,
+        tr("SoftEther VPN Connection File (*.vpn);;All Files (*)"));
+    if (savePath.isEmpty())
+        return;
+
+    QFile out(savePath);
+    if (!out.open(QIODevice::WriteOnly))
+    {
+        QMessageBox::critical(this, tr("File Error"), tr("Failed to write file: %1").arg(out.errorString()));
+        return;
+    }
+
+    out.write(VpnFileCodec::generateVpnFileContent(opts).toUtf8());
+    out.close();
+    QMessageBox::information(this, tr("Completed"),
+                             tr("Exported client connection setting file to:\n%1").arg(savePath));
 }

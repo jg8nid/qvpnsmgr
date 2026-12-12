@@ -110,6 +110,44 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
     ddnsLayout->addStretch();
     tabs->addTab(ddnsTab, tr("Dynamic DNS"));
 
+    // --- Tab 3: VPN Azure Cloud Service ---
+    auto *azureTab = new QWidget();
+    auto *azureLayout = new QVBoxLayout(azureTab);
+
+    auto *azureDescLabel = new QLabel(
+        tr("VPN Azure Cloud Service allows Windows VPN clients to connect to this VPN Server "
+           "behind NAT or firewalls via the Microsoft Azure cloud without port forwarding. "
+           "(Supported on Windows VPN Server editions only.)"),
+        azureTab);
+    azureDescLabel->setWordWrap(true);
+    azureLayout->addWidget(azureDescLabel);
+
+    auto *azureBox = new QGroupBox(tr("VPN Azure Settings"));
+    auto *azureForm = new QFormLayout(azureBox);
+
+    m_azureEnableCheck = new QCheckBox(tr("Enable VPN Azure Cloud Service"));
+    m_azureEnableCheck->setEnabled(false);
+
+    m_azureConnStatusLabel = new QLabel(tr("Loading..."));
+    m_azureHostLabel = new QLabel("-");
+    m_azureHostLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+
+    azureForm->addRow(QString(), m_azureEnableCheck);
+    azureForm->addRow(tr("Relay Connection Status:"), m_azureConnStatusLabel);
+    azureForm->addRow(tr("VPN Azure Hostname:"), m_azureHostLabel);
+
+    auto *azureBtnRow = new QHBoxLayout();
+    m_azureApplyBtn = new QPushButton(tr("Apply"));
+    m_azureApplyBtn->setEnabled(false);
+    connect(m_azureApplyBtn, &QPushButton::clicked, this, &ServerCertAndDdnsDialog::onApplyAzureSettings);
+    azureBtnRow->addWidget(m_azureApplyBtn);
+    azureBtnRow->addStretch();
+    azureForm->addRow(QString(), azureBtnRow);
+
+    azureLayout->addWidget(azureBox);
+    azureLayout->addStretch();
+    tabs->addTab(azureTab, tr("VPN Azure"));
+
     mainLayout->addWidget(tabs);
 
     // Bottom status & close
@@ -179,9 +217,9 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
         m_ddnsFqdnLabel->setText(QString("<b>%1</b>").arg(st.currentFqdn.toHtmlEscaped()));
         m_ddnsNewHostEdit->setText(st.currentHostName);
         if (!st.dnsSuffix.isEmpty())
-        {
             m_ddnsSuffixLabel->setText(st.dnsSuffix.startsWith('.') ? st.dnsSuffix : "." + st.dnsSuffix);
-        }
+        if (!st.currentHostName.isEmpty())
+            m_azureHostLabel->setText(QString("<b>%1.vpnazure.net</b>").arg(st.currentHostName.toHtmlEscaped()));
 
         const QString v4Text = st.currentIPv4.isEmpty()
                                    ? st.errStrIPv4
@@ -217,9 +255,52 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
         m_changeHostBtn->setEnabled(false);
         m_statusLabel->setText(tr("Certificate loaded (DDNS client is disabled on this server).")); });
 
+    connect(m_client, &SoftEtherRpcClient::azureStatusReceived,
+            this, [this](const QString &profileId, const AzureStatusInfo &st)
+            {
+        if (profileId != m_profile.id)
+            return;
+
+        m_azureEnableCheck->setChecked(st.isEnabled);
+        m_azureEnableCheck->setEnabled(true);
+        m_azureApplyBtn->setEnabled(true);
+
+        if (!st.isEnabled)
+        {
+            m_azureConnStatusLabel->setText(tr("Disabled"));
+        }
+        else
+        {
+            m_azureConnStatusLabel->setText(st.isConnected
+                                                ? tr("<b>Connected to VPN Azure Cloud</b>")
+                                                : tr("Connecting / Disconnected"));
+        } });
+
+    connect(m_client, &SoftEtherRpcClient::azureStatusSaved,
+            this, [this](const QString &profileId, bool enabled)
+            {
+        if (profileId != m_profile.id)
+            return;
+
+        m_statusLabel->setText(enabled ? tr("VPN Azure enabled.") : tr("VPN Azure disabled."));
+        m_client->fetchAzureStatus(m_profile); });
+
+    connect(m_client, &SoftEtherRpcClient::azureNotSupported,
+            this, [this](const QString &profileId)
+            {
+        if (profileId != m_profile.id)
+            return;
+
+        m_azureEnableCheck->setChecked(false);
+        m_azureEnableCheck->setEnabled(false);
+        m_azureApplyBtn->setEnabled(false);
+        m_azureConnStatusLabel->setText(tr("<i>Not supported on this server OS (Windows only)</i>"));
+        m_azureHostLabel->setText("-"); });
+
     m_statusLabel->setText(tr("Loading..."));
     m_client->fetchServerCert(m_profile);
     m_client->fetchDDnsStatus(m_profile);
+    m_client->fetchAzureStatus(m_profile);
 }
 
 // ============================================================================
@@ -330,4 +411,16 @@ void ServerCertAndDdnsDialog::onChangeDDnsHostname()
 
     m_statusLabel->setText(tr("Changing DDNS hostname..."));
     m_client->changeDDnsHostname(m_profile, newHost);
+}
+
+// ============================================================================
+// VPN Azure Slots
+// ============================================================================
+
+void ServerCertAndDdnsDialog::onApplyAzureSettings()
+{
+    m_azureEnableCheck->setEnabled(false);
+    m_azureApplyBtn->setEnabled(false);
+    m_statusLabel->setText(tr("Updating VPN Azure settings..."));
+    m_client->saveAzureStatus(m_profile, m_azureEnableCheck->isChecked());
 }

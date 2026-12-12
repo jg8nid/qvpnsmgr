@@ -10,8 +10,44 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QMessageBox>
+#include <QRegularExpression>
+#include <QSet>
 #include <QTabWidget>
 #include <QVBoxLayout>
+
+namespace
+{
+    // Standard SoftEther VPN 4.44 / OpenSSL cipher suites in default preference order
+    const QStringList &defaultCipherCandidates()
+    {
+        static const QStringList list = {
+            QStringLiteral("TLS_AES_256_GCM_SHA384"),
+            QStringLiteral("TLS_CHACHA20_POLY1305_SHA256"),
+            QStringLiteral("TLS_AES_128_GCM_SHA256"),
+            QStringLiteral("ECDHE-RSA-AES256-GCM-SHA384"),
+            QStringLiteral("ECDHE-ECDSA-AES256-GCM-SHA384"),
+            QStringLiteral("ECDHE-RSA-CHACHA20-POLY1305"),
+            QStringLiteral("ECDHE-ECDSA-CHACHA20-POLY1305"),
+            QStringLiteral("ECDHE-RSA-AES128-GCM-SHA256"),
+            QStringLiteral("ECDHE-ECDSA-AES128-GCM-SHA256"),
+            QStringLiteral("DHE-RSA-AES256-GCM-SHA384"),
+            QStringLiteral("DHE-RSA-AES128-GCM-SHA256"),
+            QStringLiteral("ECDHE-RSA-AES256-SHA384"),
+            QStringLiteral("ECDHE-RSA-AES128-SHA256"),
+            QStringLiteral("ECDHE-RSA-AES256-SHA"),
+            QStringLiteral("ECDHE-RSA-AES128-SHA"),
+            QStringLiteral("AES256-GCM-SHA384"),
+            QStringLiteral("AES128-GCM-SHA256"),
+            QStringLiteral("AES256-SHA256"),
+            QStringLiteral("AES128-SHA256"),
+            QStringLiteral("AES256-SHA"),
+            QStringLiteral("AES128-SHA"),
+            QStringLiteral("DES-CBC3-SHA"),
+            QStringLiteral("RC4-SHA"),
+            QStringLiteral("RC4-MD5")};
+        return list;
+    }
+} // namespace
 
 // ============================================================================
 // Constructor & UI Initialization
@@ -24,7 +60,7 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
     : QDialog(parent), m_client(client), m_profile(profile)
 {
     setWindowTitle(tr("VPN Protocol Settings - %1").arg(m_profile.name));
-    resize(620, 400);
+    resize(660, 460);
 
     auto *mainLayout = new QVBoxLayout(this);
     auto *tabs = new QTabWidget();
@@ -146,6 +182,67 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
     ipsecLayout->addLayout(ipsecSaveRow);
 
     tabs->addTab(ipsecTab, tr("L2TP / IPsec"));
+
+    // --- Tab 4: Cipher & Special Listeners ---
+    auto *advTab = new QWidget();
+    auto *advLayout = new QVBoxLayout(advTab);
+
+    auto *cipherBox = new QGroupBox(tr("Encryption Algorithm (TLS Cipher Suite)"));
+    auto *cipherLayout = new QFormLayout(cipherBox);
+
+    cipherLayout->addRow(new QLabel(
+        tr("Select the encryption algorithm used for SSL-VPN communication. "
+           "Clients connecting to this server will use this algorithm.")));
+
+    m_cipherCombo = new QComboBox();
+    // SoftEther standard ciphers (add commonly supported ones; unknown current will be added dynamically)
+    m_cipherCombo->addItems({
+        QStringLiteral("AES256-SHA"),
+        QStringLiteral("AES128-SHA"),
+        QStringLiteral("AES256-GCM-SHA384"),
+        QStringLiteral("AES128-GCM-SHA256"),
+        QStringLiteral("ECDHE-RSA-AES256-GCM-SHA384"),
+        QStringLiteral("ECDHE-RSA-AES128-GCM-SHA256"),
+        QStringLiteral("DHE-RSA-AES256-SHA"),
+        QStringLiteral("DHE-RSA-AES128-SHA"),
+        QStringLiteral("DES-CBC3-SHA"),
+        QStringLiteral("RC4-SHA"),
+        QStringLiteral("RC4-MD5")
+    });
+    m_cipherCombo->setEditable(true); // Allow custom OpenSSL cipher strings if needed
+
+    cipherLayout->addRow(tr("Encryption Algorithm:"), m_cipherCombo);
+
+    auto *cipherBtnRow = new QHBoxLayout();
+    cipherBtnRow->addStretch();
+    m_saveCipherBtn = new QPushButton(tr("Save Cipher"));
+    m_saveCipherBtn->setEnabled(false);
+    connect(m_saveCipherBtn, &QPushButton::clicked, this, &ProtocolSettingsDialog::onSaveCipher);
+    cipherBtnRow->addWidget(m_saveCipherBtn);
+    cipherLayout->addRow(QString(), cipherBtnRow);
+
+    advLayout->addWidget(cipherBox);
+
+    auto *specialBox = new QGroupBox(tr("Special Listeners (VPN over ICMP / DNS)"));
+    auto *specialLayout = new QVBoxLayout(specialBox);
+    m_vpnOverIcmpCheck = new QCheckBox(tr("Enable VPN over ICMP Listener (Ping tunneling)"));
+    m_vpnOverDnsCheck = new QCheckBox(tr("Enable VPN over DNS Listener (UDP Port 53 tunneling)"));
+
+    auto *specialBtnRow = new QHBoxLayout();
+    specialBtnRow->addStretch();
+    m_saveSpecialListenerBtn = new QPushButton(tr("Save Special Listeners"));
+    m_saveSpecialListenerBtn->setEnabled(false);
+    connect(m_saveSpecialListenerBtn, &QPushButton::clicked, this, &ProtocolSettingsDialog::onSaveSpecialListener);
+    specialBtnRow->addWidget(m_saveSpecialListenerBtn);
+
+    specialLayout->addWidget(m_vpnOverIcmpCheck);
+    specialLayout->addWidget(m_vpnOverDnsCheck);
+    specialLayout->addLayout(specialBtnRow);
+    advLayout->addWidget(specialBox);
+
+    advLayout->addStretch();
+    tabs->addTab(advTab, tr("Cipher && Special Listeners"));
+
     mainLayout->addWidget(tabs);
 
     // Bottom status & close
@@ -274,10 +371,57 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
         m_statusLabel->setText(message);
         m_client->fetchEnumListener(m_profile); });
 
+    connect(m_client, &SoftEtherRpcClient::serverCipherReceived,
+            this, [this](const QString &profileId, const QString &cipherString)
+            {
+        if (profileId != m_profile.id)
+            return;
+
+        const QString activeCipher = cipherString.trimmed();
+        int idx = m_cipherCombo->findText(activeCipher, Qt::MatchExactly);
+        if (idx < 0 && !activeCipher.isEmpty())
+        {
+            m_cipherCombo->insertItem(0, activeCipher);
+            idx = 0;
+        }
+        m_cipherCombo->setCurrentIndex(idx >= 0 ? idx : 0);
+
+        m_saveCipherBtn->setEnabled(true); });
+
+    connect(m_client, &SoftEtherRpcClient::serverCipherSaved,
+            this, [this](const QString &profileId)
+            {
+        if (profileId != m_profile.id)
+            return;
+
+        m_statusLabel->setText(tr("Server encryption cipher list saved."));
+        m_client->fetchServerCipher(m_profile); });
+
+    connect(m_client, &SoftEtherRpcClient::specialListenerReceived,
+            this, [this](const QString &profileId, const SpecialListenerInfo &info)
+            {
+        if (profileId != m_profile.id)
+            return;
+
+        m_vpnOverIcmpCheck->setChecked(info.vpnOverIcmp);
+        m_vpnOverDnsCheck->setChecked(info.vpnOverDns);
+        m_saveSpecialListenerBtn->setEnabled(true); });
+
+    connect(m_client, &SoftEtherRpcClient::specialListenerSaved,
+            this, [this](const QString &profileId)
+            {
+        if (profileId != m_profile.id)
+            return;
+
+        m_statusLabel->setText(tr("Special listener settings saved."));
+        m_client->fetchSpecialListener(m_profile); });
+
     updateControlStates();
     m_client->fetchEnumListener(m_profile);
     m_client->fetchOpenVpnSstpConfig(m_profile);
     m_client->fetchIPsecServices(m_profile);
+    m_client->fetchServerCipher(m_profile);
+    m_client->fetchSpecialListener(m_profile);
 }
 
 // ============================================================================
@@ -423,4 +567,31 @@ void ProtocolSettingsDialog::onDeleteListener()
     }
 
     m_client->deleteListener(m_profile, port);
+}
+
+// ============================================================================
+// Cipher & Special Listener Slots
+// ============================================================================
+
+void ProtocolSettingsDialog::onSaveCipher()
+{
+    const QString cipher = m_cipherCombo->currentText().trimmed();
+    if (cipher.isEmpty())
+    {
+        QMessageBox::warning(this, tr("Input Error"), tr("Encryption algorithm cannot be empty."));
+        return;
+    }
+
+    m_statusLabel->setText(tr("Saving encryption cipher..."));
+    m_client->saveServerCipher(m_profile, cipher);
+}
+
+void ProtocolSettingsDialog::onSaveSpecialListener()
+{
+    SpecialListenerInfo info;
+    info.vpnOverIcmp = m_vpnOverIcmpCheck->isChecked();
+    info.vpnOverDns = m_vpnOverDnsCheck->isChecked();
+
+    m_statusLabel->setText(tr("Saving special listener settings..."));
+    m_client->saveSpecialListener(m_profile, info);
 }

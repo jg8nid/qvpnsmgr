@@ -34,3 +34,27 @@ public:
     static QList<ServerProfile> loadAll();
     static void saveAll(const QList<ServerProfile> &profiles);
 };
+
+// ============================================================================
+// SoftEther VPN Client Connection Setting File (.vpn) Import / Export
+// ============================================================================
+
+struct VpnClientExportOptions
+{
+    QString accountName;
+    QString hostName;
+    quint16 port = 443;
+    QString hubName = QStringLiteral("DEFAULT");
+    QString userName;
+    bool checkServerCert = false;
+};
+
+class VpnFileCodec
+{
+public:
+    // Generates a SoftEther VPN Client compatible .vpn configuration file text.
+    static QString generateVpnFileContent(const VpnClientExportOptions &opts);
+
+    // Parses a SoftEther .vpn file into a ServerProfile (returns false if host is missing).
+    static bool importFromVpnFile(const QString &fileContent, ServerProfile &outProfile, QString *outUserName = nullptr);
+};

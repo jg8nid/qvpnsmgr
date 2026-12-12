@@ -175,6 +175,26 @@ public:
     void fetchEnumLogFile(const ServerProfile &profile);
     void readLogFile(const ServerProfile &profile, const QString &serverName, const QString &filePath, quint32 offset);
 
+    // Virtual HUB Extended & Admin Options
+    void fetchHubExtOptions(const ServerProfile &profile, const QString &hubName);
+    void saveHubExtOptions(const ServerProfile &profile, const QString &hubName, const QList<HubAdminOptionItem> &items);
+    void fetchHubAdminOptions(const ServerProfile &profile, const QString &hubName);
+    void saveHubAdminOptions(const ServerProfile &profile, const QString &hubName, const QList<HubAdminOptionItem> &items);
+
+    // Virtual HUB Login Message
+    void fetchHubMsg(const ServerProfile &profile, const QString &hubName);
+    void saveHubMsg(const ServerProfile &profile, const QString &hubName, const QString &message);
+
+    // VPN Azure Cloud Service
+    void fetchAzureStatus(const ServerProfile &profile);
+    void saveAzureStatus(const ServerProfile &profile, bool enabled);
+
+    // Server Cipher & Special Listener
+    void fetchServerCipher(const ServerProfile &profile);
+    void saveServerCipher(const ServerProfile &profile, const QString &cipherString);
+    void fetchSpecialListener(const ServerProfile &profile);
+    void saveSpecialListener(const ServerProfile &profile, const SpecialListenerInfo &info);
+
 signals:
     // --- General & Transport Signals ---
     void trustedFingerprintUpdated(const QString &profileId, const QString &newSha256);
@@ -295,6 +315,23 @@ signals:
     // --- Log File Signals ---
     void enumLogFileReceived(const QString &profileId, const QList<LogFileInfo> &files);
     void logFileChunkReceived(const QString &profileId, const QString &filePath, quint32 offset, const QByteArray &data);
+
+    void hubExtOptionsReceived(const QString &profileId, const QString &hubName, const QList<HubAdminOptionItem> &items);
+    void hubExtOptionsSaved(const QString &profileId, const QString &hubName);
+    void hubAdminOptionsReceived(const QString &profileId, const QString &hubName, const QList<HubAdminOptionItem> &items);
+    void hubAdminOptionsSaved(const QString &profileId, const QString &hubName);
+
+    void hubMsgReceived(const QString &profileId, const QString &hubName, const QString &message);
+    void hubMsgSaved(const QString &profileId, const QString &hubName);
+
+    void azureStatusReceived(const QString &profileId, const AzureStatusInfo &status);
+    void azureStatusSaved(const QString &profileId, bool enabled);
+    void azureNotSupported(const QString &profileId);
+
+    void serverCipherReceived(const QString &profileId, const QString &cipherString);
+    void serverCipherSaved(const QString &profileId);
+    void specialListenerReceived(const QString &profileId, const SpecialListenerInfo &info);
+    void specialListenerSaved(const QString &profileId);
 
 private:
     void callRpc(const ServerProfile &profile,

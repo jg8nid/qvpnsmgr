@@ -244,8 +244,7 @@ void SoftEtherRpcClient::callRpc(const ServerProfile &profile,
                 .toUpper());
 
         if (profile.trustedCertSha256 != sha256)
-            emit trustedFingerprintUpdated(profile.id, sha256);
-    });
+            emit trustedFingerprintUpdated(profile.id, sha256); });
 
     const QString profileId = profile.id;
     connect(reply, &QNetworkReply::finished, this, [this, reply, profileId, method, onSuccess, onError]()
@@ -2464,5 +2463,249 @@ void SoftEtherRpcClient::readLogFile(const ServerProfile &profile, const QString
                 const QByteArray data = QByteArray::fromBase64(
                     obj.value(QStringLiteral("Buffer_bin")).toString().toLatin1());
                 emit logFileChunkReceived(profileId, filePath, returnedOffset, data);
+            });
+}
+
+// ============================================================================
+// Virtual HUB Extended & Admin Options (GetHubExtOptions / GetHubAdminOptions)
+// ============================================================================
+
+namespace
+{
+    QList<HubAdminOptionItem> parseAdminOptionList(const QJsonObject &obj)
+    {
+        QList<HubAdminOptionItem> items;
+        const QJsonArray arr = obj.value(QStringLiteral("AdminOptionList")).toArray();
+        items.reserve(arr.size());
+
+        for (const QJsonValue &val : arr)
+        {
+            const QJsonObject o = val.toObject();
+            HubAdminOptionItem item;
+            item.name = o.value(QStringLiteral("Name_str")).toString();
+            item.value = static_cast<quint32>(o.value(QStringLiteral("Value_u32")).toInteger());
+            // Note: SoftEther's C struct RPC_ADMIN_OPTION spells this field "Descrption_utf" (without 'i')
+            item.description = o.contains(QStringLiteral("Descrption_utf"))
+                                   ? o.value(QStringLiteral("Descrption_utf")).toString()
+                                   : o.value(QStringLiteral("Description_utf")).toString();
+            items.append(item);
+        }
+        return items;
+    }
+
+    QJsonObject buildAdminOptionParams(const QString &hubName, const QList<HubAdminOptionItem> &items)
+    {
+        QJsonArray arr;
+        for (const auto &item : items)
+        {
+            QJsonObject o;
+            o[QStringLiteral("Name_str")] = item.name;
+            o[QStringLiteral("Value_u32")] = static_cast<qint64>(item.value);
+            arr.append(o);
+        }
+
+        QJsonObject params;
+        params[QStringLiteral("HubName_str")] = hubName;
+        params[QStringLiteral("AdminOptionList")] = arr;
+        return params;
+    }
+} // namespace
+
+void SoftEtherRpcClient::fetchHubExtOptions(const ServerProfile &profile, const QString &hubName)
+{
+    QJsonObject params;
+    params[QStringLiteral("HubName_str")] = hubName;
+
+    callRpc(profile, QStringLiteral("GetHubExtOptions"), params,
+            [this, profileId = profile.id, hubName](const QJsonObject &res)
+            {
+                emit hubExtOptionsReceived(profileId, hubName, parseAdminOptionList(res));
+            });
+}
+
+void SoftEtherRpcClient::saveHubExtOptions(const ServerProfile &profile,
+                                           const QString &hubName,
+                                           const QList<HubAdminOptionItem> &items)
+{
+    const QJsonObject params = buildAdminOptionParams(hubName, items);
+    callRpc(profile, QStringLiteral("SetHubExtOptions"), params,
+            [this, profileId = profile.id, hubName](const QJsonObject &)
+            {
+                emit hubExtOptionsSaved(profileId, hubName);
+            });
+}
+
+void SoftEtherRpcClient::fetchHubAdminOptions(const ServerProfile &profile, const QString &hubName)
+{
+    QJsonObject params;
+    params[QStringLiteral("HubName_str")] = hubName;
+
+    callRpc(profile, QStringLiteral("GetHubAdminOptions"), params,
+            [this, profileId = profile.id, hubName](const QJsonObject &res)
+            {
+                emit hubAdminOptionsReceived(profileId, hubName, parseAdminOptionList(res));
+            });
+}
+
+void SoftEtherRpcClient::saveHubAdminOptions(const ServerProfile &profile,
+                                             const QString &hubName,
+                                             const QList<HubAdminOptionItem> &items)
+{
+    const QJsonObject params = buildAdminOptionParams(hubName, items);
+    callRpc(profile, QStringLiteral("SetHubAdminOptions"), params,
+            [this, profileId = profile.id, hubName](const QJsonObject &)
+            {
+                emit hubAdminOptionsSaved(profileId, hubName);
+            });
+}
+
+// ============================================================================
+// Virtual HUB Login Message (GetHubMsg / SetHubMsg)
+// ============================================================================
+
+void SoftEtherRpcClient::fetchHubMsg(const ServerProfile &profile, const QString &hubName)
+{
+    QJsonObject params;
+    params[QStringLiteral("HubName_str")] = hubName;
+
+    callRpc(profile, QStringLiteral("GetHubMsg"), params,
+            [this, profileId = profile.id, hubName](const QJsonObject &res)
+            {
+                QString msg;
+                if (res.contains(QStringLiteral("Msg_bin")))
+                {
+                    const QByteArray raw = QByteArray::fromBase64(
+                        res.value(QStringLiteral("Msg_bin")).toString().toLatin1());
+                    msg = QString::fromUtf8(raw);
+                }
+                else
+                {
+                    msg = res.value(QStringLiteral("Msg_utf")).toString();
+                }
+                msg.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
+                emit hubMsgReceived(profileId, hubName, msg);
+            });
+}
+
+void SoftEtherRpcClient::saveHubMsg(const ServerProfile &profile, const QString &hubName, const QString &message)
+{
+    QString normalized = message;
+    normalized.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
+    normalized.replace(QStringLiteral("\n"), QStringLiteral("\r\n"));
+
+    const QByteArray utf8Bytes = normalized.toUtf8();
+
+    QJsonObject params;
+    params[QStringLiteral("HubName_str")] = hubName;
+    params[QStringLiteral("Msg_bin")] = QString::fromLatin1(utf8Bytes.toBase64());
+
+    callRpc(profile, QStringLiteral("SetHubMsg"), params,
+            [this, profileId = profile.id, hubName](const QJsonObject &)
+            {
+                emit hubMsgSaved(profileId, hubName);
+            });
+}
+
+// ============================================================================
+// VPN Azure Cloud Service (GetAzureStatus / SetAzureStatus)
+// ============================================================================
+
+void SoftEtherRpcClient::fetchAzureStatus(const ServerProfile &profile)
+{
+    const QString profileId = profile.id;
+    callRpc(
+        profile,
+        QStringLiteral("GetAzureStatus"),
+        QJsonObject{},
+        [this, profileId](const QJsonObject &res)
+        {
+            AzureStatusInfo st;
+            st.isEnabled = res.value(QStringLiteral("IsEnabled_bool")).toBool();
+            st.isConnected = res.value(QStringLiteral("IsConnected_bool")).toBool();
+            emit azureStatusReceived(profileId, st);
+        },
+        [this, profileId](int code, const QString &) -> bool
+        {
+            if (code == 33) // ERR_NOT_SUPPORTED (Linux / non-Windows VPN Server)
+            {
+                emit azureNotSupported(profileId);
+                return true;
+            }
+            return false;
+        });
+}
+
+void SoftEtherRpcClient::saveAzureStatus(const ServerProfile &profile, bool enabled)
+{
+    const QString profileId = profile.id;
+    QJsonObject params;
+    params[QStringLiteral("IsEnabled_bool")] = enabled;
+
+    callRpc(
+        profile,
+        QStringLiteral("SetAzureStatus"),
+        params,
+        [this, profileId, enabled](const QJsonObject &)
+        {
+            emit azureStatusSaved(profileId, enabled);
+        },
+        [this, profileId](int code, const QString &) -> bool
+        {
+            if (code == 33) // ERR_NOT_SUPPORTED
+            {
+                emit azureNotSupported(profileId);
+                return true;
+            }
+            return false;
+        });
+}
+
+// ============================================================================
+// Server Cipher & Special Listener (GetServerCipher / GetSpecialListener)
+// ============================================================================
+
+void SoftEtherRpcClient::fetchServerCipher(const ServerProfile &profile)
+{
+    callRpc(profile, QStringLiteral("GetServerCipher"), QJsonObject{},
+            [this, profileId = profile.id](const QJsonObject &res)
+            {
+                emit serverCipherReceived(profileId, res.value(QStringLiteral("String_str")).toString());
+            });
+}
+
+void SoftEtherRpcClient::saveServerCipher(const ServerProfile &profile, const QString &cipherString)
+{
+    QJsonObject params;
+    params[QStringLiteral("String_str")] = cipherString.trimmed();
+
+    callRpc(profile, QStringLiteral("SetServerCipher"), params,
+            [this, profileId = profile.id](const QJsonObject &)
+            {
+                emit serverCipherSaved(profileId);
+            });
+}
+
+void SoftEtherRpcClient::fetchSpecialListener(const ServerProfile &profile)
+{
+    callRpc(profile, QStringLiteral("GetSpecialListener"), QJsonObject{},
+            [this, profileId = profile.id](const QJsonObject &res)
+            {
+                SpecialListenerInfo info;
+                info.vpnOverIcmp = res.value(QStringLiteral("VpnOverIcmpListener_bool")).toBool();
+                info.vpnOverDns = res.value(QStringLiteral("VpnOverDnsListener_bool")).toBool();
+                emit specialListenerReceived(profileId, info);
+            });
+}
+
+void SoftEtherRpcClient::saveSpecialListener(const ServerProfile &profile, const SpecialListenerInfo &info)
+{
+    QJsonObject params;
+    params[QStringLiteral("VpnOverIcmpListener_bool")] = info.vpnOverIcmp;
+    params[QStringLiteral("VpnOverDnsListener_bool")] = info.vpnOverDns;
+
+    callRpc(profile, QStringLiteral("SetSpecialListener"), params,
+            [this, profileId = profile.id](const QJsonObject &)
+            {
+                emit specialListenerSaved(profileId);
             });
 }

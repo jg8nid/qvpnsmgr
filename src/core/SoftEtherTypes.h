@@ -706,3 +706,34 @@ struct LogFileInfo
     quint32 fileSize = 0; // FileSize_u32
     QString updatedTime;  // UpdatedTime_dt
 };
+
+// ============================================================================
+// Virtual HUB Extended & Admin Options (RPC_ADMIN_OPTION)
+// ============================================================================
+
+struct HubAdminOptionItem
+{
+    QString name;        // Name_str
+    quint32 value = 0;   // Value_u32
+    QString description; // Descrption_utf
+};
+
+// ============================================================================
+// VPN Azure Cloud Service Status (RPC_AZURE_STATUS)
+// ============================================================================
+
+struct AzureStatusInfo
+{
+    bool isEnabled = false;   // IsEnabled_bool
+    bool isConnected = false; // IsConnected_bool
+};
+
+// ============================================================================
+// Server Cipher & Special Listener Settings
+// ============================================================================
+
+struct SpecialListenerInfo
+{
+    bool vpnOverIcmp = false; // VpnOverIcmpListener_bool
+    bool vpnOverDns = false;  // VpnOverDnsListener_bool
+};

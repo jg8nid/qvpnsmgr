@@ -4,15 +4,16 @@
 
 It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin API** over HTTP/HTTPS, providing a native desktop management experience on Linux, macOS, and Windows as a modern alternative to the Windows-only *SoftEther VPN Server Manager* (`vpnsmgr`).
 
-> **Current Version:** `0.3.0`  
+> **Current Version:** `0.4.0`  
 > **License:** Apache License 2.0
 
 ---
 
-## ✨ Features (v0.3.0)
+## ✨ Features (v0.4.0)
 
 ### Connection & Security Management
 * **Multi-Server Profile Management**: Save and organize multiple connection profiles supporting both **Server Admin Mode** and **Virtual HUB Admin Mode**.
+* **Client Connection Setting (`.vpn`) Import & Export**: Generate SoftEther VPN Client compatible `.vpn` connection files directly from server profiles or Virtual HUBs, and import existing `.vpn` files into connection profiles.
 * **TOFU (Trust On First Use) Certificate Verification**: Inspects and stores the SHA-256 fingerprint of self-signed server TLS certificates upon first connection and alerts you immediately if a certificate changes.
 * **Dynamic UI Localization**: Built-in runtime language switcher powered by Qt Linguist (`.qm` translation bundles).
 
@@ -21,22 +22,27 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 * **Administrator Password**: Change the server-level administrator password and automatically sync the saved local profile (`SetServerPassword`).
 * **Local Bridge Management**: Create and delete local bridges between Virtual HUBs and physical/virtual NICs or Linux `tap` devices (`EnumLocalBridge`, `AddLocalBridge`, `DeleteLocalBridge`, `EnumEthernet`).
 * **TCP Listeners**: Add, remove, start, or stop TCP listening ports (e.g., `443`, `992`, `1194`, `5555`) with safeguards against locking out your active admin session (`EnumListener`, `CreateListener`, `EnableListener`, `DeleteListener`).
-* **VPN Protocol Configuration**:
+* **VPN Protocol, Cipher & Special Listener Configuration**:
   * **OpenVPN Clone Server**: Enable/disable OpenVPN support, configure UDP port lists, and download a ready-to-use sample `.ovpn` configuration archive (`.zip`) (`GetOpenVpnSstpConfig`, `SetOpenVpnSstpConfig`, `MakeOpenVpnConfigFile`).
   * **MS-SSTP Clone Server**: Toggle MS-SSTP VPN server support.
   * **L2TP / IPsec / EtherIP**: Configure L2TP over IPsec, Raw L2TP, EtherIP / L2TPv3, IPsec Pre-Shared Key (PSK), and the default Virtual HUB (`GetIPsecServices`, `SetIPsecServices`).
-* **Server X.509 Certificate & Dynamic DNS (DDNS)**:
+  * **Encryption Algorithm & Special Listeners**: Select the SSL-VPN TLS cipher suite (`GetServerCipher`, `SetServerCipher`) and toggle VPN over ICMP / VPN over DNS special listeners (`GetSpecialListener`, `SetSpecialListener`).
+* **Server X.509 Certificate, Dynamic DNS (DDNS) & VPN Azure**:
   * Inspect subject/issuer CN, validity dates, and SHA-256 fingerprint; export `.crt` files, import custom certificate/private key pairs, or regenerate self-signed certificates (`GetServerCert`, `SetServerCert`, `RegenerateServerCert`).
   * View assigned SoftEther DDNS FQDN, IPv4/IPv6 global status, and change the DDNS hostname (`GetDDnsClientStatus`, `ChangeDDnsClientHostname`).
+  * Manage VPN Azure Cloud Service relay settings and status on supported server editions (`GetAzureStatus`, `SetAzureStatus`).
 * **Virtual Layer 3 Switches**: Create, delete, start, and stop Virtual L3 Switches, and manage virtual IP interfaces and static routing tables across multiple Virtual HUBs (`EnumL3Switch`, `AddL3Switch`, `DelL3Switch`, `StartL3Switch`, `StopL3Switch`, `EnumL3If`, `AddL3If`, `DelL3If`, `EnumL3Table`, `AddL3Table`, `DelL3Table`).
 * **VPN Clustering (Farm) Management**: Switch server cluster roles (Standalone / Cluster Controller / Cluster Member) and monitor cluster members and connection statuses (`GetFarmSetting`, `SetFarmSetting`, `GetFarmInfo`, `EnumFarmMember`, `GetFarmConnectionStatus`).
-* **Syslog Forwarding**: Configure server-wide Syslog forwarding for security and packet logs (`GetSysLog`, `SetSysLog`).
+* **Log Viewer & Syslog Forwarding**: Inspect and download server/security/packet log files directly (`EnumLogFile`, `ReadLogFile`) and configure server-wide Syslog forwarding (`GetSysLog`, `SetSysLog`).
 * **Configuration File Backup & Restore**: Download, preview, edit, and upload raw `vpn_server.config` files directly.
 
 ### Virtual HUB Administration
 * **2-Row Grid Management UI**: Clean 12-section Virtual HUB management interface organized into a 2-row button grid (Operations & Monitoring on the top row; Configuration & Security on the bottom row) for consistent rendering across Linux desktop themes such as KDE Breeze.
 * **Virtual HUB Lifecycle & Status**: Create, delete, toggle Virtual HUBs between Online and Offline states, and inspect detailed HUB statistics (`EnumHub`, `CreateHub`, `DeleteHub`, `SetHubOnline`, `GetHubStatus`).
-* **Virtual HUB Properties**: Configure maximum concurrent sessions, HUB enumeration visibility, and Virtual HUB administrator passwords (`GetHub`, `SetHub`).
+* **Virtual HUB Properties, Extended Options & Login Message**:
+  * Configure maximum concurrent sessions, HUB enumeration visibility, and Virtual HUB administrator passwords (`GetHub`, `SetHub`).
+  * Inspect, filter, and modify all Virtual HUB Extended Options and Virtual HUB Admin Options (`GetHubExtOptions`, `SetHubExtOptions`, `GetHubAdminOptions`, `SetHubAdminOptions`).
+  * Configure the welcome/warning message displayed on client machines upon connection (`GetHubMsg`, `SetHubMsg`).
 * **Source IP Access Control Lists (ACL)**: Restrict VPN connections by source IP address and subnet mask (`GetAcList`, `SetAcList`).
 * **User Management**: Full CRUD support for Virtual HUB users across all 6 authentication methods (Anonymous, Password, User Certificate, Root Certificate, RADIUS, NT Domain), account expiration dates (`ExpireTime_dt`), and one-click OpenSSL client certificate & PKCS#12 (`.p12`) / PEM generation (`EnumUser`, `GetUser`, `CreateUser`, `SetUser`, `DeleteUser`).
 * **Group Management**: Create, edit, and delete user groups (`EnumGroup`, `GetGroup`, `CreateGroup`, `SetGroup`, `DeleteGroup`).
@@ -104,7 +110,7 @@ sudo cmake --install build
 1. **Enable JSON-RPC on SoftEther VPN Server**:
    Ensure SoftEther VPN Server (v4.29+ / v5.x) is running and its HTTPS/JSON-RPC listener port (default `5555` or `443`) is reachable.
 2. **Create a Connection Profile**:
-   Launch `qvpnsmgr`, click **New Setting**, and enter your server's hostname/IP, port, and administrator password.
+   Launch `qvpnsmgr`, click **New Setting** (or import an existing `.vpn` connection file), and enter your server's hostname/IP, port, and administrator password.
    * Leave **Virtual HUB Name** empty to connect in **Server Admin Mode**.
    * Enter a specific Virtual HUB name to connect in **Virtual HUB Admin Mode**.
 3. **Verify Server Certificate**:
@@ -112,21 +118,9 @@ sudo cmake --install build
 
 ---
 
-## 🗺️ Roadmap
+## 🤝 Contributing & Testing
 
-Planned features for upcoming releases toward full parity with the Windows vpnsmgr client:
-
-* *Virtual HUB Extended & Admin Options (GetHubAdminOptions, SetHubAdminOptions, GetHubExtOptions, SetHubExtOptions)
-* Client Connection Login Message (GetHubMsg, SetHubMsg)
-* Server Encryption Cipher Suite & Special Listener Configuration (GetServerCipher, SetServerCipher, GetSpecialListener, SetSpecialListener)
-* Client Connection Setting (.vpn) Export & Import
-* VPN Azure Cloud Service Configuration (GetAzureStatus, SetAzureStatus)
-
----
-
-## 🤝 Contributing
-
-Contributions, bug reports, and pull requests are welcome!
+Contributions, bug reports, testing feedback across Linux distributions / desktop environments, and pull requests are welcome!
 Please ensure that any submitted source files retain the project's SPDX license header (`Apache-2.0`) and wrap user-facing strings in `tr()` for localization support.
 
 ---

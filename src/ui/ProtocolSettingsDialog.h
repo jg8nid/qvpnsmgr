@@ -8,6 +8,7 @@
 #include <QDialog>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTableWidget>
@@ -26,7 +27,7 @@ public:
                                     const QList<HubSummary> &hubs,
                                     QWidget *parent = nullptr);
 
-private slots:
+                                    private slots:
     void updateControlStates();
 
     // OpenVPN / MS-SSTP
@@ -40,6 +41,10 @@ private slots:
     void onAddListener();
     void onToggleListener();
     void onDeleteListener();
+
+    // Cipher & Special Listeners
+    void onSaveCipher();
+    void onSaveSpecialListener();
 
 private:
     quint32 selectedListenerPort() const;
@@ -73,4 +78,12 @@ private:
 
     // Footer status label
     QLabel *m_statusLabel = nullptr;
+
+    // Cipher & Special Listener widgets
+    QComboBox *m_cipherCombo = nullptr;
+    QPushButton *m_saveCipherBtn = nullptr;
+
+    QCheckBox *m_vpnOverIcmpCheck = nullptr;
+    QCheckBox *m_vpnOverDnsCheck = nullptr;
+    QPushButton *m_saveSpecialListenerBtn = nullptr;
 };

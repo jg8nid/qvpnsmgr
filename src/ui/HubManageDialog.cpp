@@ -17,6 +17,7 @@
 #include <QLineEdit>
 #include <QLocale>
 #include <QMessageBox>
+#include <QPlainTextEdit>
 #include <QScrollArea>
 #include <QSpinBox>
 #include <QSslCertificate>
@@ -473,7 +474,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     topBar->addWidget(refreshBtn);
     mainLayout->addLayout(topBar);
 
-// --- 2-Row Tab Buttons + Stacked Widget (12 Tabs: 6 Top + 6 Bottom) ---
+    // --- 2-Row Tab Buttons + Stacked Widget (12 Tabs: 6 Top + 6 Bottom) ---
     auto *tabContainer = new QWidget(this);
     auto *tabContainerLayout = new QVBoxLayout(tabContainer);
     tabContainerLayout->setContentsMargins(0, 0, 0, 0);
@@ -492,7 +493,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
 
     int row0Col = 0;
     int row1Col = 0;
-    auto addMultiRowTab = [&](int row, QWidget *page, const QString &label) {
+    auto addMultiRowTab = [&](int row, QWidget *page, const QString &label)
+    {
         const int stackIdx = pageStack->addWidget(page);
         auto *btn = new QToolButton(tabGridWidget);
         btn->setText(label);
@@ -957,6 +959,22 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     connect(m_saveHubPropsBtn, &QPushButton::clicked, this, &HubManageDialog::onSaveHubProperties);
     propSaveRow->addWidget(m_saveHubPropsBtn);
     propLayout->addLayout(propSaveRow);
+    auto *extOptBox = new QGroupBox(tr("Advanced Virtual HUB Options"));
+    auto *extOptLayout = new QHBoxLayout(extOptBox);
+    auto *hubExtOptBtn = new QPushButton(tr("HUB Extended Options..."));
+    auto *hubAdminOptBtn = new QPushButton(tr("HUB Admin Options..."));
+    auto *hubMsgBtn = new QPushButton(tr("Login Message..."));
+    extOptLayout->addWidget(hubMsgBtn);
+    hubExtOptBtn->setToolTip(tr("Configure internal Virtual HUB behavior parameters (GetHubExtOptions / SetHubExtOptions)."));
+    hubAdminOptBtn->setToolTip(tr("Configure permissions and limits when logged in as Virtual HUB Administrator (GetHubAdminOptions / SetHubAdminOptions)."));
+    hubMsgBtn->setToolTip(tr("Configure welcome or warning message displayed to VPN clients upon connection (GetHubMsg / SetHubMsg)."));
+    connect(hubExtOptBtn, &QPushButton::clicked, this, &HubManageDialog::onEditHubExtOptions);
+    connect(hubAdminOptBtn, &QPushButton::clicked, this, &HubManageDialog::onEditHubAdminOptions);
+    connect(hubMsgBtn, &QPushButton::clicked, this, &HubManageDialog::onEditHubMsg);
+    extOptLayout->addWidget(hubExtOptBtn);
+    extOptLayout->addWidget(hubAdminOptBtn);
+    extOptLayout->addStretch();
+    propLayout->addWidget(extOptBox);
     propLayout->addStretch();
 
     addMultiRowTab(1, propTab, tr("Properties"));
@@ -3406,5 +3424,268 @@ void HubManageDialog::onShowSecureNatTables()
     connect(closeBtn, &QPushButton::clicked, dlg, &QDialog::accept);
 
     fetchBoth();
+    dlg->exec();
+}
+
+// ============================================================================
+// Virtual HUB Extended & Admin Options Dialog
+// ============================================================================
+
+void HubManageDialog::onEditHubExtOptions()
+{
+    openHubOptionsDialog(false);
+}
+
+void HubManageDialog::onEditHubAdminOptions()
+{
+    openHubOptionsDialog(true);
+}
+
+void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
+{
+    auto *dlg = new QDialog(this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose);
+    dlg->setWindowTitle(isAdminOptions
+                            ? tr("Virtual HUB Admin Options - %1").arg(m_hubName)
+                            : tr("Virtual HUB Extended Options - %1").arg(m_hubName));
+    dlg->resize(820, 540);
+
+    auto *layout = new QVBoxLayout(dlg);
+
+    auto *descLabel = new QLabel(
+        isAdminOptions
+            ? tr("Configure permissions and limits applied when a user logs in with Virtual HUB Administrator privileges.")
+            : tr("Configure advanced low-level Virtual HUB behavioral parameters. Modify with caution."),
+        dlg);
+    descLabel->setWordWrap(true);
+    layout->addWidget(descLabel);
+
+    auto *filterRow = new QHBoxLayout();
+    filterRow->addWidget(new QLabel(tr("Filter:"), dlg));
+    auto *filterEdit = new QLineEdit(dlg);
+    filterEdit->setPlaceholderText(tr("Search by option name or description..."));
+    filterEdit->setClearButtonEnabled(true);
+    filterRow->addWidget(filterEdit, 1);
+    layout->addLayout(filterRow);
+
+    auto *table = new QTableWidget(0, 3, dlg);
+    table->setHorizontalHeaderLabels({tr("Option Name"), tr("Value"), tr("Description")});
+    table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
+    table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    table->setSelectionMode(QAbstractItemView::SingleSelection);
+    table->verticalHeader()->setVisible(false);
+    layout->addWidget(table, 1);
+
+    auto *bottomRow = new QHBoxLayout();
+    auto *statusLbl = new QLabel(tr("Loading options..."), dlg);
+    bottomRow->addWidget(statusLbl, 1);
+
+    auto *saveBtn = new QPushButton(tr("Save"), dlg);
+    saveBtn->setEnabled(false);
+    auto *cancelBtn = new QPushButton(tr("Cancel"), dlg);
+    bottomRow->addWidget(saveBtn);
+    bottomRow->addWidget(cancelBtn);
+    layout->addLayout(bottomRow);
+
+    auto itemsPtr = std::make_shared<QList<HubAdminOptionItem>>();
+
+    auto populateTable = [table, itemsPtr, dlg]()
+    {
+        table->setRowCount(itemsPtr->size());
+        for (int row = 0; row < itemsPtr->size(); ++row)
+        {
+            const auto &item = itemsPtr->at(row);
+
+            auto *nameItem = new QTableWidgetItem(item.name);
+            nameItem->setFlags(nameItem->flags() & ~Qt::ItemIsEditable);
+            table->setItem(row, 0, nameItem);
+
+            // Use QLineEdit with unsigned 32-bit validation (supports 0..4294967295 unlike QSpinBox's signed int limit)
+            auto *valEdit = new QLineEdit(QString::number(item.value), dlg);
+            valEdit->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+            valEdit->setMaximumWidth(120);
+            table->setCellWidget(row, 1, valEdit);
+
+            auto *descItem = new QTableWidgetItem(item.description);
+            descItem->setFlags(descItem->flags() & ~Qt::ItemIsEditable);
+            descItem->setToolTip(item.description);
+            table->setItem(row, 2, descItem);
+        }
+    };
+
+    connect(filterEdit, &QLineEdit::textChanged, dlg, [table](const QString &text)
+            {
+                const QString q = text.trimmed();
+                for (int row = 0; row < table->rowCount(); ++row)
+                {
+                    const QString name = table->item(row, 0) ? table->item(row, 0)->text() : QString();
+                    const QString desc = table->item(row, 2) ? table->item(row, 2)->text() : QString();
+                    const bool match = q.isEmpty() ||
+                                       name.contains(q, Qt::CaseInsensitive) ||
+                                       desc.contains(q, Qt::CaseInsensitive);
+                    table->setRowHidden(row, !match);
+                } });
+
+    auto onOptionsLoaded = [this, statusLbl, saveBtn, itemsPtr, populateTable](
+                               const QString &profileId,
+                               const QString &hub,
+                               const QList<HubAdminOptionItem> &items)
+    {
+        if (profileId != m_profile.id || hub != m_hubName)
+            return;
+
+        *itemsPtr = items;
+        populateTable();
+        saveBtn->setEnabled(true);
+        statusLbl->setText(tr("Loaded %1 option(s).").arg(items.size()));
+    };
+
+    if (isAdminOptions)
+    {
+        connect(m_client, &SoftEtherRpcClient::hubAdminOptionsReceived, dlg, onOptionsLoaded);
+        connect(m_client, &SoftEtherRpcClient::hubAdminOptionsSaved, dlg,
+                [this, dlg](const QString &profileId, const QString &hub)
+                {
+                    if (profileId != m_profile.id || hub != m_hubName)
+                        return;
+                    m_statusLabel->setText(tr("Virtual HUB Admin Options saved."));
+                    dlg->accept();
+                });
+    }
+    else
+    {
+        connect(m_client, &SoftEtherRpcClient::hubExtOptionsReceived, dlg, onOptionsLoaded);
+        connect(m_client, &SoftEtherRpcClient::hubExtOptionsSaved, dlg,
+                [this, dlg](const QString &profileId, const QString &hub)
+                {
+                    if (profileId != m_profile.id || hub != m_hubName)
+                        return;
+                    m_statusLabel->setText(tr("Virtual HUB Extended Options saved."));
+                    dlg->accept();
+                });
+    }
+
+    connect(saveBtn, &QPushButton::clicked, dlg, [this, dlg, table, itemsPtr, statusLbl, saveBtn, isAdminOptions]()
+            {
+                QList<HubAdminOptionItem> updated = *itemsPtr;
+                for (int row = 0; row < updated.size(); ++row)
+                {
+                    if (auto *valEdit = qobject_cast<QLineEdit *>(table->cellWidget(row, 1)))
+                    {
+                        bool ok = false;
+                        const quint32 val = valEdit->text().trimmed().toUInt(&ok);
+                        if (!ok)
+                        {
+                            QMessageBox::warning(dlg, tr("Invalid Value"),
+                                                 tr("Option \"%1\" requires an unsigned integer (0 to 4294967295).")
+                                                     .arg(updated[row].name));
+                            table->setRowHidden(row, false);
+                            table->selectRow(row);
+                            valEdit->setFocus();
+                            return;
+                        }
+                        updated[row].value = val;
+                    }
+                }
+
+                saveBtn->setEnabled(false);
+                statusLbl->setText(tr("Saving options..."));
+                if (isAdminOptions)
+                    m_client->saveHubAdminOptions(m_profile, m_hubName, updated);
+                else
+                    m_client->saveHubExtOptions(m_profile, m_hubName, updated); });
+
+    connect(cancelBtn, &QPushButton::clicked, dlg, &QDialog::reject);
+
+    if (isAdminOptions)
+        m_client->fetchHubAdminOptions(m_profile, m_hubName);
+    else
+        m_client->fetchHubExtOptions(m_profile, m_hubName);
+
+    dlg->exec();
+}
+
+// ============================================================================
+// Virtual HUB Login Message Dialog
+// ============================================================================
+
+void HubManageDialog::onEditHubMsg()
+{
+    auto *dlg = new QDialog(this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose);
+    dlg->setWindowTitle(tr("Client Login Message - %1").arg(m_hubName));
+    dlg->resize(540, 340);
+
+    auto *layout = new QVBoxLayout(dlg);
+
+    auto *descLabel = new QLabel(
+        tr("Enter a message to display on client computers when users connect to Virtual HUB \"%1\". "
+           "Leave empty to disable the login message.")
+            .arg(m_hubName),
+        dlg);
+    descLabel->setWordWrap(true);
+    layout->addWidget(descLabel);
+
+    auto *msgEdit = new QPlainTextEdit(dlg);
+    msgEdit->setPlaceholderText(tr("Welcome to VPN... (Leave blank for no message)"));
+    msgEdit->setEnabled(false);
+    layout->addWidget(msgEdit, 1);
+
+    auto *bottomRow = new QHBoxLayout();
+    auto *statusLbl = new QLabel(tr("Loading message..."), dlg);
+    bottomRow->addWidget(statusLbl, 1);
+
+    auto *clearBtn = new QPushButton(tr("Clear"), dlg);
+    clearBtn->setEnabled(false);
+    auto *saveBtn = new QPushButton(tr("Save"), dlg);
+    saveBtn->setEnabled(false);
+    auto *cancelBtn = new QPushButton(tr("Cancel"), dlg);
+
+    bottomRow->addWidget(clearBtn);
+    bottomRow->addWidget(saveBtn);
+    bottomRow->addWidget(cancelBtn);
+    layout->addLayout(bottomRow);
+
+    connect(m_client, &SoftEtherRpcClient::hubMsgReceived, dlg,
+            [this, msgEdit, clearBtn, saveBtn, statusLbl](const QString &profileId,
+                                                          const QString &hub,
+                                                          const QString &message)
+            {
+                if (profileId != m_profile.id || hub != m_hubName)
+                    return;
+
+                msgEdit->setPlainText(message);
+                msgEdit->setEnabled(true);
+                clearBtn->setEnabled(true);
+                saveBtn->setEnabled(true);
+                statusLbl->setText(message.isEmpty() ? tr("No login message configured.")
+                                                     : tr("Loaded (%1 characters).").arg(message.size()));
+            });
+
+    connect(m_client, &SoftEtherRpcClient::hubMsgSaved, dlg,
+            [this, dlg](const QString &profileId, const QString &hub)
+            {
+                if (profileId != m_profile.id || hub != m_hubName)
+                    return;
+
+                m_statusLabel->setText(tr("Virtual HUB login message saved."));
+                dlg->accept();
+            });
+
+    connect(clearBtn, &QPushButton::clicked, msgEdit, &QPlainTextEdit::clear);
+
+    connect(saveBtn, &QPushButton::clicked, dlg, [this, msgEdit, clearBtn, saveBtn, statusLbl]()
+            {
+                msgEdit->setEnabled(false);
+                clearBtn->setEnabled(false);
+                saveBtn->setEnabled(false);
+                statusLbl->setText(tr("Saving message..."));
+                m_client->saveHubMsg(m_profile, m_hubName, msgEdit->toPlainText()); });
+
+    connect(cancelBtn, &QPushButton::clicked, dlg, &QDialog::reject);
+
+    m_client->fetchHubMsg(m_profile, m_hubName);
     dlg->exec();
 }

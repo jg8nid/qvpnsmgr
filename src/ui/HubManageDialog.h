@@ -95,6 +95,11 @@ private slots:
     // SecureNAT tables
     void onShowSecureNatTables();
 
+    void onEditHubExtOptions();
+    void onEditHubAdminOptions();
+
+    void onEditHubMsg();
+
 private:
     void openUserEditor(bool isEdit);
     void openGroupEditor(bool isEdit);
@@ -105,6 +110,7 @@ private:
     void openLinkEditor(bool isEdit, const LinkDetail &initial);
     void openUserEditor(bool isEdit, const UserDetail &initial);
     void openGroupEditor(bool isEdit, const GroupDetail &initial);
+    void openHubOptionsDialog(bool isAdminOptions);
 
     SoftEtherRpcClient *m_client = nullptr;
     ServerProfile m_profile;

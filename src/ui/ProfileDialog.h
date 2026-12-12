@@ -20,6 +20,10 @@ public:
 
     ServerProfile profile() const;
 
+private slots:
+    void onImportVpnFile();
+    void onExportVpnFile();
+
 private:
     ServerProfile m_profile;
 

@@ -46,6 +46,7 @@ private slots:
     void onToggleHubOnline();
     void onDeleteHub();
     void onManageHub();
+    void onExportHubVpnFile();
 
     // Server-level administration dialogs
     void onChangeServerPassword();
@@ -90,6 +91,7 @@ private:
     QPushButton *m_toggleOnlineBtn = nullptr;
     QPushButton *m_deleteHubBtn = nullptr;
     QPushButton *m_manageHubBtn = nullptr;
+    QPushButton *m_exportVpnBtn = nullptr;
 
     // Server-level administration buttons
     QPushButton *m_changePwBtn = nullptr;

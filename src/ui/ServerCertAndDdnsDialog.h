@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QCheckBox>
 #include <QDialog>
 #include <QLabel>
 #include <QLineEdit>
@@ -31,6 +32,9 @@ private slots:
     // Dynamic DNS operations
     void onChangeDDnsHostname();
 
+    // VPN Azure operations
+    void onApplyAzureSettings();
+
 private:
     SoftEtherRpcClient *m_client = nullptr;
     ServerProfile m_profile;
@@ -50,4 +54,10 @@ private:
 
     // Footer status label
     QLabel *m_statusLabel = nullptr;
+
+    // VPN Azure tab widgets
+    QCheckBox *m_azureEnableCheck = nullptr;
+    QLabel *m_azureConnStatusLabel = nullptr;
+    QLabel *m_azureHostLabel = nullptr;
+    QPushButton *m_azureApplyBtn = nullptr;
 };

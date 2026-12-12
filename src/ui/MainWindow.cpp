@@ -17,6 +17,8 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDir>
+#include <QFile>
+#include <QFileDialog>
 #include <QFormLayout>
 #include <QGridLayout>
 #include <QGroupBox>
@@ -236,16 +238,20 @@ MainWindow::MainWindow(QWidget *parent)
     m_manageHubBtn = new QPushButton(tr("Manage Virtual HUB..."));
     m_createHubBtn = new QPushButton(tr("Create Virtual HUB..."));
     m_toggleOnlineBtn = new QPushButton(tr("Toggle Online / Offline"));
+    m_exportVpnBtn = new QPushButton(tr("Export .vpn..."));
+    m_exportVpnBtn->setToolTip(tr("Generate a SoftEther VPN Client connection file (.vpn) for the selected Virtual HUB."));
     m_deleteHubBtn = new QPushButton(tr("Delete"));
 
     connect(m_manageHubBtn, &QPushButton::clicked, this, &MainWindow::onManageHub);
     connect(m_createHubBtn, &QPushButton::clicked, this, &MainWindow::onCreateHub);
     connect(m_toggleOnlineBtn, &QPushButton::clicked, this, &MainWindow::onToggleHubOnline);
+    connect(m_exportVpnBtn, &QPushButton::clicked, this, &MainWindow::onExportHubVpnFile);
     connect(m_deleteHubBtn, &QPushButton::clicked, this, &MainWindow::onDeleteHub);
 
     hubHeaderLayout->addWidget(m_manageHubBtn);
     hubHeaderLayout->addWidget(m_createHubBtn);
     hubHeaderLayout->addWidget(m_toggleOnlineBtn);
+    hubHeaderLayout->addWidget(m_exportVpnBtn);
     hubHeaderLayout->addWidget(m_deleteHubBtn);
     rightLayout->addLayout(hubHeaderLayout);
 
@@ -574,6 +580,7 @@ void MainWindow::updateActionStates()
     m_manageHubBtn->setEnabled(connected && hasHubSelected);
     m_createHubBtn->setEnabled(connected && !hubMode);
     m_toggleOnlineBtn->setEnabled(connected && hasHubSelected);
+    m_exportVpnBtn->setEnabled(connected && hasHubSelected);
     m_deleteHubBtn->setEnabled(connected && !hubMode && hasHubSelected);
 
     m_changePwBtn->setEnabled(connected && !hubMode);
@@ -759,6 +766,71 @@ void MainWindow::onToggleHubOnline()
 
     const bool nextState = !selectedHubIsOnline();
     m_client->setHubOnline(*p, hubName, nextState);
+}
+
+void MainWindow::onExportHubVpnFile()
+{
+    const auto *p = currentProfile();
+    if (!p || !m_sessions.value(p->id).connected)
+        return;
+
+    const QString hubName = selectedHubName();
+    if (hubName.isEmpty())
+        return;
+
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Export Client .vpn File - %1").arg(hubName));
+    dlg.resize(400, 200);
+
+    auto *layout = new QVBoxLayout(&dlg);
+    auto *form = new QFormLayout();
+
+    auto *accEdit = new QLineEdit(QString("%1 (%2)").arg(p->name, hubName), &dlg);
+    auto *userEdit = new QLineEdit(&dlg);
+    userEdit->setPlaceholderText(tr("Optional VPN client username"));
+    auto *checkCertBox = new QCheckBox(tr("Verify Server Certificate on Client"), &dlg);
+
+    form->addRow(tr("Connection Name:"), accEdit);
+    form->addRow(tr("Target Virtual HUB:"), new QLabel(QString("<b>%1</b>").arg(hubName.toHtmlEscaped()), &dlg));
+    form->addRow(tr("Client Username:"), userEdit);
+    form->addRow(QString(), checkCertBox);
+    layout->addLayout(form);
+
+    auto *btns = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+    connect(btns, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(btns, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    layout->addWidget(btns);
+
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+
+    VpnClientExportOptions opts;
+    opts.accountName = accEdit->text().trimmed();
+    opts.hostName = p->host;
+    opts.port = p->port;
+    opts.hubName = hubName;
+    opts.userName = userEdit->text().trimmed();
+    opts.checkServerCert = checkCertBox->isChecked();
+
+    const QString defaultName = QString("%1_%2.vpn").arg(p->host, hubName);
+    const QString savePath = QFileDialog::getSaveFileName(
+        this,
+        tr("Save Client .vpn Connection File"),
+        defaultName,
+        tr("SoftEther VPN Connection File (*.vpn);;All Files (*)"));
+    if (savePath.isEmpty())
+        return;
+
+    QFile out(savePath);
+    if (!out.open(QIODevice::WriteOnly))
+    {
+        QMessageBox::critical(this, tr("File Error"), tr("Failed to write file: %1").arg(out.errorString()));
+        return;
+    }
+
+    out.write(VpnFileCodec::generateVpnFileContent(opts).toUtf8());
+    out.close();
+    statusBar()->showMessage(tr("Exported client .vpn file to %1").arg(savePath), 5000);
 }
 
 void MainWindow::onDeleteHub()
