@@ -17,7 +17,7 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 * **Multi-Server Profile Management**: Save and organize multiple connection profiles supporting both **Server Admin Mode** and **Virtual HUB Admin Mode**.
 * **Client Connection Setting (`.vpn`) Import & Export**: Generate SoftEther VPN Client compatible `.vpn` connection files directly from server profiles or Virtual HUBs, and import existing `.vpn` files into connection profiles.
 * **TOFU (Trust On First Use) Certificate Verification**: Inspects and stores the SHA-256 fingerprint of self-signed server TLS certificates upon first connection and alerts you immediately if a certificate changes.
-* **Language settings**: Select a language under Settings and restart the application to apply it.
+* **Language settings**: Open **Language** on the main toolbar and restart the application after choosing a language.
 
 ### Server-Wide Administration
 * **Server Overview & Detailed Statistics**: View product edition, version/build info, cluster mode, hostname, host OS details, and real-time server-wide traffic/resource statistics (`GetServerInfo`, `GetServerStatus`).
@@ -63,13 +63,13 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 
 **You can add or update a language without rebuilding qvpnsmgr.** At startup, qvpnsmgr discovers external Qt translation files named `qvpnsmgr_<locale>.qm`, such as `qvpnsmgr_es.qm` (Spanish) or `qvpnsmgr_pt_BR.qm` (Brazilian Portuguese).
 
-English is the source language and the fallback for untranslated text. In v0.6.1, the Japanese, German and French catalogs are empty templates, so these languages may appear in the menu while the interface still displays English.
+English is the source language and the fallback for untranslated text. The Japanese catalog covers the main toolbar and language selection. The German and French catalogs are empty templates.
 
 ### Install and select a language
 
 1. Copy the `.qm` file to one of the directories below. Create the directory if needed.
 2. Start or restart qvpnsmgr so it discovers the file.
-3. Choose the language under **Settings → Language** and restart qvpnsmgr to apply your choice. Select **System Default** to follow your operating system's locale.
+3. Open **Language** at the right end of the main toolbar and select a language. Choose **System Default** to follow your operating system's locale. Restart qvpnsmgr to apply your choice.
 
 qvpnsmgr uses the first matching catalog in the following search order.
 

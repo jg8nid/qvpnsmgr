@@ -78,6 +78,12 @@ qt_add_executable(qvpnsmgr
     src/ui/ServerCertAndDdnsDialog.cpp
 )
 
+qt_add_resources(qvpnsmgr "icons"
+    PREFIX "/"
+    BASE "resources"
+    FILES resources/qvpnsmgr.svg
+)
+
 target_include_directories(qvpnsmgr
     PRIVATE
         src
@@ -98,3 +104,15 @@ install(TARGETS qvpnsmgr
 install(FILES ${QM_FILES}
     DESTINATION "${CMAKE_INSTALL_DATADIR}/qvpnsmgr/translations"
 )
+
+if(UNIX AND NOT APPLE)
+    install(FILES resources/qvpnsmgr.desktop
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
+    )
+    install(FILES resources/qvpnsmgr.svg
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps"
+    )
+    install(FILES resources/io.github.jg8nid.qvpnsmgr.metainfo.xml
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/metainfo"
+    )
+endif()

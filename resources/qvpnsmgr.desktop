@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=qvpnsmgr
+GenericName=SoftEther VPN Server Manager
+GenericName[ja]=SoftEther VPN サーバー管理ツール
+Comment=Manage SoftEther VPN servers and virtual hubs
+Comment[ja]=SoftEther VPN サーバーと仮想 HUB を管理します
+Exec=qvpnsmgr
+Icon=qvpnsmgr
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=SoftEther;VPN;Server;Virtual HUB;
+Keywords[ja]=SoftEther;VPN;サーバー;仮想 HUB;

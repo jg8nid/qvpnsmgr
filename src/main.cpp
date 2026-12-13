@@ -5,6 +5,7 @@
 
 #include <QApplication>
 #include <QCoreApplication>
+#include <QIcon>
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QSettings>
@@ -65,7 +66,9 @@ int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
     app.setApplicationName("qvpnsmgr");
+    app.setDesktopFileName("qvpnsmgr");
     app.setApplicationVersion("0.6.1");
+    app.setWindowIcon(QIcon(QStringLiteral(":/qvpnsmgr.svg")));
 
     const QLocale targetLocale = resolveTargetLocale();
 

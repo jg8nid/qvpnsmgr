@@ -35,13 +35,13 @@
 #include <QList>
 #include <QLocale>
 #include <QMenu>
-#include <QMenuBar>
 #include <QMessageBox>
 #include <QPainter>
 #include <QPixmap>
 #include <QRegularExpression>
 #include <QSet>
 #include <QSettings>
+#include <QSizePolicy>
 #include <QSpinBox>
 #include <QSplitter>
 #include <QSslCertificate>
@@ -50,6 +50,7 @@
 #include <QString>
 #include <QStringList>
 #include <QToolBar>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <QVariant>
 #include <QWidget>
@@ -79,10 +80,9 @@ MainWindow::MainWindow(QWidget *parent)
     setWindowTitle(tr("qvpnsmgr - SoftEther VPN Server Manager"));
     resize(1060, 640);
 
-    // Menu bar (Dynamic language switcher populated from embedded Qt Linguist .qm files)
-    auto *settingsMenu = menuBar()->addMenu(tr("&Settings"));
-    auto *langMenu = settingsMenu->addMenu(tr("&Language"));
-    auto *langGroup = new QActionGroup(this);
+    // Populate the language menu from the available Qt translation catalogs.
+    auto *langMenu = new QMenu(tr("&Language"), this);
+    auto *langGroup = new QActionGroup(langMenu);
 
     QSettings appSettings("qvpnsmgr", "qvpnsmgr");
     const QString currentLang = appSettings.value("ui/language", "system").toString();
@@ -177,6 +177,17 @@ MainWindow::MainWindow(QWidget *parent)
     m_disconnectAction = toolbar->addAction(tr("Disconnect"), this, &MainWindow::onDisconnectSelected);
     m_refreshAction = toolbar->addAction(tr("Refresh (F5)"), this, &MainWindow::onRefresh);
     m_refreshAction->setShortcut(QKeySequence::Refresh);
+
+    auto *spacer = new QWidget(toolbar);
+    spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    toolbar->addWidget(spacer);
+
+    toolbar->addAction(langMenu->menuAction());
+    if (auto *button = qobject_cast<QToolButton *>(toolbar->widgetForAction(langMenu->menuAction())))
+        button->setPopupMode(QToolButton::InstantPopup);
+    toolbar->addSeparator();
+    auto *exitAction = toolbar->addAction(tr("E&xit"), this, &QWidget::close);
+    exitAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q));
 
     // Main horizontal split layout
     auto *splitter = new QSplitter(Qt::Horizontal, this);

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>io.github.jg8nid.qvpnsmgr</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <name>qvpnsmgr</name>
+  <summary>Manage SoftEther VPN servers and virtual hubs</summary>
+  <summary xml:lang="ja">SoftEther VPN サーバーと仮想 HUB を管理</summary>
+  <description>
+    <p>
+      qvpnsmgr lets you manage multiple SoftEther VPN servers from your desktop.
+      Save a connection profile for each server or sign in as the administrator
+      of a single virtual hub.
+    </p>
+    <p xml:lang="ja">qvpnsmgr は複数の SoftEther VPN サーバーをデスクトップから管理できるアプリです。サーバーごとに接続設定を保存でき、特定の仮想 HUB の管理者としても接続できます。</p>
+    <p>
+      Check active sessions and traffic statistics, review server logs, and
+      manage users, groups and access rules. You can also configure VPN
+      protocols and back up or restore server settings.
+    </p>
+    <p xml:lang="ja">接続中のセッションや通信量、サーバーログを確認し、ユーザーやグループ、アクセスルールを管理できます。VPN プロトコルの設定や、サーバー設定のバックアップと復元にも対応しています。</p>
+  </description>
+  <developer id="io.github.jg8nid">
+    <name>Mitsuyasu Ichimura</name>
+  </developer>
+  <url type="homepage">https://github.com/jg8nid/qvpnsmgr</url>
+  <url type="bugtracker">https://github.com/jg8nid/qvpnsmgr/issues</url>
+  <launchable type="desktop-id">qvpnsmgr.desktop</launchable>
+  <provides>
+    <binary>qvpnsmgr</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.6.1" date="2026-12-13"/>
+    <release version="0.6.0" date="2026-12-13"/>
+    <release version="0.5.0" date="2026-12-13"/>
+  </releases>
+</component>
