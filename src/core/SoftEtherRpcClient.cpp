@@ -4,160 +4,182 @@
 #include "SoftEtherRpcClient.h"
 #include "SoftEtherErrorTable.h"
 
+#include <cstring>
+
+#include <QAbstractSocket>
+#include <QByteArray>
 #include <QCryptographicHash>
 #include <QHostAddress>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QList>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QSslConfiguration>
 #include <QSslError>
+#include <QString>
+#include <QStringList>
 #include <QUrl>
+#include <QVariant>
 
 namespace
 {
-#include <QHostAddress>
 
-    QString formatMacAddress(const QByteArray &bytes)
+// Formats a 6-byte MAC address as uppercase colon-separated hex (XX:XX:XX:XX:XX:XX).
+QString formatMacAddress(const QByteArray &bytes)
+{
+    if (bytes.size() != 6)
     {
-        if (bytes.size() != 6)
-            return QString();
-
-        QStringList parts;
-        for (int i = 0; i < 6; ++i)
-        {
-            parts << QString("%1").arg(static_cast<quint8>(bytes[i]), 2, 16, QLatin1Char('0')).toUpper();
-        }
-        return parts.join(':');
+        return QString();
     }
 
-    QByteArray parseMacAddress(const QString &macStr)
+    QStringList parts;
+    parts.reserve(6);
+    for (int i = 0; i < 6; ++i)
     {
-        QString cleaned = macStr;
-        cleaned.remove(':').remove('-').remove('.');
-        if (cleaned.size() != 12)
-            return QByteArray();
+        parts << QString("%1").arg(static_cast<quint8>(bytes[i]), 2, 16, QLatin1Char('0')).toUpper();
+    }
+    return parts.join(QLatin1Char(':'));
+}
 
-        return QByteArray::fromHex(cleaned.toLatin1());
+// Parses a MAC address string (accepting ':', '-', or '.' separators) into 6 raw bytes.
+QByteArray parseMacAddress(const QString &macStr)
+{
+    QString cleaned = macStr;
+    cleaned.remove(QLatin1Char(':')).remove(QLatin1Char('-')).remove(QLatin1Char('.'));
+    if (cleaned.size() != 12)
+    {
+        return QByteArray();
     }
 
-    QString formatIpv6Bytes(const QByteArray &bytes)
-    {
-        if (bytes.size() != 16)
-            return QStringLiteral("::");
+    return QByteArray::fromHex(cleaned.toLatin1());
+}
 
-        Q_IPV6ADDR addr;
-        memcpy(addr.c, bytes.constData(), 16);
-        return QHostAddress(addr).toString();
+// Formats a 16-byte IPv6 address buffer into canonical string representation.
+QString formatIpv6Bytes(const QByteArray &bytes)
+{
+    if (bytes.size() != 16)
+    {
+        return QStringLiteral("::");
     }
 
-    QByteArray parseIpv6Bytes(const QString &ipStr)
+    Q_IPV6ADDR addr;
+    std::memcpy(addr.c, bytes.constData(), 16);
+    return QHostAddress(addr).toString();
+}
+
+// Parses an IPv6 address string into a 16-byte buffer (zero-filled on invalid input).
+QByteArray parseIpv6Bytes(const QString &ipStr)
+{
+    const QHostAddress addr(ipStr.trimmed());
+    if (addr.protocol() == QAbstractSocket::IPv6Protocol)
     {
-        QHostAddress addr(ipStr.trimmed());
-        if (addr.protocol() == QAbstractSocket::IPv6Protocol)
-        {
-            const Q_IPV6ADDR v6 = addr.toIPv6Address();
-            return QByteArray(reinterpret_cast<const char *>(v6.c), 16);
-        }
-        return QByteArray(16, '\0');
+        const Q_IPV6ADDR v6 = addr.toIPv6Address();
+        return QByteArray(reinterpret_cast<const char *>(v6.c), 16);
     }
+    return QByteArray(16, '\0');
+}
 
-    SecurityPolicy parseSecurityPolicy(const QJsonObject &res)
-    {
-        SecurityPolicy p;
-        p.usePolicy = res["UsePolicy_bool"].toBool();
-        p.access = res.contains("policy:Access_bool") ? res["policy:Access_bool"].toBool() : true;
-        p.ver3 = res.contains("policy:Ver3_bool") ? res["policy:Ver3_bool"].toBool() : true;
-        p.fixPassword = res["policy:FixPassword_bool"].toBool();
-        p.noSavePassword = res["policy:NoSavePassword_bool"].toBool();
+// Deserializes SoftEther RPC policy fields into a SecurityPolicy structure.
+SecurityPolicy parseSecurityPolicy(const QJsonObject &res)
+{
+    SecurityPolicy p;
+    p.usePolicy = res["UsePolicy_bool"].toBool();
+    p.access = res.contains("policy:Access_bool") ? res["policy:Access_bool"].toBool() : true;
+    p.ver3 = res.contains("policy:Ver3_bool") ? res["policy:Ver3_bool"].toBool() : true;
+    p.fixPassword = res["policy:FixPassword_bool"].toBool();
+    p.noSavePassword = res["policy:NoSavePassword_bool"].toBool();
 
-        p.multiLogins = static_cast<quint32>(res["policy:MultiLogins_u32"].toInteger());
-        p.maxConnection = static_cast<quint32>(res["policy:MaxConnection_u32"].toInteger());
-        p.timeOut = static_cast<quint32>(res["policy:TimeOut_u32"].toInteger());
-        p.autoDisconnect = static_cast<quint32>(res["policy:AutoDisconnect_u32"].toInteger());
-        p.maxUpload = static_cast<quint32>(res["policy:MaxUpload_u32"].toInteger());
-        p.maxDownload = static_cast<quint32>(res["policy:MaxDownload_u32"].toInteger());
+    p.multiLogins = static_cast<quint32>(res["policy:MultiLogins_u32"].toInteger());
+    p.maxConnection = static_cast<quint32>(res["policy:MaxConnection_u32"].toInteger());
+    p.timeOut = static_cast<quint32>(res["policy:TimeOut_u32"].toInteger());
+    p.autoDisconnect = static_cast<quint32>(res["policy:AutoDisconnect_u32"].toInteger());
+    p.maxUpload = static_cast<quint32>(res["policy:MaxUpload_u32"].toInteger());
+    p.maxDownload = static_cast<quint32>(res["policy:MaxDownload_u32"].toInteger());
 
-        p.dhcpFilter = res["policy:DHCPFilter_bool"].toBool();
-        p.dhcpForce = res["policy:DHCPForce_bool"].toBool();
-        p.dhcpNoServer = res["policy:DHCPNoServer_bool"].toBool();
-        p.dhcpV6Filter = res["policy:DHCPv6Filter_bool"].toBool();
-        p.dhcpV6NoServer = res["policy:DHCPv6NoServer_bool"].toBool();
-        p.checkIp = res["policy:CheckIP_bool"].toBool();
-        p.checkIpv6 = res["policy:CheckIPv6_bool"].toBool();
-        p.checkMac = res["policy:CheckMac_bool"].toBool();
-        p.arpDhcpOnly = res["policy:ArpDhcpOnly_bool"].toBool();
+    p.dhcpFilter = res["policy:DHCPFilter_bool"].toBool();
+    p.dhcpForce = res["policy:DHCPForce_bool"].toBool();
+    p.dhcpNoServer = res["policy:DHCPNoServer_bool"].toBool();
+    p.dhcpV6Filter = res["policy:DHCPv6Filter_bool"].toBool();
+    p.dhcpV6NoServer = res["policy:DHCPv6NoServer_bool"].toBool();
+    p.checkIp = res["policy:CheckIP_bool"].toBool();
+    p.checkIpv6 = res["policy:CheckIPv6_bool"].toBool();
+    p.checkMac = res["policy:CheckMac_bool"].toBool();
+    p.arpDhcpOnly = res["policy:ArpDhcpOnly_bool"].toBool();
 
-        p.maxIp = static_cast<quint32>(res["policy:MaxIP_u32"].toInteger());
-        p.maxIpv6 = static_cast<quint32>(res["policy:MaxIPv6_u32"].toInteger());
-        p.maxMac = static_cast<quint32>(res["policy:MaxMac_u32"].toInteger());
-        p.noBridge = res["policy:NoBridge_bool"].toBool();
-        p.noRouting = res["policy:NoRouting_bool"].toBool();
-        p.noRoutingV6 = res["policy:NoRoutingV6_bool"].toBool();
-        p.noServer = res["policy:NoServer_bool"].toBool();
-        p.noServerV6 = res["policy:NoServerV6_bool"].toBool();
-        p.privacyFilter = res["policy:PrivacyFilter_bool"].toBool();
-        p.monitorPort = res["policy:MonitorPort_bool"].toBool();
-        p.noBroadcastLimiter = res["policy:NoBroadcastLimiter_bool"].toBool();
-        p.noQoS = res["policy:NoQoS_bool"].toBool();
-        p.vlanId = static_cast<quint32>(res["policy:VLanId_u32"].toInteger());
+    p.maxIp = static_cast<quint32>(res["policy:MaxIP_u32"].toInteger());
+    p.maxIpv6 = static_cast<quint32>(res["policy:MaxIPv6_u32"].toInteger());
+    p.maxMac = static_cast<quint32>(res["policy:MaxMac_u32"].toInteger());
+    p.noBridge = res["policy:NoBridge_bool"].toBool();
+    p.noRouting = res["policy:NoRouting_bool"].toBool();
+    p.noRoutingV6 = res["policy:NoRoutingV6_bool"].toBool();
+    p.noServer = res["policy:NoServer_bool"].toBool();
+    p.noServerV6 = res["policy:NoServerV6_bool"].toBool();
+    p.privacyFilter = res["policy:PrivacyFilter_bool"].toBool();
+    p.monitorPort = res["policy:MonitorPort_bool"].toBool();
+    p.noBroadcastLimiter = res["policy:NoBroadcastLimiter_bool"].toBool();
+    p.noQoS = res["policy:NoQoS_bool"].toBool();
+    p.vlanId = static_cast<quint32>(res["policy:VLanId_u32"].toInteger());
 
-        p.filterIpv4 = res["policy:FilterIPv4_bool"].toBool();
-        p.filterIpv6 = res["policy:FilterIPv6_bool"].toBool();
-        p.filterNonIp = res["policy:FilterNonIP_bool"].toBool();
-        p.raFilter = res["policy:RAFilter_bool"].toBool();
-        p.rsAndRaFilter = res["policy:RSandRAFilter_bool"].toBool();
-        p.noIpv6DefaultRouterInRa = res["policy:NoIPv6DefaultRouterInRA_bool"].toBool();
-        p.noIpv6DefaultRouterInRaWhenIpv6 = res["policy:NoIPv6DefaultRouterInRAWhenIPv6_bool"].toBool();
-        return p;
-    }
+    p.filterIpv4 = res["policy:FilterIPv4_bool"].toBool();
+    p.filterIpv6 = res["policy:FilterIPv6_bool"].toBool();
+    p.filterNonIp = res["policy:FilterNonIP_bool"].toBool();
+    p.raFilter = res["policy:RAFilter_bool"].toBool();
+    p.rsAndRaFilter = res["policy:RSandRAFilter_bool"].toBool();
+    p.noIpv6DefaultRouterInRa = res["policy:NoIPv6DefaultRouterInRA_bool"].toBool();
+    p.noIpv6DefaultRouterInRaWhenIpv6 = res["policy:NoIPv6DefaultRouterInRAWhenIPv6_bool"].toBool();
+    return p;
+}
 
-    void writeSecurityPolicy(QJsonObject &params, const SecurityPolicy &p)
-    {
-        params["UsePolicy_bool"] = p.usePolicy;
-        params["policy:Access_bool"] = p.access;
-        params["policy:Ver3_bool"] = p.ver3;
-        params["policy:FixPassword_bool"] = p.fixPassword;
-        params["policy:NoSavePassword_bool"] = p.noSavePassword;
+// Serializes a SecurityPolicy structure into SoftEther RPC request parameters.
+void writeSecurityPolicy(QJsonObject &params, const SecurityPolicy &p)
+{
+    params["UsePolicy_bool"] = p.usePolicy;
+    params["policy:Access_bool"] = p.access;
+    params["policy:Ver3_bool"] = p.ver3;
+    params["policy:FixPassword_bool"] = p.fixPassword;
+    params["policy:NoSavePassword_bool"] = p.noSavePassword;
 
-        params["policy:MultiLogins_u32"] = static_cast<qint64>(p.multiLogins);
-        params["policy:MaxConnection_u32"] = static_cast<qint64>(p.maxConnection);
-        params["policy:TimeOut_u32"] = static_cast<qint64>(p.timeOut);
-        params["policy:AutoDisconnect_u32"] = static_cast<qint64>(p.autoDisconnect);
-        params["policy:MaxUpload_u32"] = static_cast<qint64>(p.maxUpload);
-        params["policy:MaxDownload_u32"] = static_cast<qint64>(p.maxDownload);
+    params["policy:MultiLogins_u32"] = static_cast<qint64>(p.multiLogins);
+    params["policy:MaxConnection_u32"] = static_cast<qint64>(p.maxConnection);
+    params["policy:TimeOut_u32"] = static_cast<qint64>(p.timeOut);
+    params["policy:AutoDisconnect_u32"] = static_cast<qint64>(p.autoDisconnect);
+    params["policy:MaxUpload_u32"] = static_cast<qint64>(p.maxUpload);
+    params["policy:MaxDownload_u32"] = static_cast<qint64>(p.maxDownload);
 
-        params["policy:DHCPFilter_bool"] = p.dhcpFilter;
-        params["policy:DHCPForce_bool"] = p.dhcpForce;
-        params["policy:DHCPNoServer_bool"] = p.dhcpNoServer;
-        params["policy:DHCPv6Filter_bool"] = p.dhcpV6Filter;
-        params["policy:DHCPv6NoServer_bool"] = p.dhcpV6NoServer;
-        params["policy:CheckIP_bool"] = p.checkIp;
-        params["policy:CheckIPv6_bool"] = p.checkIpv6;
-        params["policy:CheckMac_bool"] = p.checkMac;
-        params["policy:ArpDhcpOnly_bool"] = p.arpDhcpOnly;
+    params["policy:DHCPFilter_bool"] = p.dhcpFilter;
+    params["policy:DHCPForce_bool"] = p.dhcpForce;
+    params["policy:DHCPNoServer_bool"] = p.dhcpNoServer;
+    params["policy:DHCPv6Filter_bool"] = p.dhcpV6Filter;
+    params["policy:DHCPv6NoServer_bool"] = p.dhcpV6NoServer;
+    params["policy:CheckIP_bool"] = p.checkIp;
+    params["policy:CheckIPv6_bool"] = p.checkIpv6;
+    params["policy:CheckMac_bool"] = p.checkMac;
+    params["policy:ArpDhcpOnly_bool"] = p.arpDhcpOnly;
 
-        params["policy:MaxIP_u32"] = static_cast<qint64>(p.maxIp);
-        params["policy:MaxIPv6_u32"] = static_cast<qint64>(p.maxIpv6);
-        params["policy:MaxMac_u32"] = static_cast<qint64>(p.maxMac);
-        params["policy:NoBridge_bool"] = p.noBridge;
-        params["policy:NoRouting_bool"] = p.noRouting;
-        params["policy:NoRoutingV6_bool"] = p.noRoutingV6;
-        params["policy:NoServer_bool"] = p.noServer;
-        params["policy:NoServerV6_bool"] = p.noServerV6;
-        params["policy:PrivacyFilter_bool"] = p.privacyFilter;
-        params["policy:MonitorPort_bool"] = p.monitorPort;
-        params["policy:NoBroadcastLimiter_bool"] = p.noBroadcastLimiter;
-        params["policy:NoQoS_bool"] = p.noQoS;
-        params["policy:VLanId_u32"] = static_cast<qint64>(p.vlanId);
+    params["policy:MaxIP_u32"] = static_cast<qint64>(p.maxIp);
+    params["policy:MaxIPv6_u32"] = static_cast<qint64>(p.maxIpv6);
+    params["policy:MaxMac_u32"] = static_cast<qint64>(p.maxMac);
+    params["policy:NoBridge_bool"] = p.noBridge;
+    params["policy:NoRouting_bool"] = p.noRouting;
+    params["policy:NoRoutingV6_bool"] = p.noRoutingV6;
+    params["policy:NoServer_bool"] = p.noServer;
+    params["policy:NoServerV6_bool"] = p.noServerV6;
+    params["policy:PrivacyFilter_bool"] = p.privacyFilter;
+    params["policy:MonitorPort_bool"] = p.monitorPort;
+    params["policy:NoBroadcastLimiter_bool"] = p.noBroadcastLimiter;
+    params["policy:NoQoS_bool"] = p.noQoS;
+    params["policy:VLanId_u32"] = static_cast<qint64>(p.vlanId);
 
-        params["policy:FilterIPv4_bool"] = p.filterIpv4;
-        params["policy:FilterIPv6_bool"] = p.filterIpv6;
-        params["policy:FilterNonIP_bool"] = p.filterNonIp;
-        params["policy:RAFilter_bool"] = p.raFilter;
-        params["policy:RSandRAFilter_bool"] = p.rsAndRaFilter;
-        params["policy:NoIPv6DefaultRouterInRA_bool"] = p.noIpv6DefaultRouterInRa;
-        params["policy:NoIPv6DefaultRouterInRAWhenIPv6_bool"] = p.noIpv6DefaultRouterInRaWhenIpv6;
-    }
+    params["policy:FilterIPv4_bool"] = p.filterIpv4;
+    params["policy:FilterIPv6_bool"] = p.filterIpv6;
+    params["policy:FilterNonIP_bool"] = p.filterNonIp;
+    params["policy:RAFilter_bool"] = p.raFilter;
+    params["policy:RSandRAFilter_bool"] = p.rsAndRaFilter;
+    params["policy:NoIPv6DefaultRouterInRA_bool"] = p.noIpv6DefaultRouterInRa;
+    params["policy:NoIPv6DefaultRouterInRAWhenIPv6_bool"] = p.noIpv6DefaultRouterInRaWhenIpv6;
+}
+
 } // namespace
 
 SoftEtherRpcClient::SoftEtherRpcClient(QObject *parent)
@@ -205,130 +227,138 @@ void SoftEtherRpcClient::callRpc(const ServerProfile &profile,
 
     QNetworkReply *reply = m_nam->post(req, QJsonDocument(payload).toJson(QJsonDocument::Compact));
 
-    // TOFU (Trust On First Use) TLS certificate fingerprint validation
-    connect(reply, &QNetworkReply::sslErrors, this, [this, reply, profile](const QList<QSslError> &errors)
+    // Validate the TLS certificate fingerprint using trust on first use (TOFU).
+    connect(reply, &QNetworkReply::sslErrors, this,
+        [this, reply, profile](const QList<QSslError> &errors)
+        {
+            QSslCertificate peerCert = reply->sslConfiguration().peerCertificate();
+            if (peerCert.isNull() && !errors.isEmpty())
             {
-        QSslCertificate peerCert = reply->sslConfiguration().peerCertificate();
-        if (peerCert.isNull() && !errors.isEmpty())
-        {
-            peerCert = errors.first().certificate();
-        }
-        if (peerCert.isNull())
-        {
-            return;
-        }
-
-        const QString currentFp = formatSha256(peerCert);
-        if (!profile.trustedCertSha256.isEmpty() &&
-            profile.trustedCertSha256.compare(currentFp, Qt::CaseInsensitive) == 0)
-        {
-            reply->ignoreSslErrors();
-            return;
-        }
-
-        const bool isMismatch = !profile.trustedCertSha256.isEmpty();
-        if (m_certVerifyCallback && m_certVerifyCallback(profile, peerCert, currentFp, isMismatch))
-        {
-            emit trustedFingerprintUpdated(profile.id, currentFp);
-            reply->ignoreSslErrors();
-        } });
-
-    connect(reply, &QNetworkReply::encrypted, this, [this, reply, profile]()
+                peerCert = errors.first().certificate();
+            }
+            if (peerCert.isNull())
             {
-        const QSslCertificate peerCert = reply->sslConfiguration().peerCertificate();
-        if (peerCert.isNull())
-            return;
+                return;
+            }
 
-        const QString sha256 = QString::fromLatin1(
-            QCryptographicHash::hash(peerCert.toDer(), QCryptographicHash::Sha256)
-                .toHex(':')
-                .toUpper());
+            const QString currentFp = formatSha256(peerCert);
+            if (!profile.trustedCertSha256.isEmpty() &&
+                profile.trustedCertSha256.compare(currentFp, Qt::CaseInsensitive) == 0)
+            {
+                reply->ignoreSslErrors();
+                return;
+            }
 
-        if (profile.trustedCertSha256 != sha256)
-            emit trustedFingerprintUpdated(profile.id, sha256); });
+            const bool isMismatch = !profile.trustedCertSha256.isEmpty();
+            if (m_certVerifyCallback && m_certVerifyCallback(profile, peerCert, currentFp, isMismatch))
+            {
+                emit trustedFingerprintUpdated(profile.id, currentFp);
+                reply->ignoreSslErrors();
+            }
+        });
+
+    connect(reply, &QNetworkReply::encrypted, this,
+        [this, reply, profile]()
+        {
+            const QSslCertificate peerCert = reply->sslConfiguration().peerCertificate();
+            if (peerCert.isNull())
+                return;
+
+            const QString sha256 = QString::fromLatin1(
+                QCryptographicHash::hash(peerCert.toDer(), QCryptographicHash::Sha256)
+                    .toHex(':')
+                    .toUpper());
+
+            if (profile.trustedCertSha256 != sha256)
+                emit trustedFingerprintUpdated(profile.id, sha256);
+        });
 
     const QString profileId = profile.id;
-    connect(reply, &QNetworkReply::finished, this, [this, reply, profileId, method, onSuccess, onError]()
+    connect(reply, &QNetworkReply::finished, this,
+        [this, reply, profileId, method, onSuccess, onError]()
+        {
+            reply->deleteLater();
+            if (reply->error() != QNetworkReply::NoError)
             {
-        reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError)
-        {
-            emit rpcError(profileId, method, tr("HTTP/Network Error: %1").arg(reply->errorString()));
-            return;
-        }
-
-        const QByteArray raw = reply->readAll();
-        QJsonParseError parseErr;
-        const QJsonDocument doc = QJsonDocument::fromJson(raw, &parseErr);
-        if (parseErr.error != QJsonParseError::NoError || !doc.isObject())
-        {
-            emit rpcError(profileId, method, tr("JSON Parse Error: %1").arg(parseErr.errorString()));
-            return;
-        }
-
-        const QJsonObject root = doc.object();
-        if (root.contains("error") && root["error"].isObject())
-        {
-            const QJsonObject errObj = root["error"].toObject();
-            const int code           = errObj["code"].toInt();
-            const QString msg        = errObj["message"].toString();
-            if (onError && onError(code, msg))
-            {
-                return; // Handled silently by caller
+                emit rpcError(profileId, method, tr("HTTP/Network Error: %1").arg(reply->errorString()));
+                return;
             }
-            const QString translatedMsg = translateSoftEtherError(code, msg);
-            emit rpcError(profileId, method, tr("RPC Error (%1): %2").arg(code).arg(translatedMsg));
-            return;
-        }
 
-        onSuccess(root["result"].toObject()); });
+            const QByteArray raw = reply->readAll();
+            QJsonParseError parseErr;
+            const QJsonDocument doc = QJsonDocument::fromJson(raw, &parseErr);
+            if (parseErr.error != QJsonParseError::NoError || !doc.isObject())
+            {
+                emit rpcError(profileId, method, tr("JSON Parse Error: %1").arg(parseErr.errorString()));
+                return;
+            }
+
+            const QJsonObject root = doc.object();
+            if (root.contains("error") && root["error"].isObject())
+            {
+                const QJsonObject errObj = root["error"].toObject();
+                const int code           = errObj["code"].toInt();
+                const QString msg        = errObj["message"].toString();
+                if (onError && onError(code, msg))
+                {
+                    return; // Handled silently by caller
+                }
+                const QString translatedMsg = translateSoftEtherError(code, msg);
+                emit rpcError(profileId, method, tr("RPC Error (%1): %2").arg(code).arg(translatedMsg));
+                return;
+            }
+
+            onSuccess(root["result"].toObject());
+        });
 }
 
-// ============================================================================
-// Server Information & Virtual HUB Management
-// ============================================================================
+// --- Server Information & Virtual HUB Management ---
 
 void SoftEtherRpcClient::fetchServerInfo(const ServerProfile &profile)
 {
     const QString profileId = profile.id;
-    callRpc(profile, "GetServerInfo", QJsonObject{}, [this, profileId](const QJsonObject &res)
-            {
-        ServerInfo info;
-        info.serverProductName     = res["ServerProductName_str"].toString();
-        info.serverVersionString   = res["ServerVersionString_str"].toString();
-        info.serverBuildInfoString = res["ServerBuildInfoString_str"].toString();
-        info.serverVerInt          = static_cast<quint32>(res["ServerVerInt_u32"].toInteger());
-        info.serverBuildInt        = static_cast<quint32>(res["ServerBuildInt_u32"].toInteger());
-        info.serverHostName        = res["ServerHostName_str"].toString();
-        info.serverType            = static_cast<quint32>(res["ServerType_u32"].toInteger());
-        info.osSystemName          = res["OsSystemName_str"].toString();
-        info.osProductName         = res["OsProductName_str"].toString();
-        info.osVersion             = res["OsVersion_str"].toString();
-        emit serverInfoReceived(profileId, info); });
+    callRpc(profile, "GetServerInfo", QJsonObject{},
+        [this, profileId](const QJsonObject &res)
+        {
+            ServerInfo info;
+            info.serverProductName     = res["ServerProductName_str"].toString();
+            info.serverVersionString   = res["ServerVersionString_str"].toString();
+            info.serverBuildInfoString = res["ServerBuildInfoString_str"].toString();
+            info.serverVerInt          = static_cast<quint32>(res["ServerVerInt_u32"].toInteger());
+            info.serverBuildInt        = static_cast<quint32>(res["ServerBuildInt_u32"].toInteger());
+            info.serverHostName        = res["ServerHostName_str"].toString();
+            info.serverType            = static_cast<quint32>(res["ServerType_u32"].toInteger());
+            info.osSystemName          = res["OsSystemName_str"].toString();
+            info.osProductName         = res["OsProductName_str"].toString();
+            info.osVersion             = res["OsVersion_str"].toString();
+            emit serverInfoReceived(profileId, info);
+        });
 }
 
 void SoftEtherRpcClient::fetchEnumHub(const ServerProfile &profile)
 {
     const QString profileId = profile.id;
-    callRpc(profile, "EnumHub", QJsonObject{}, [this, profileId](const QJsonObject &res)
-            {
-        QList<HubSummary> hubs;
-        const QJsonArray arr = res["HubList"].toArray();
-        for (const QJsonValue &val : arr)
+    callRpc(profile, "EnumHub", QJsonObject{},
+        [this, profileId](const QJsonObject &res)
         {
-            const QJsonObject obj = val.toObject();
-            HubSummary h;
-            h.hubName      = obj["HubName_str"].toString();
-            h.online       = obj["Online_bool"].toBool();
-            h.hubType      = static_cast<quint32>(obj["HubType_u32"].toInteger());
-            h.numUsers     = static_cast<quint32>(obj["NumUsers_u32"].toInteger());
-            h.numGroups    = static_cast<quint32>(obj["NumGroups_u32"].toInteger());
-            h.numSessions  = static_cast<quint32>(obj["NumSessions_u32"].toInteger());
-            h.numMacTables = static_cast<quint32>(obj["NumMacTables_u32"].toInteger());
-            h.numIpTables  = static_cast<quint32>(obj["NumIpTables_u32"].toInteger());
-            hubs.append(h);
-        }
-        emit enumHubReceived(profileId, hubs); });
+            QList<HubSummary> hubs;
+            const QJsonArray arr = res["HubList"].toArray();
+            for (const QJsonValue &val : arr)
+            {
+                const QJsonObject obj = val.toObject();
+                HubSummary h;
+                h.hubName      = obj["HubName_str"].toString();
+                h.online       = obj["Online_bool"].toBool();
+                h.hubType      = static_cast<quint32>(obj["HubType_u32"].toInteger());
+                h.numUsers     = static_cast<quint32>(obj["NumUsers_u32"].toInteger());
+                h.numGroups    = static_cast<quint32>(obj["NumGroups_u32"].toInteger());
+                h.numSessions  = static_cast<quint32>(obj["NumSessions_u32"].toInteger());
+                h.numMacTables = static_cast<quint32>(obj["NumMacTables_u32"].toInteger());
+                h.numIpTables  = static_cast<quint32>(obj["NumIpTables_u32"].toInteger());
+                hubs.append(h);
+            }
+            emit enumHubReceived(profileId, hubs);
+        });
 }
 
 void SoftEtherRpcClient::setServerPassword(const ServerProfile &profile, const QString &newPlainPassword)
@@ -337,8 +367,11 @@ void SoftEtherRpcClient::setServerPassword(const ServerProfile &profile, const Q
     QJsonObject params;
     params["PlainTextPassword_str"] = newPlainPassword;
 
-    callRpc(profile, "SetServerPassword", params, [this, profileId, newPlainPassword](const QJsonObject &)
-            { emit serverPasswordChanged(profileId, newPlainPassword); });
+    callRpc(profile, "SetServerPassword", params,
+        [this, profileId, newPlainPassword](const QJsonObject &)
+        {
+            emit serverPasswordChanged(profileId, newPlainPassword);
+        });
 }
 
 void SoftEtherRpcClient::createHub(const ServerProfile &profile,
@@ -355,8 +388,11 @@ void SoftEtherRpcClient::createHub(const ServerProfile &profile,
     params["HubType_u32"] = 0; // 0: Standalone Virtual HUB
     params["MaxSession_u32"] = static_cast<qint64>(maxSessions);
 
-    callRpc(profile, "CreateHub", params, [this, profileId, hubName](const QJsonObject &)
-            { emit hubOperationSucceeded(profileId, tr("Virtual HUB \"%1\" created.").arg(hubName)); });
+    callRpc(profile, "CreateHub", params,
+        [this, profileId, hubName](const QJsonObject &)
+        {
+            emit hubOperationSucceeded(profileId, tr("Virtual HUB \"%1\" created.").arg(hubName));
+        });
 }
 
 void SoftEtherRpcClient::deleteHub(const ServerProfile &profile, const QString &hubName)
@@ -365,8 +401,11 @@ void SoftEtherRpcClient::deleteHub(const ServerProfile &profile, const QString &
     QJsonObject params;
     params["HubName_str"] = hubName;
 
-    callRpc(profile, "DeleteHub", params, [this, profileId, hubName](const QJsonObject &)
-            { emit hubOperationSucceeded(profileId, tr("Virtual HUB \"%1\" deleted.").arg(hubName)); });
+    callRpc(profile, "DeleteHub", params,
+        [this, profileId, hubName](const QJsonObject &)
+        {
+            emit hubOperationSucceeded(profileId, tr("Virtual HUB \"%1\" deleted.").arg(hubName));
+        });
 }
 
 void SoftEtherRpcClient::setHubOnline(const ServerProfile &profile, const QString &hubName, bool online)
@@ -376,16 +415,17 @@ void SoftEtherRpcClient::setHubOnline(const ServerProfile &profile, const QStrin
     params["HubName_str"] = hubName;
     params["Online_bool"] = online;
 
-    callRpc(profile, "SetHubOnline", params, [this, profileId, hubName, online](const QJsonObject &)
-            { emit hubOperationSucceeded(
-                  profileId,
-                  online ? tr("Virtual HUB \"%1\" is now Online.").arg(hubName)
-                         : tr("Virtual HUB \"%1\" is now Offline.").arg(hubName)); });
+    callRpc(profile, "SetHubOnline", params,
+        [this, profileId, hubName, online](const QJsonObject &)
+        {
+            emit hubOperationSucceeded(
+            profileId,
+            online ? tr("Virtual HUB \"%1\" is now Online.").arg(hubName)
+                   : tr("Virtual HUB \"%1\" is now Offline.").arg(hubName));
+        });
 }
 
-// ============================================================================
-// Virtual HUB User Management
-// ============================================================================
+// --- Virtual HUB User Management ---
 
 void SoftEtherRpcClient::fetchEnumUser(const ServerProfile &profile, const QString &hubName)
 {
@@ -393,29 +433,31 @@ void SoftEtherRpcClient::fetchEnumUser(const ServerProfile &profile, const QStri
     QJsonObject params;
     params["HubName_str"] = hubName;
 
-    callRpc(profile, "EnumUser", params, [this, profileId, hubName](const QJsonObject &res)
-            {
-        QList<UserSummary> users;
-        const QJsonArray arr = res["UserList"].toArray();
-        for (const QJsonValue &val : arr)
+    callRpc(profile, "EnumUser", params,
+        [this, profileId, hubName](const QJsonObject &res)
         {
-            const QJsonObject obj = val.toObject();
-            UserSummary u;
-            u.name               = obj["Name_str"].toString();
-            u.groupName          = obj["GroupName_str"].toString();
-            u.realname           = obj["Realname_utf"].toString();
-            u.note               = obj["Note_utf"].toString();
-            u.authType           = static_cast<quint32>(obj["AuthType_u32"].toInteger());
-            u.numLogin           = static_cast<quint32>(obj["NumLogin_u32"].toInteger());
-            u.lastLoginTime      = obj["LastLoginTime_dt"].toString();
-            u.expireTime         = obj["Expires_dt"].toString();
-            u.recvUnicastBytes   = static_cast<quint64>(obj["Ex.Recv.UnicastBytes_u64"].toVariant().toULongLong());
-            u.recvBroadcastBytes = static_cast<quint64>(obj["Ex.Recv.BroadcastBytes_u64"].toVariant().toULongLong());
-            u.sendUnicastBytes   = static_cast<quint64>(obj["Ex.Send.UnicastBytes_u64"].toVariant().toULongLong());
-            u.sendBroadcastBytes = static_cast<quint64>(obj["Ex.Send.BroadcastBytes_u64"].toVariant().toULongLong());
-            users.append(u);
-        }
-        emit enumUserReceived(profileId, hubName, users); });
+            QList<UserSummary> users;
+            const QJsonArray arr = res["UserList"].toArray();
+            for (const QJsonValue &val : arr)
+            {
+                const QJsonObject obj = val.toObject();
+                UserSummary u;
+                u.name               = obj["Name_str"].toString();
+                u.groupName          = obj["GroupName_str"].toString();
+                u.realname           = obj["Realname_utf"].toString();
+                u.note               = obj["Note_utf"].toString();
+                u.authType           = static_cast<quint32>(obj["AuthType_u32"].toInteger());
+                u.numLogin           = static_cast<quint32>(obj["NumLogin_u32"].toInteger());
+                u.lastLoginTime      = obj["LastLoginTime_dt"].toString();
+                u.expireTime         = obj["Expires_dt"].toString();
+                u.recvUnicastBytes   = static_cast<quint64>(obj["Ex.Recv.UnicastBytes_u64"].toVariant().toULongLong());
+                u.recvBroadcastBytes = static_cast<quint64>(obj["Ex.Recv.BroadcastBytes_u64"].toVariant().toULongLong());
+                u.sendUnicastBytes   = static_cast<quint64>(obj["Ex.Send.UnicastBytes_u64"].toVariant().toULongLong());
+                u.sendBroadcastBytes = static_cast<quint64>(obj["Ex.Send.BroadcastBytes_u64"].toVariant().toULongLong());
+                users.append(u);
+            }
+            emit enumUserReceived(profileId, hubName, users);
+        });
 }
 
 void SoftEtherRpcClient::fetchUser(const ServerProfile &profile, const QString &hubName, const QString &userName)
@@ -425,64 +467,24 @@ void SoftEtherRpcClient::fetchUser(const ServerProfile &profile, const QString &
     params["HubName_str"] = hubName;
     params["Name_str"] = userName;
 
-    callRpc(profile, "GetUser", params, [this, profileId, hubName](const QJsonObject &res)
-            {
-        UserDetail u;
-        u.hubName            = hubName;
-        u.name               = res["Name_str"].toString();
-        u.groupName          = res["GroupName_str"].toString();
-        u.realname           = res["Realname_utf"].toString();
-        u.note               = res["Note_utf"].toString();
-        u.authType           = static_cast<quint32>(res["AuthType_u32"].toInteger());
-        u.hashedKey          = QByteArray::fromBase64(res["HashedKey_bin"].toString().toLatin1());
-        u.ntLmSecureHash     = QByteArray::fromBase64(res["NtLmSecureHash_bin"].toString().toLatin1());
-        u.userCertDer        = QByteArray::fromBase64(res["UserX_bin"].toString().toLatin1());
-        u.expireTime         = res["ExpireTime_dt"].toString();
-        u.rootCertCommonName = res["CommonName_utf"].toString();
-        u.policy             = parseSecurityPolicy(res);
-        emit userDetailReceived(profileId, u); });
-}
-
-void SoftEtherRpcClient::createUser(const ServerProfile &profile, const UserDetail &user)
-{
-    const QString profileId = profile.id;
-    QJsonObject params;
-    params["HubName_str"] = user.hubName;
-    params["Name_str"] = user.name;
-    params["GroupName_str"] = user.groupName;
-    params["Realname_utf"] = user.realname;
-    params["Note_utf"] = user.note;
-    params["AuthType_u32"] = static_cast<qint64>(user.authType);
-    if (user.authType == 1)
-    {
-        params["Auth_Password_str"] = user.plainPassword;
-    }
-
-    callRpc(profile, "CreateUser", params, [this, profileId, hubName = user.hubName, name = user.name](const QJsonObject &)
-            { emit userOperationSucceeded(profileId, hubName, tr("User \"%1\" created.").arg(name)); });
-}
-
-void SoftEtherRpcClient::updateUser(const ServerProfile &profile, const UserDetail &user)
-{
-    const QString profileId = profile.id;
-    QJsonObject params;
-    params["HubName_str"] = user.hubName;
-    params["Name_str"] = user.name;
-    params["GroupName_str"] = user.groupName;
-    params["Realname_utf"] = user.realname;
-    params["Note_utf"] = user.note;
-    params["AuthType_u32"] = static_cast<qint64>(user.authType);
-    if (!user.expireTime.isEmpty())
-    {
-        params["ExpireTime_dt"] = user.expireTime;
-    }
-    if (user.authType == 1 && !user.plainPassword.isEmpty())
-    {
-        params["Auth_Password_str"] = user.plainPassword;
-    }
-
-    callRpc(profile, "SetUser", params, [this, profileId, hubName = user.hubName, name = user.name](const QJsonObject &)
-            { emit userOperationSucceeded(profileId, hubName, tr("User \"%1\" updated.").arg(name)); });
+    callRpc(profile, "GetUser", params,
+        [this, profileId, hubName](const QJsonObject &res)
+        {
+            UserDetail u;
+            u.hubName            = hubName;
+            u.name               = res["Name_str"].toString();
+            u.groupName          = res["GroupName_str"].toString();
+            u.realname           = res["Realname_utf"].toString();
+            u.note               = res["Note_utf"].toString();
+            u.authType           = static_cast<quint32>(res["AuthType_u32"].toInteger());
+            u.hashedKey          = QByteArray::fromBase64(res["HashedKey_bin"].toString().toLatin1());
+            u.ntLmSecureHash     = QByteArray::fromBase64(res["NtLmSecureHash_bin"].toString().toLatin1());
+            u.userCertDer        = QByteArray::fromBase64(res["UserX_bin"].toString().toLatin1());
+            u.expireTime         = res["ExpireTime_dt"].toString();
+            u.rootCertCommonName = res["CommonName_utf"].toString();
+            u.policy             = parseSecurityPolicy(res);
+            emit userDetailReceived(profileId, u);
+        });
 }
 
 void SoftEtherRpcClient::saveUserFull(const ServerProfile &profile, bool isEdit, const UserEditRequest &req)
@@ -534,12 +536,60 @@ void SoftEtherRpcClient::saveUserFull(const ServerProfile &profile, bool isEdit,
     writeSecurityPolicy(params, req.policy);
 
     const QString method = isEdit ? QStringLiteral("SetUser") : QStringLiteral("CreateUser");
-    callRpc(profile, method, params, [this, profileId, hubName, userName, isEdit](const QJsonObject &)
-            { emit hubSubOperationSucceeded(
-                  profileId,
-                  hubName,
-                  isEdit ? tr("User \"%1\" updated.").arg(userName)
-                         : tr("User \"%1\" created.").arg(userName)); });
+    callRpc(profile, method, params,
+        [this, profileId, hubName, userName, isEdit](const QJsonObject &)
+        {
+            emit hubSubOperationSucceeded(
+            profileId,
+            hubName,
+            isEdit ? tr("User \"%1\" updated.").arg(userName)
+                   : tr("User \"%1\" created.").arg(userName));
+        });
+}
+
+void SoftEtherRpcClient::deleteUser(const ServerProfile &profile, const QString &hubName, const QString &userName)
+{
+    const QString profileId = profile.id;
+    QJsonObject params;
+    params["HubName_str"] = hubName;
+    params["Name_str"] = userName;
+
+    callRpc(profile, "DeleteUser", params,
+        [this, profileId, hubName, userName](const QJsonObject &)
+        {
+            emit userOperationSucceeded(profileId, hubName, tr("User \"%1\" deleted.").arg(userName));
+        });
+}
+
+// --- Virtual HUB Group Management ---
+
+void SoftEtherRpcClient::fetchEnumGroup(const ServerProfile &profile, const QString &hubName)
+{
+    const QString profileId = profile.id;
+    QJsonObject params;
+    params["HubName_str"] = hubName;
+
+    callRpc(profile, "EnumGroup", params,
+        [this, profileId, hubName](const QJsonObject &res)
+        {
+            QList<GroupSummary> groups;
+            const QJsonArray arr = res["GroupList"].toArray();
+            for (const QJsonValue &val : arr)
+            {
+                const QJsonObject obj = val.toObject();
+                GroupSummary g;
+                g.name               = obj["Name_str"].toString();
+                g.realname           = obj["Realname_utf"].toString();
+                g.note               = obj["Note_utf"].toString();
+                g.numUsers           = static_cast<quint32>(obj["NumUsers_u32"].toInteger());
+                g.recvUnicastBytes   = static_cast<quint64>(obj["Ex.Recv.UnicastBytes_u64"].toVariant().toULongLong());
+                g.recvBroadcastBytes = static_cast<quint64>(obj["Ex.Recv.BroadcastBytes_u64"].toVariant().toULongLong());
+                g.sendUnicastBytes   = static_cast<quint64>(obj["Ex.Send.UnicastBytes_u64"].toVariant().toULongLong());
+                g.sendBroadcastBytes = static_cast<quint64>(obj["Ex.Send.BroadcastBytes_u64"].toVariant().toULongLong());
+                groups.append(g);
+            }
+            emit enumGroupReceived(profileId, hubName, groups);
+        });
 }
 
 void SoftEtherRpcClient::fetchGroup(const ServerProfile &profile, const QString &hubName, const QString &name)
@@ -549,15 +599,17 @@ void SoftEtherRpcClient::fetchGroup(const ServerProfile &profile, const QString 
     params["HubName_str"] = hubName;
     params["Name_str"] = name;
 
-    callRpc(profile, "GetGroup", params, [this, profileId, hubName](const QJsonObject &res)
-            {
-        GroupDetail g;
-        g.hubName  = hubName;
-        g.name     = res["Name_str"].toString();
-        g.realname = res["Realname_utf"].toString();
-        g.note     = res["Note_utf"].toString();
-        g.policy   = parseSecurityPolicy(res);
-        emit groupDetailReceived(profileId, g); });
+    callRpc(profile, "GetGroup", params,
+        [this, profileId, hubName](const QJsonObject &res)
+        {
+            GroupDetail g;
+            g.hubName  = hubName;
+            g.name     = res["Name_str"].toString();
+            g.realname = res["Realname_utf"].toString();
+            g.note     = res["Note_utf"].toString();
+            g.policy   = parseSecurityPolicy(res);
+            emit groupDetailReceived(profileId, g);
+        });
 }
 
 void SoftEtherRpcClient::saveGroupFull(const ServerProfile &profile, bool isEdit, const GroupDetail &group)
@@ -574,88 +626,15 @@ void SoftEtherRpcClient::saveGroupFull(const ServerProfile &profile, bool isEdit
     writeSecurityPolicy(params, group.policy);
 
     const QString method = isEdit ? QStringLiteral("SetGroup") : QStringLiteral("CreateGroup");
-    callRpc(profile, method, params, [this, profileId, hubName, name, isEdit](const QJsonObject &)
-            { emit groupOperationSucceeded(
-                  profileId,
-                  hubName,
-                  isEdit ? tr("Group \"%1\" updated.").arg(name)
-                         : tr("Group \"%1\" created.").arg(name)); });
-}
-
-void SoftEtherRpcClient::deleteUser(const ServerProfile &profile, const QString &hubName, const QString &userName)
-{
-    const QString profileId = profile.id;
-    QJsonObject params;
-    params["HubName_str"] = hubName;
-    params["Name_str"] = userName;
-
-    callRpc(profile, "DeleteUser", params, [this, profileId, hubName, userName](const QJsonObject &)
-            { emit userOperationSucceeded(profileId, hubName, tr("User \"%1\" deleted.").arg(userName)); });
-}
-
-// ============================================================================
-// Virtual HUB Group Management
-// ============================================================================
-
-void SoftEtherRpcClient::fetchEnumGroup(const ServerProfile &profile, const QString &hubName)
-{
-    const QString profileId = profile.id;
-    QJsonObject params;
-    params["HubName_str"] = hubName;
-
-    callRpc(profile, "EnumGroup", params, [this, profileId, hubName](const QJsonObject &res)
-            {
-        QList<GroupSummary> groups;
-        const QJsonArray arr = res["GroupList"].toArray();
-        for (const QJsonValue &val : arr)
+    callRpc(profile, method, params,
+        [this, profileId, hubName, name, isEdit](const QJsonObject &)
         {
-            const QJsonObject obj = val.toObject();
-            GroupSummary g;
-            g.name               = obj["Name_str"].toString();
-            g.realname           = obj["Realname_utf"].toString();
-            g.note               = obj["Note_utf"].toString();
-            g.numUsers           = static_cast<quint32>(obj["NumUsers_u32"].toInteger());
-            g.recvUnicastBytes   = static_cast<quint64>(obj["Ex.Recv.UnicastBytes_u64"].toVariant().toULongLong());
-            g.recvBroadcastBytes = static_cast<quint64>(obj["Ex.Recv.BroadcastBytes_u64"].toVariant().toULongLong());
-            g.sendUnicastBytes   = static_cast<quint64>(obj["Ex.Send.UnicastBytes_u64"].toVariant().toULongLong());
-            g.sendBroadcastBytes = static_cast<quint64>(obj["Ex.Send.BroadcastBytes_u64"].toVariant().toULongLong());
-            groups.append(g);
-        }
-        emit enumGroupReceived(profileId, hubName, groups); });
-}
-
-void SoftEtherRpcClient::createGroup(const ServerProfile &profile,
-                                     const QString &hubName,
-                                     const QString &name,
-                                     const QString &realname,
-                                     const QString &note)
-{
-    const QString profileId = profile.id;
-    QJsonObject params;
-    params["HubName_str"] = hubName;
-    params["Name_str"] = name;
-    params["Realname_utf"] = realname;
-    params["Note_utf"] = note;
-
-    callRpc(profile, "CreateGroup", params, [this, profileId, hubName, name](const QJsonObject &)
-            { emit groupOperationSucceeded(profileId, hubName, tr("Group \"%1\" created.").arg(name)); });
-}
-
-void SoftEtherRpcClient::updateGroup(const ServerProfile &profile,
-                                     const QString &hubName,
-                                     const QString &name,
-                                     const QString &realname,
-                                     const QString &note)
-{
-    const QString profileId = profile.id;
-    QJsonObject params;
-    params["HubName_str"] = hubName;
-    params["Name_str"] = name;
-    params["Realname_utf"] = realname;
-    params["Note_utf"] = note;
-
-    callRpc(profile, "SetGroup", params, [this, profileId, hubName, name](const QJsonObject &)
-            { emit groupOperationSucceeded(profileId, hubName, tr("Group \"%1\" updated.").arg(name)); });
+            emit groupOperationSucceeded(
+            profileId,
+            hubName,
+            isEdit ? tr("Group \"%1\" updated.").arg(name)
+                   : tr("Group \"%1\" created.").arg(name));
+        });
 }
 
 void SoftEtherRpcClient::deleteGroup(const ServerProfile &profile, const QString &hubName, const QString &name)
@@ -665,13 +644,14 @@ void SoftEtherRpcClient::deleteGroup(const ServerProfile &profile, const QString
     params["HubName_str"] = hubName;
     params["Name_str"] = name;
 
-    callRpc(profile, "DeleteGroup", params, [this, profileId, hubName, name](const QJsonObject &)
-            { emit groupOperationSucceeded(profileId, hubName, tr("Group \"%1\" deleted.").arg(name)); });
+    callRpc(profile, "DeleteGroup", params,
+        [this, profileId, hubName, name](const QJsonObject &)
+        {
+            emit groupOperationSucceeded(profileId, hubName, tr("Group \"%1\" deleted.").arg(name));
+        });
 }
 
-// ============================================================================
-// Virtual HUB Session Management
-// ============================================================================
+// --- Virtual HUB Session Management ---
 
 void SoftEtherRpcClient::fetchEnumSession(const ServerProfile &profile, const QString &hubName)
 {
@@ -679,28 +659,30 @@ void SoftEtherRpcClient::fetchEnumSession(const ServerProfile &profile, const QS
     QJsonObject params;
     params["HubName_str"] = hubName;
 
-    callRpc(profile, "EnumSession", params, [this, profileId, hubName](const QJsonObject &res)
-            {
-        QList<SessionSummary> sessions;
-        const QJsonArray arr = res["SessionList"].toArray();
-        for (const QJsonValue &val : arr)
+    callRpc(profile, "EnumSession", params,
+        [this, profileId, hubName](const QJsonObject &res)
         {
-            const QJsonObject obj = val.toObject();
-            SessionSummary s;
-            s.name             = obj["Name_str"].toString();
-            s.username         = obj["Username_str"].toString();
-            s.hostname         = obj["Hostname_str"].toString();
-            s.clientIp         = obj["ClientIP_ip"].toString();
-            s.currentNumTcp    = static_cast<quint32>(obj["CurrentNumTcp_u32"].toInteger());
-            s.maxNumTcp        = static_cast<quint32>(obj["MaxNumTcp_u32"].toInteger());
-            s.bridgeMode       = obj["BridgeMode_bool"].toBool();
-            s.linkMode         = obj["LinkMode_bool"].toBool();
-            s.secureNatMode    = obj["SecureNATMode_bool"].toBool();
-            s.recvUnicastBytes = static_cast<quint64>(obj["PacketSize_u64"].toVariant().toULongLong());
-            s.sendUnicastBytes = 0; // PacketSize_u64 already holds total transferred bytes
-            sessions.append(s);
-        }
-        emit enumSessionReceived(profileId, hubName, sessions); });
+            QList<SessionSummary> sessions;
+            const QJsonArray arr = res["SessionList"].toArray();
+            for (const QJsonValue &val : arr)
+            {
+                const QJsonObject obj = val.toObject();
+                SessionSummary s;
+                s.name             = obj["Name_str"].toString();
+                s.username         = obj["Username_str"].toString();
+                s.hostname         = obj["Hostname_str"].toString();
+                s.clientIp         = obj["ClientIP_ip"].toString();
+                s.currentNumTcp    = static_cast<quint32>(obj["CurrentNumTcp_u32"].toInteger());
+                s.maxNumTcp        = static_cast<quint32>(obj["MaxNumTcp_u32"].toInteger());
+                s.bridgeMode       = obj["BridgeMode_bool"].toBool();
+                s.linkMode         = obj["LinkMode_bool"].toBool();
+                s.secureNatMode    = obj["SecureNATMode_bool"].toBool();
+                s.recvUnicastBytes = static_cast<quint64>(obj["PacketSize_u64"].toVariant().toULongLong());
+                s.sendUnicastBytes = 0; // PacketSize_u64 already holds total transferred bytes
+                sessions.append(s);
+            }
+            emit enumSessionReceived(profileId, hubName, sessions);
+        });
 }
 
 void SoftEtherRpcClient::deleteSession(const ServerProfile &profile, const QString &hubName, const QString &sessionName)
@@ -710,53 +692,58 @@ void SoftEtherRpcClient::deleteSession(const ServerProfile &profile, const QStri
     params["HubName_str"] = hubName;
     params["Name_str"] = sessionName;
 
-    callRpc(profile, "DeleteSession", params, [this, profileId, hubName, sessionName](const QJsonObject &)
-            { emit sessionDeleted(profileId, hubName, sessionName); });
+    callRpc(profile, "DeleteSession", params,
+        [this, profileId, hubName, sessionName](const QJsonObject &)
+        {
+            emit sessionDeleted(profileId, hubName, sessionName);
+        });
 }
 
-// ============================================================================
-// Local Bridge Management (Server-level)
-// ============================================================================
+// --- Local Bridge Management (Server-level) ---
 
 void SoftEtherRpcClient::fetchEnumLocalBridge(const ServerProfile &profile)
 {
     const QString profileId = profile.id;
-    callRpc(profile, "EnumLocalBridge", QJsonObject{}, [this, profileId](const QJsonObject &res)
-            {
-        QList<LocalBridgeInfo> bridges;
-        const QJsonArray arr = res["LocalBridgeList"].toArray();
-        for (const QJsonValue &val : arr)
+    callRpc(profile, "EnumLocalBridge", QJsonObject{},
+        [this, profileId](const QJsonObject &res)
         {
-            const QJsonObject obj = val.toObject();
-            LocalBridgeInfo b;
-            b.deviceName = obj["DeviceName_str"].toString();
-            b.hubName    = obj.contains("HubNameLB_str")
-                               ? obj["HubNameLB_str"].toString()
-                               : obj["HubName_str"].toString();
-            b.online     = obj["Online_bool"].toBool();
-            b.active     = obj["Active_bool"].toBool();
-            b.tapMode    = obj["TapMode_bool"].toBool();
-            bridges.append(b);
-        }
-        emit enumLocalBridgeReceived(profileId, bridges); });
+            QList<LocalBridgeInfo> bridges;
+            const QJsonArray arr = res["LocalBridgeList"].toArray();
+            for (const QJsonValue &val : arr)
+            {
+                const QJsonObject obj = val.toObject();
+                LocalBridgeInfo b;
+                b.deviceName = obj["DeviceName_str"].toString();
+                b.hubName    = obj.contains("HubNameLB_str")
+                                   ? obj["HubNameLB_str"].toString()
+                                   : obj["HubName_str"].toString();
+                b.online     = obj["Online_bool"].toBool();
+                b.active     = obj["Active_bool"].toBool();
+                b.tapMode    = obj["TapMode_bool"].toBool();
+                bridges.append(b);
+            }
+            emit enumLocalBridgeReceived(profileId, bridges);
+        });
 }
 
 void SoftEtherRpcClient::fetchEnumEthernet(const ServerProfile &profile)
 {
     const QString profileId = profile.id;
-    callRpc(profile, "EnumEthernet", QJsonObject{}, [this, profileId](const QJsonObject &res)
-            {
-        QList<EthernetDevice> devices;
-        const QJsonArray arr = res["EthList"].toArray();
-        for (const QJsonValue &val : arr)
+    callRpc(profile, "EnumEthernet", QJsonObject{},
+        [this, profileId](const QJsonObject &res)
         {
-            const QJsonObject obj = val.toObject();
-            EthernetDevice d;
-            d.deviceName            = obj["DeviceName_str"].toString();
-            d.networkConnectionName = obj["NetworkConnectionName_utf"].toString();
-            devices.append(d);
-        }
-        emit enumEthernetReceived(profileId, devices); });
+            QList<EthernetDevice> devices;
+            const QJsonArray arr = res["EthList"].toArray();
+            for (const QJsonValue &val : arr)
+            {
+                const QJsonObject obj = val.toObject();
+                EthernetDevice d;
+                d.deviceName            = obj["DeviceName_str"].toString();
+                d.networkConnectionName = obj["NetworkConnectionName_utf"].toString();
+                devices.append(d);
+            }
+            emit enumEthernetReceived(profileId, devices);
+        });
 }
 
 void SoftEtherRpcClient::addLocalBridge(const ServerProfile &profile,
@@ -770,10 +757,13 @@ void SoftEtherRpcClient::addLocalBridge(const ServerProfile &profile,
     params["DeviceName_str"] = deviceName;
     params["TapMode_bool"] = tapMode;
 
-    callRpc(profile, "AddLocalBridge", params, [this, profileId, hubName, deviceName](const QJsonObject &)
-            { emit localBridgeOperationSucceeded(
-                  profileId,
-                  tr("Local bridge between \"%1\" and \"%2\" added.").arg(hubName, deviceName)); });
+    callRpc(profile, "AddLocalBridge", params,
+        [this, profileId, hubName, deviceName](const QJsonObject &)
+        {
+            emit localBridgeOperationSucceeded(
+            profileId,
+            tr("Local bridge between \"%1\" and \"%2\" added.").arg(hubName, deviceName));
+        });
 }
 
 void SoftEtherRpcClient::deleteLocalBridge(const ServerProfile &profile,
@@ -785,28 +775,31 @@ void SoftEtherRpcClient::deleteLocalBridge(const ServerProfile &profile,
     params["HubNameLB_str"] = hubName;
     params["DeviceName_str"] = deviceName;
 
-    callRpc(profile, "DeleteLocalBridge", params, [this, profileId, hubName, deviceName](const QJsonObject &)
-            { emit localBridgeOperationSucceeded(
-                  profileId,
-                  tr("Local bridge between \"%1\" and \"%2\" deleted.").arg(hubName, deviceName)); });
+    callRpc(profile, "DeleteLocalBridge", params,
+        [this, profileId, hubName, deviceName](const QJsonObject &)
+        {
+            emit localBridgeOperationSucceeded(
+            profileId,
+            tr("Local bridge between \"%1\" and \"%2\" deleted.").arg(hubName, deviceName));
+        });
 }
 
-// ============================================================================
-// VPN Protocol Settings: OpenVPN / MS-SSTP / L2TP-IPsec (Server-level)
-// ============================================================================
+// --- VPN Protocol Settings: OpenVPN / MS-SSTP / L2TP-IPsec (Server-level) ---
 
 void SoftEtherRpcClient::fetchOpenVpnSstpConfig(const ServerProfile &profile)
 {
     const QString profileId = profile.id;
-    callRpc(profile, "GetOpenVpnSstpConfig", QJsonObject{}, [this, profileId](const QJsonObject &res)
-            {
-        OpenVpnSstpConfig cfg;
-        cfg.enableOpenVpn          = res["EnableOpenVPN_bool"].toBool();
-        cfg.enableSstp             = res["EnableSSTP_bool"].toBool();
-        cfg.openVpnPortList        = res["OpenVPNPortList_str"].toString();
-        cfg.openVpnObfuscation     = res["OpenVPNObfuscation_bool"].toBool();
-        cfg.openVpnObfuscationMask = res["OpenVPNObfuscationMask_str"].toString();
-        emit openVpnSstpConfigReceived(profileId, cfg); });
+    callRpc(profile, "GetOpenVpnSstpConfig", QJsonObject{},
+        [this, profileId](const QJsonObject &res)
+        {
+            OpenVpnSstpConfig cfg;
+            cfg.enableOpenVpn          = res["EnableOpenVPN_bool"].toBool();
+            cfg.enableSstp             = res["EnableSSTP_bool"].toBool();
+            cfg.openVpnPortList        = res["OpenVPNPortList_str"].toString();
+            cfg.openVpnObfuscation     = res["OpenVPNObfuscation_bool"].toBool();
+            cfg.openVpnObfuscationMask = res["OpenVPNObfuscationMask_str"].toString();
+            emit openVpnSstpConfigReceived(profileId, cfg);
+        });
 }
 
 void SoftEtherRpcClient::saveOpenVpnSstpConfig(const ServerProfile &profile, const OpenVpnSstpConfig &config)
@@ -819,32 +812,39 @@ void SoftEtherRpcClient::saveOpenVpnSstpConfig(const ServerProfile &profile, con
     params["OpenVPNObfuscation_bool"] = config.openVpnObfuscation;
     params["OpenVPNObfuscationMask_str"] = config.openVpnObfuscationMask;
 
-    callRpc(profile, "SetOpenVpnSstpConfig", params, [this, profileId](const QJsonObject &)
-            { emit openVpnSstpConfigSaved(profileId); });
+    callRpc(profile, "SetOpenVpnSstpConfig", params,
+        [this, profileId](const QJsonObject &)
+        {
+            emit openVpnSstpConfigSaved(profileId);
+        });
 }
 
 void SoftEtherRpcClient::makeOpenVpnConfigFile(const ServerProfile &profile)
 {
     const QString profileId = profile.id;
-    callRpc(profile, "MakeOpenVpnConfigFile", QJsonObject{}, [this, profileId](const QJsonObject &res)
-            {
-        const QByteArray b64     = res["Buffer_bin"].toString().toLatin1();
-        const QByteArray zipData = QByteArray::fromBase64(b64);
-        emit openVpnConfigZipReady(profileId, zipData); });
+    callRpc(profile, "MakeOpenVpnConfigFile", QJsonObject{},
+        [this, profileId](const QJsonObject &res)
+        {
+            const QByteArray b64     = res["Buffer_bin"].toString().toLatin1();
+            const QByteArray zipData = QByteArray::fromBase64(b64);
+            emit openVpnConfigZipReady(profileId, zipData);
+        });
 }
 
 void SoftEtherRpcClient::fetchIPsecServices(const ServerProfile &profile)
 {
     const QString profileId = profile.id;
-    callRpc(profile, "GetIPsecServices", QJsonObject{}, [this, profileId](const QJsonObject &res)
-            {
-        IPsecServicesConfig cfg;
-        cfg.l2tpRaw        = res["L2TP_Raw_bool"].toBool();
-        cfg.l2tpIpsec      = res["L2TP_IPsec_bool"].toBool();
-        cfg.etherIpIpsec   = res["EtherIP_IPsec_bool"].toBool();
-        cfg.ipsecSecret    = res["IPsec_Secret_str"].toString();
-        cfg.l2tpDefaultHub = res["L2TP_DefaultHub_str"].toString();
-        emit ipsecServicesReceived(profileId, cfg); });
+    callRpc(profile, "GetIPsecServices", QJsonObject{},
+        [this, profileId](const QJsonObject &res)
+        {
+            IPsecServicesConfig cfg;
+            cfg.l2tpRaw        = res["L2TP_Raw_bool"].toBool();
+            cfg.l2tpIpsec      = res["L2TP_IPsec_bool"].toBool();
+            cfg.etherIpIpsec   = res["EtherIP_IPsec_bool"].toBool();
+            cfg.ipsecSecret    = res["IPsec_Secret_str"].toString();
+            cfg.l2tpDefaultHub = res["L2TP_DefaultHub_str"].toString();
+            emit ipsecServicesReceived(profileId, cfg);
+        });
 }
 
 void SoftEtherRpcClient::saveIPsecServices(const ServerProfile &profile, const IPsecServicesConfig &config)
@@ -857,31 +857,34 @@ void SoftEtherRpcClient::saveIPsecServices(const ServerProfile &profile, const I
     params["IPsec_Secret_str"] = config.ipsecSecret;
     params["L2TP_DefaultHub_str"] = config.l2tpDefaultHub;
 
-    callRpc(profile, "SetIPsecServices", params, [this, profileId](const QJsonObject &)
-            { emit ipsecServicesSaved(profileId); });
+    callRpc(profile, "SetIPsecServices", params,
+        [this, profileId](const QJsonObject &)
+        {
+            emit ipsecServicesSaved(profileId);
+        });
 }
 
-// ============================================================================
-// TCP Listener Management (Server-level)
-// ============================================================================
+// --- TCP Listener & Special Listener Management (Server-level) ---
 
 void SoftEtherRpcClient::fetchEnumListener(const ServerProfile &profile)
 {
     const QString profileId = profile.id;
-    callRpc(profile, "EnumListener", QJsonObject{}, [this, profileId](const QJsonObject &res)
-            {
-        QList<ListenerInfo> listeners;
-        const QJsonArray arr = res["ListenerList"].toArray();
-        for (const QJsonValue &val : arr)
+    callRpc(profile, "EnumListener", QJsonObject{},
+        [this, profileId](const QJsonObject &res)
         {
-            const QJsonObject obj = val.toObject();
-            ListenerInfo l;
-            l.port    = static_cast<quint32>(obj["Ports_u32"].toInteger());
-            l.enabled = obj["Enables_bool"].toBool();
-            l.error   = obj["Errors_bool"].toBool();
-            listeners.append(l);
-        }
-        emit enumListenerReceived(profileId, listeners); });
+            QList<ListenerInfo> listeners;
+            const QJsonArray arr = res["ListenerList"].toArray();
+            for (const QJsonValue &val : arr)
+            {
+                const QJsonObject obj = val.toObject();
+                ListenerInfo l;
+                l.port    = static_cast<quint32>(obj["Ports_u32"].toInteger());
+                l.enabled = obj["Enables_bool"].toBool();
+                l.error   = obj["Errors_bool"].toBool();
+                listeners.append(l);
+            }
+            emit enumListenerReceived(profileId, listeners);
+        });
 }
 
 void SoftEtherRpcClient::createListener(const ServerProfile &profile, quint32 port, bool enable)
@@ -891,8 +894,11 @@ void SoftEtherRpcClient::createListener(const ServerProfile &profile, quint32 po
     params["Port_u32"] = static_cast<qint64>(port);
     params["Enable_bool"] = enable;
 
-    callRpc(profile, "CreateListener", params, [this, profileId, port](const QJsonObject &)
-            { emit listenerOperationSucceeded(profileId, tr("TCP listener on port %1 added.").arg(port)); });
+    callRpc(profile, "CreateListener", params,
+        [this, profileId, port](const QJsonObject &)
+        {
+            emit listenerOperationSucceeded(profileId, tr("TCP listener on port %1 added.").arg(port));
+        });
 }
 
 void SoftEtherRpcClient::deleteListener(const ServerProfile &profile, quint32 port)
@@ -901,8 +907,11 @@ void SoftEtherRpcClient::deleteListener(const ServerProfile &profile, quint32 po
     QJsonObject params;
     params["Port_u32"] = static_cast<qint64>(port);
 
-    callRpc(profile, "DeleteListener", params, [this, profileId, port](const QJsonObject &)
-            { emit listenerOperationSucceeded(profileId, tr("TCP listener on port %1 deleted.").arg(port)); });
+    callRpc(profile, "DeleteListener", params,
+        [this, profileId, port](const QJsonObject &)
+        {
+            emit listenerOperationSucceeded(profileId, tr("TCP listener on port %1 deleted.").arg(port));
+        });
 }
 
 void SoftEtherRpcClient::setListenerEnabled(const ServerProfile &profile, quint32 port, bool enable)
@@ -912,27 +921,76 @@ void SoftEtherRpcClient::setListenerEnabled(const ServerProfile &profile, quint3
     params["Port_u32"] = static_cast<qint64>(port);
     params["Enable_bool"] = enable;
 
-    callRpc(profile, "EnableListener", params, [this, profileId, port, enable](const QJsonObject &)
-            { emit listenerOperationSucceeded(
-                  profileId,
-                  enable ? tr("TCP listener on port %1 started.").arg(port)
-                         : tr("TCP listener on port %1 stopped.").arg(port)); });
+    callRpc(profile, "EnableListener", params,
+        [this, profileId, port, enable](const QJsonObject &)
+        {
+            emit listenerOperationSucceeded(
+            profileId,
+            enable ? tr("TCP listener on port %1 started.").arg(port)
+                   : tr("TCP listener on port %1 stopped.").arg(port));
+        });
 }
 
-// ============================================================================
-// Server SSL Certificate & Dynamic DNS (Server-level)
-// ============================================================================
+void SoftEtherRpcClient::fetchSpecialListener(const ServerProfile &profile)
+{
+    callRpc(profile, QStringLiteral("GetSpecialListener"), QJsonObject{},
+        [this, profileId = profile.id](const QJsonObject &res)
+        {
+            SpecialListenerInfo info;
+            info.vpnOverIcmp = res.value(QStringLiteral("VpnOverIcmpListener_bool")).toBool();
+            info.vpnOverDns = res.value(QStringLiteral("VpnOverDnsListener_bool")).toBool();
+            emit specialListenerReceived(profileId, info);
+        });
+}
+
+void SoftEtherRpcClient::saveSpecialListener(const ServerProfile &profile, const SpecialListenerInfo &info)
+{
+    QJsonObject params;
+    params[QStringLiteral("VpnOverIcmpListener_bool")] = info.vpnOverIcmp;
+    params[QStringLiteral("VpnOverDnsListener_bool")] = info.vpnOverDns;
+
+    callRpc(profile, QStringLiteral("SetSpecialListener"), params,
+        [this, profileId = profile.id](const QJsonObject &)
+        {
+            emit specialListenerSaved(profileId);
+        });
+}
+
+// --- Server Cipher, SSL Certificate & Dynamic DNS (Server-level) ---
+
+void SoftEtherRpcClient::fetchServerCipher(const ServerProfile &profile)
+{
+    callRpc(profile, QStringLiteral("GetServerCipher"), QJsonObject{},
+        [this, profileId = profile.id](const QJsonObject &res)
+        {
+            emit serverCipherReceived(profileId, res.value(QStringLiteral("String_str")).toString());
+        });
+}
+
+void SoftEtherRpcClient::saveServerCipher(const ServerProfile &profile, const QString &cipherString)
+{
+    QJsonObject params;
+    params[QStringLiteral("String_str")] = cipherString.trimmed();
+
+    callRpc(profile, QStringLiteral("SetServerCipher"), params,
+        [this, profileId = profile.id](const QJsonObject &)
+        {
+            emit serverCipherSaved(profileId);
+        });
+}
 
 void SoftEtherRpcClient::fetchServerCert(const ServerProfile &profile)
 {
     const QString profileId = profile.id;
-    callRpc(profile, "GetServerCert", QJsonObject{}, [this, profileId](const QJsonObject &res)
-            {
-        ServerCertInfo info;
-        const QByteArray b64 = res["Cert_bin"].toString().toLatin1();
-        info.certDer         = QByteArray::fromBase64(b64);
-        info.isSelfSigned    = res["Flag1_bool"].toBool();
-        emit serverCertReceived(profileId, info); });
+    callRpc(profile, "GetServerCert", QJsonObject{},
+        [this, profileId](const QJsonObject &res)
+        {
+            ServerCertInfo info;
+            const QByteArray b64 = res["Cert_bin"].toString().toLatin1();
+            info.certDer         = QByteArray::fromBase64(b64);
+            info.isSelfSigned    = res["Flag1_bool"].toBool();
+            emit serverCertReceived(profileId, info);
+        });
 }
 
 void SoftEtherRpcClient::setServerCert(const ServerProfile &profile,
@@ -944,8 +1002,11 @@ void SoftEtherRpcClient::setServerCert(const ServerProfile &profile,
     params["Cert_bin"] = QString::fromLatin1(certPemOrDer.toBase64());
     params["Key_bin"] = QString::fromLatin1(keyPemOrDer.toBase64());
 
-    callRpc(profile, "SetServerCert", params, [this, profileId](const QJsonObject &)
-            { emit serverCertUpdated(profileId, tr("Server SSL certificate and private key imported.")); });
+    callRpc(profile, "SetServerCert", params,
+        [this, profileId](const QJsonObject &)
+        {
+            emit serverCertUpdated(profileId, tr("Server SSL certificate and private key imported."));
+        });
 }
 
 void SoftEtherRpcClient::regenerateServerCert(const ServerProfile &profile, const QString &commonName)
@@ -954,8 +1015,11 @@ void SoftEtherRpcClient::regenerateServerCert(const ServerProfile &profile, cons
     QJsonObject params;
     params["Str1_str"] = commonName;
 
-    callRpc(profile, "RegenerateServerCert", params, [this, profileId](const QJsonObject &)
-            { emit serverCertUpdated(profileId, tr("Self-signed server certificate regenerated.")); });
+    callRpc(profile, "RegenerateServerCert", params,
+        [this, profileId](const QJsonObject &)
+        {
+            emit serverCertUpdated(profileId, tr("Self-signed server certificate regenerated."));
+        });
 }
 
 void SoftEtherRpcClient::fetchDDnsStatus(const ServerProfile &profile)
@@ -996,23 +1060,26 @@ void SoftEtherRpcClient::changeDDnsHostname(const ServerProfile &profile, const 
     QJsonObject params;
     params["Str1_str"] = newHostname;
 
-    callRpc(profile, "ChangeDDnsClientHostname", params, [this, profileId, newHostname](const QJsonObject &)
-            { emit ddnsHostnameChanged(profileId, tr("DDNS hostname changed to \"%1\".").arg(newHostname)); });
+    callRpc(profile, "ChangeDDnsClientHostname", params,
+        [this, profileId, newHostname](const QJsonObject &)
+        {
+            emit ddnsHostnameChanged(profileId, tr("DDNS hostname changed to \"%1\".").arg(newHostname));
+        });
 }
 
-// ============================================================================
-// Server Configuration File (vpn_server.config)
-// ============================================================================
+// --- Server Configuration File (vpn_server.config) ---
 
 void SoftEtherRpcClient::fetchConfig(const ServerProfile &profile)
 {
     const QString profileId = profile.id;
-    callRpc(profile, "GetConfig", QJsonObject{}, [this, profileId](const QJsonObject &res)
-            {
-        const QString fileName  = res["FileName_str"].toString();
-        const QByteArray b64    = res["FileData_bin"].toString().toLatin1();
-        const QByteArray data   = QByteArray::fromBase64(b64);
-        emit configFileReceived(profileId, fileName, data); });
+    callRpc(profile, "GetConfig", QJsonObject{},
+        [this, profileId](const QJsonObject &res)
+        {
+            const QString fileName  = res["FileName_str"].toString();
+            const QByteArray b64    = res["FileData_bin"].toString().toLatin1();
+            const QByteArray data   = QByteArray::fromBase64(b64);
+            emit configFileReceived(profileId, fileName, data);
+        });
 }
 
 void SoftEtherRpcClient::uploadConfig(const ServerProfile &profile, const QByteArray &configData)
@@ -1022,13 +1089,14 @@ void SoftEtherRpcClient::uploadConfig(const ServerProfile &profile, const QByteA
     params["FileName_str"] = QStringLiteral("vpn_server.config");
     params["FileData_bin"] = QString::fromLatin1(configData.toBase64());
 
-    callRpc(profile, "SetConfig", params, [this, profileId](const QJsonObject &)
-            { emit configFileUploaded(profileId); });
+    callRpc(profile, "SetConfig", params,
+        [this, profileId](const QJsonObject &)
+        {
+            emit configFileUploaded(profileId);
+        });
 }
 
-// ============================================================================
-// Virtual HUB RADIUS & Trusted Root CA Management
-// ============================================================================
+// --- Virtual HUB RADIUS & Trusted Root CA Management ---
 
 void SoftEtherRpcClient::fetchHubRadius(const ServerProfile &profile, const QString &hubName)
 {
@@ -1036,18 +1104,20 @@ void SoftEtherRpcClient::fetchHubRadius(const ServerProfile &profile, const QStr
     QJsonObject params;
     params["HubName_str"] = hubName;
 
-    callRpc(profile, "GetHubRadius", params, [this, profileId, hubName](const QJsonObject &res)
-            {
-        HubRadiusConfig cfg;
-        cfg.radiusServerName    = res["RadiusServerName_str"].toString();
-        cfg.radiusPort          = static_cast<quint32>(res["RadiusPort_u32"].toInteger());
-        cfg.radiusSecret        = res["RadiusSecret_str"].toString();
-        cfg.radiusRetryInterval = static_cast<quint32>(res["RadiusRetryInterval_u32"].toInteger());
-        if (cfg.radiusPort == 0)
-            cfg.radiusPort = 1812;
-        if (cfg.radiusRetryInterval == 0)
-            cfg.radiusRetryInterval = 500;
-        emit hubRadiusReceived(profileId, hubName, cfg); });
+    callRpc(profile, "GetHubRadius", params,
+        [this, profileId, hubName](const QJsonObject &res)
+        {
+            HubRadiusConfig cfg;
+            cfg.radiusServerName    = res["RadiusServerName_str"].toString();
+            cfg.radiusPort          = static_cast<quint32>(res["RadiusPort_u32"].toInteger());
+            cfg.radiusSecret        = res["RadiusSecret_str"].toString();
+            cfg.radiusRetryInterval = static_cast<quint32>(res["RadiusRetryInterval_u32"].toInteger());
+            if (cfg.radiusPort == 0)
+                cfg.radiusPort = 1812;
+            if (cfg.radiusRetryInterval == 0)
+                cfg.radiusRetryInterval = 500;
+            emit hubRadiusReceived(profileId, hubName, cfg);
+        });
 }
 
 void SoftEtherRpcClient::saveHubRadius(const ServerProfile &profile, const QString &hubName, const HubRadiusConfig &cfg)
@@ -1060,8 +1130,11 @@ void SoftEtherRpcClient::saveHubRadius(const ServerProfile &profile, const QStri
     params["RadiusSecret_str"] = cfg.radiusSecret;
     params["RadiusRetryInterval_u32"] = static_cast<qint64>(cfg.radiusRetryInterval);
 
-    callRpc(profile, "SetHubRadius", params, [this, profileId, hubName](const QJsonObject &)
-            { emit hubRadiusSaved(profileId, hubName); });
+    callRpc(profile, "SetHubRadius", params,
+        [this, profileId, hubName](const QJsonObject &)
+        {
+            emit hubRadiusSaved(profileId, hubName);
+        });
 }
 
 void SoftEtherRpcClient::fetchEnumHubCa(const ServerProfile &profile, const QString &hubName)
@@ -1108,8 +1181,11 @@ void SoftEtherRpcClient::addHubCa(const ServerProfile &profile, const QString &h
     params["HubName_str"] = hubName;
     params["Cert_bin"] = QString::fromLatin1(certDer.toBase64());
 
-    callRpc(profile, "AddCa", params, [this, profileId, hubName](const QJsonObject &)
-            { emit hubCaOperationSucceeded(profileId, hubName, tr("Trusted CA certificate added.")); });
+    callRpc(profile, "AddCa", params,
+        [this, profileId, hubName](const QJsonObject &)
+        {
+            emit hubCaOperationSucceeded(profileId, hubName, tr("Trusted CA certificate added."));
+        });
 }
 
 void SoftEtherRpcClient::deleteHubCa(const ServerProfile &profile, const QString &hubName, quint32 key)
@@ -1119,13 +1195,14 @@ void SoftEtherRpcClient::deleteHubCa(const ServerProfile &profile, const QString
     params["HubName_str"] = hubName;
     params["Key_u32"] = static_cast<qint64>(key);
 
-    callRpc(profile, "DeleteCa", params, [this, profileId, hubName](const QJsonObject &)
-            { emit hubCaOperationSucceeded(profileId, hubName, tr("Trusted CA certificate deleted.")); });
+    callRpc(profile, "DeleteCa", params,
+        [this, profileId, hubName](const QJsonObject &)
+        {
+            emit hubCaOperationSucceeded(profileId, hubName, tr("Trusted CA certificate deleted."));
+        });
 }
 
-// ============================================================================
-// Virtual HUB SecureNAT Management
-// ============================================================================
+// --- Virtual HUB SecureNAT Management ---
 
 void SoftEtherRpcClient::setSecureNatEnabled(const ServerProfile &profile, const QString &hubName, bool enable)
 {
@@ -1134,19 +1211,22 @@ void SoftEtherRpcClient::setSecureNatEnabled(const ServerProfile &profile, const
     params["HubName_str"] = hubName;
 
     const QString method = enable ? QStringLiteral("EnableSecureNat") : QStringLiteral("DisableSecureNat");
-    callRpc(profile, method, params, [this, profileId, hubName, enable](const QJsonObject &)
-            { emit secureNatOperationSucceeded(
-                  profileId,
-                  hubName,
-                  enable ? tr("SecureNAT enabled on \"%1\".").arg(hubName)
-                         : tr("SecureNAT disabled on \"%1\".").arg(hubName)); });
+    callRpc(profile, method, params,
+        [this, profileId, hubName, enable](const QJsonObject &)
+        {
+            emit secureNatOperationSucceeded(
+            profileId,
+            hubName,
+            enable ? tr("SecureNAT enabled on \"%1\".").arg(hubName)
+                   : tr("SecureNAT disabled on \"%1\".").arg(hubName));
+        });
 }
 
 void SoftEtherRpcClient::fetchSecureNatOption(const ServerProfile &profile, const QString &hubName)
 {
     const QString profileId = profile.id;
     QJsonObject params;
-    // Note: GetSecureNATOption requires "RpcHubName_str" instead of "HubName_str"
+    // GetSecureNATOption requires "RpcHubName_str" instead of "HubName_str".
     params["RpcHubName_str"] = hubName;
 
     callRpc(
@@ -1198,7 +1278,7 @@ void SoftEtherRpcClient::fetchSecureNatStatus(const ServerProfile &profile, cons
     QJsonObject params;
     params["HubName_str"] = hubName;
 
-    // Query GetHubStatus first because GetSecureNatStatus succeeds even when SecureNAT is disabled
+    // Query GetHubStatus first because GetSecureNatStatus succeeds even when SecureNAT is disabled.
     callRpc(
         profile,
         "GetHubStatus",
@@ -1252,7 +1332,7 @@ void SoftEtherRpcClient::saveSecureNatOption(const ServerProfile &profile,
 {
     const QString profileId = profile.id;
     QJsonObject params;
-    // Note: SetSecureNATOption requires "RpcHubName_str" instead of "HubName_str"
+    // SetSecureNATOption requires "RpcHubName_str" instead of "HubName_str".
     params["RpcHubName_str"] = hubName;
 
     const QByteArray macBytes = parseMacAddress(opt.macAddress);
@@ -1281,13 +1361,14 @@ void SoftEtherRpcClient::saveSecureNatOption(const ServerProfile &profile,
     params["DhcpPushRoutes_str"] = opt.dhcpPushRoutes;
     params["ApplyDhcpPushRoutes_bool"] = true;
 
-    callRpc(profile, "SetSecureNATOption", params, [this, profileId, hubName](const QJsonObject &)
-            { emit secureNatOperationSucceeded(profileId, hubName, tr("SecureNAT options saved.")); });
+    callRpc(profile, "SetSecureNATOption", params,
+        [this, profileId, hubName](const QJsonObject &)
+        {
+            emit secureNatOperationSucceeded(profileId, hubName, tr("SecureNAT options saved."));
+        });
 }
 
-// ============================================================================
-// Virtual HUB Properties & Source IP Access Control List
-// ============================================================================
+// --- Virtual HUB Properties & Source IP Access Control List ---
 
 void SoftEtherRpcClient::fetchHub(const ServerProfile &profile, const QString &hubName)
 {
@@ -1295,17 +1376,19 @@ void SoftEtherRpcClient::fetchHub(const ServerProfile &profile, const QString &h
     QJsonObject params;
     params["HubName_str"] = hubName;
 
-    callRpc(profile, "GetHub", params, [this, profileId, hubName](const QJsonObject &res)
-            {
-        HubProperties props;
-        props.hubName        = res["HubName_str"].toString();
-        props.maxSession     = static_cast<quint32>(res["MaxSession_u32"].toInteger());
-        props.noEnum         = res["NoEnum_bool"].toBool();
-        props.online         = res["Online_bool"].toBool();
-        props.hubType        = static_cast<quint32>(res["HubType_u32"].toInteger());
-        props.hashedPassword = QByteArray::fromBase64(res["HashedPassword_bin"].toString().toLatin1());
-        props.securePassword = QByteArray::fromBase64(res["SecurePassword_bin"].toString().toLatin1());
-        emit hubPropertiesReceived(profileId, hubName, props); });
+    callRpc(profile, "GetHub", params,
+        [this, profileId, hubName](const QJsonObject &res)
+        {
+            HubProperties props;
+            props.hubName        = res["HubName_str"].toString();
+            props.maxSession     = static_cast<quint32>(res["MaxSession_u32"].toInteger());
+            props.noEnum         = res["NoEnum_bool"].toBool();
+            props.online         = res["Online_bool"].toBool();
+            props.hubType        = static_cast<quint32>(res["HubType_u32"].toInteger());
+            props.hashedPassword = QByteArray::fromBase64(res["HashedPassword_bin"].toString().toLatin1());
+            props.securePassword = QByteArray::fromBase64(res["SecurePassword_bin"].toString().toLatin1());
+            emit hubPropertiesReceived(profileId, hubName, props);
+        });
 }
 
 void SoftEtherRpcClient::saveHub(const ServerProfile &profile, const HubProperties &props)
@@ -1333,8 +1416,11 @@ void SoftEtherRpcClient::saveHub(const ServerProfile &profile, const HubProperti
             params["SecurePassword_bin"] = QString::fromLatin1(props.securePassword.toBase64());
     }
 
-    callRpc(profile, "SetHub", params, [this, profileId, hubName](const QJsonObject &)
-            { emit hubPropertiesSaved(profileId, hubName); });
+    callRpc(profile, "SetHub", params,
+        [this, profileId, hubName](const QJsonObject &)
+        {
+            emit hubPropertiesSaved(profileId, hubName);
+        });
 }
 
 void SoftEtherRpcClient::fetchAcList(const ServerProfile &profile, const QString &hubName)
@@ -1343,23 +1429,25 @@ void SoftEtherRpcClient::fetchAcList(const ServerProfile &profile, const QString
     QJsonObject params;
     params["HubName_str"] = hubName;
 
-    callRpc(profile, "GetAcList", params, [this, profileId, hubName](const QJsonObject &res)
-            {
-        QList<AcListItem> items;
-        const QJsonArray arr = res["ACList"].toArray();
-        for (const QJsonValue &val : arr)
+    callRpc(profile, "GetAcList", params,
+        [this, profileId, hubName](const QJsonObject &res)
         {
-            const QJsonObject obj = val.toObject();
-            AcListItem item;
-            item.id         = static_cast<quint32>(obj["Id_u32"].toInteger());
-            item.priority   = static_cast<quint32>(obj["Priority_u32"].toInteger());
-            item.deny       = obj["Deny_bool"].toBool();
-            item.masked     = obj["Masked_bool"].toBool();
-            item.ipAddress  = obj["IpAddress_ip"].toString();
-            item.subnetMask = obj["SubnetMask_ip"].toString();
-            items.append(item);
-        }
-        emit acListReceived(profileId, hubName, items); });
+            QList<AcListItem> items;
+            const QJsonArray arr = res["ACList"].toArray();
+            for (const QJsonValue &val : arr)
+            {
+                const QJsonObject obj = val.toObject();
+                AcListItem item;
+                item.id         = static_cast<quint32>(obj["Id_u32"].toInteger());
+                item.priority   = static_cast<quint32>(obj["Priority_u32"].toInteger());
+                item.deny       = obj["Deny_bool"].toBool();
+                item.masked     = obj["Masked_bool"].toBool();
+                item.ipAddress  = obj["IpAddress_ip"].toString();
+                item.subnetMask = obj["SubnetMask_ip"].toString();
+                items.append(item);
+            }
+            emit acListReceived(profileId, hubName, items);
+        });
 }
 
 void SoftEtherRpcClient::saveAcList(const ServerProfile &profile,
@@ -1386,13 +1474,14 @@ void SoftEtherRpcClient::saveAcList(const ServerProfile &profile,
     params["NumItem_u32"] = static_cast<qint64>(arr.size());
     params["ACList"] = arr;
 
-    callRpc(profile, "SetAcList", params, [this, profileId, hubName](const QJsonObject &)
-            { emit acListSaved(profileId, hubName); });
+    callRpc(profile, "SetAcList", params,
+        [this, profileId, hubName](const QJsonObject &)
+        {
+            emit acListSaved(profileId, hubName);
+        });
 }
 
-// ============================================================================
-// Virtual HUB Packet Filtering (Access List)
-// ============================================================================
+// --- Virtual HUB Packet Filtering (Access List) ---
 
 void SoftEtherRpcClient::fetchEnumAccess(const ServerProfile &profile, const QString &hubName)
 {
@@ -1400,63 +1489,65 @@ void SoftEtherRpcClient::fetchEnumAccess(const ServerProfile &profile, const QSt
     QJsonObject params;
     params["HubName_str"] = hubName;
 
-    callRpc(profile, "EnumAccess", params, [this, profileId, hubName](const QJsonObject &res)
-            {
-        QList<AccessListItem> items;
-        const QJsonArray arr = res["AccessList"].toArray();
-        for (const QJsonValue &val : arr)
+    callRpc(profile, "EnumAccess", params,
+        [this, profileId, hubName](const QJsonObject &res)
         {
-            const QJsonObject obj = val.toObject();
-            AccessListItem item;
-            item.id       = static_cast<quint32>(obj["Id_u32"].toInteger());
-            item.note     = obj["Note_utf"].toString();
-            item.active   = obj["Active_bool"].toBool();
-            item.priority = static_cast<quint32>(obj["Priority_u32"].toInteger());
-            item.discard  = obj["Discard_bool"].toBool();
-
-            item.isIPv6 = obj["IsIPv6_bool"].toBool();
-            if (item.isIPv6)
+            QList<AccessListItem> items;
+            const QJsonArray arr = res["AccessList"].toArray();
+            for (const QJsonValue &val : arr)
             {
-                item.srcIpAddress   = formatIpv6Bytes(QByteArray::fromBase64(obj["SrcIpAddress6_bin"].toString().toLatin1()));
-                item.srcSubnetMask  = formatIpv6Bytes(QByteArray::fromBase64(obj["SrcSubnetMask6_bin"].toString().toLatin1()));
-                item.destIpAddress  = formatIpv6Bytes(QByteArray::fromBase64(obj["DestIpAddress6_bin"].toString().toLatin1()));
-                item.destSubnetMask = formatIpv6Bytes(QByteArray::fromBase64(obj["DestSubnetMask6_bin"].toString().toLatin1()));
+                const QJsonObject obj = val.toObject();
+                AccessListItem item;
+                item.id       = static_cast<quint32>(obj["Id_u32"].toInteger());
+                item.note     = obj["Note_utf"].toString();
+                item.active   = obj["Active_bool"].toBool();
+                item.priority = static_cast<quint32>(obj["Priority_u32"].toInteger());
+                item.discard  = obj["Discard_bool"].toBool();
+
+                item.isIPv6 = obj["IsIPv6_bool"].toBool();
+                if (item.isIPv6)
+                {
+                    item.srcIpAddress   = formatIpv6Bytes(QByteArray::fromBase64(obj["SrcIpAddress6_bin"].toString().toLatin1()));
+                    item.srcSubnetMask  = formatIpv6Bytes(QByteArray::fromBase64(obj["SrcSubnetMask6_bin"].toString().toLatin1()));
+                    item.destIpAddress  = formatIpv6Bytes(QByteArray::fromBase64(obj["DestIpAddress6_bin"].toString().toLatin1()));
+                    item.destSubnetMask = formatIpv6Bytes(QByteArray::fromBase64(obj["DestSubnetMask6_bin"].toString().toLatin1()));
+                }
+                else
+                {
+                    item.srcIpAddress   = obj["SrcIpAddress_ip"].toString();
+                    item.srcSubnetMask  = obj["SrcSubnetMask_ip"].toString();
+                    item.destIpAddress  = obj["DestIpAddress_ip"].toString();
+                    item.destSubnetMask = obj["DestSubnetMask_ip"].toString();
+                }
+
+                item.protocol      = static_cast<quint32>(obj["Protocol_u32"].toInteger());
+                item.srcPortStart  = static_cast<quint32>(obj["SrcPortStart_u32"].toInteger());
+                item.srcPortEnd    = static_cast<quint32>(obj["SrcPortEnd_u32"].toInteger());
+                item.destPortStart = static_cast<quint32>(obj["DestPortStart_u32"].toInteger());
+                item.destPortEnd   = static_cast<quint32>(obj["DestPortEnd_u32"].toInteger());
+
+                item.srcUsername  = obj["SrcUsername_str"].toString();
+                item.destUsername = obj["DestUsername_str"].toString();
+
+                item.checkSrcMac   = obj["CheckSrcMac_bool"].toBool();
+                item.srcMacAddress = formatMacAddress(QByteArray::fromBase64(obj["SrcMacAddress_bin"].toString().toLatin1()));
+                item.srcMacMask    = formatMacAddress(QByteArray::fromBase64(obj["SrcMacMask_bin"].toString().toLatin1()));
+
+                item.checkDstMac   = obj["CheckDstMac_bool"].toBool();
+                item.dstMacAddress = formatMacAddress(QByteArray::fromBase64(obj["DstMacAddress_bin"].toString().toLatin1()));
+                item.dstMacMask    = formatMacAddress(QByteArray::fromBase64(obj["DstMacMask_bin"].toString().toLatin1()));
+
+                item.checkTcpState = obj["CheckTcpState_bool"].toBool();
+                item.established   = obj["Established_bool"].toBool();
+                item.delay         = static_cast<quint32>(obj["Delay_u32"].toInteger());
+                item.jitter        = static_cast<quint32>(obj["Jitter_u32"].toInteger());
+                item.loss          = static_cast<quint32>(obj["Loss_u32"].toInteger());
+                item.redirectUrl   = obj["RedirectUrl_str"].toString();
+
+                items.append(item);
             }
-            else
-            {
-                item.srcIpAddress   = obj["SrcIpAddress_ip"].toString();
-                item.srcSubnetMask  = obj["SrcSubnetMask_ip"].toString();
-                item.destIpAddress  = obj["DestIpAddress_ip"].toString();
-                item.destSubnetMask = obj["DestSubnetMask_ip"].toString();
-            }
-
-            item.protocol      = static_cast<quint32>(obj["Protocol_u32"].toInteger());
-            item.srcPortStart  = static_cast<quint32>(obj["SrcPortStart_u32"].toInteger());
-            item.srcPortEnd    = static_cast<quint32>(obj["SrcPortEnd_u32"].toInteger());
-            item.destPortStart = static_cast<quint32>(obj["DestPortStart_u32"].toInteger());
-            item.destPortEnd   = static_cast<quint32>(obj["DestPortEnd_u32"].toInteger());
-
-            item.srcUsername  = obj["SrcUsername_str"].toString();
-            item.destUsername = obj["DestUsername_str"].toString();
-
-            item.checkSrcMac   = obj["CheckSrcMac_bool"].toBool();
-            item.srcMacAddress = formatMacAddress(QByteArray::fromBase64(obj["SrcMacAddress_bin"].toString().toLatin1()));
-            item.srcMacMask    = formatMacAddress(QByteArray::fromBase64(obj["SrcMacMask_bin"].toString().toLatin1()));
-
-            item.checkDstMac   = obj["CheckDstMac_bool"].toBool();
-            item.dstMacAddress = formatMacAddress(QByteArray::fromBase64(obj["DstMacAddress_bin"].toString().toLatin1()));
-            item.dstMacMask    = formatMacAddress(QByteArray::fromBase64(obj["DstMacMask_bin"].toString().toLatin1()));
-
-            item.checkTcpState = obj["CheckTcpState_bool"].toBool();
-            item.established   = obj["Established_bool"].toBool();
-            item.delay         = static_cast<quint32>(obj["Delay_u32"].toInteger());
-            item.jitter        = static_cast<quint32>(obj["Jitter_u32"].toInteger());
-            item.loss          = static_cast<quint32>(obj["Loss_u32"].toInteger());
-            item.redirectUrl   = obj["RedirectUrl_str"].toString();
-
-            items.append(item);
-        }
-        emit enumAccessReceived(profileId, hubName, items); });
+            emit enumAccessReceived(profileId, hubName, items);
+        });
 }
 
 void SoftEtherRpcClient::saveAccessList(const ServerProfile &profile,
@@ -1532,13 +1623,14 @@ void SoftEtherRpcClient::saveAccessList(const ServerProfile &profile,
     params["HubName_str"] = hubName;
     params["AccessList"] = arr;
 
-    callRpc(profile, "SetAccessList", params, [this, profileId, hubName](const QJsonObject &)
-            { emit accessListSaved(profileId, hubName); });
+    callRpc(profile, "SetAccessList", params,
+        [this, profileId, hubName](const QJsonObject &)
+        {
+            emit accessListSaved(profileId, hubName);
+        });
 }
 
-// ============================================================================
-// Virtual HUB Cascade Connection (Link) Management
-// ============================================================================
+// --- Virtual HUB Cascade Connection (Link) Management ---
 
 void SoftEtherRpcClient::fetchEnumLink(const ServerProfile &profile, const QString &hubName)
 {
@@ -1546,66 +1638,70 @@ void SoftEtherRpcClient::fetchEnumLink(const ServerProfile &profile, const QStri
     QJsonObject params;
     params["HubName_str"] = hubName;
 
-    callRpc(profile, "EnumLink", params, [this, profileId, hubName](const QJsonObject &res)
-            {
-        QList<LinkSummary> links;
-        const QJsonArray arr = res["LinkList"].toArray();
-        for (const QJsonValue &val : arr)
+    callRpc(profile, "EnumLink", params,
+        [this, profileId, hubName](const QJsonObject &res)
         {
-            const QJsonObject obj = val.toObject();
-            LinkSummary l;
-            l.accountName   = obj["AccountName_utf"].toString();
-            l.online        = obj["Online_bool"].toBool();
-            l.connected     = obj["Connected_bool"].toBool();
-            l.hostname      = obj["Hostname_str"].toString();
-            l.targetHubName = obj["TargetHubName_str"].toString();
-            l.lastError     = static_cast<quint32>(obj["LastError_u32"].toInteger());
-            links.append(l);
-        }
-        emit enumLinkReceived(profileId, hubName, links); });
+            QList<LinkSummary> links;
+            const QJsonArray arr = res["LinkList"].toArray();
+            for (const QJsonValue &val : arr)
+            {
+                const QJsonObject obj = val.toObject();
+                LinkSummary l;
+                l.accountName   = obj["AccountName_utf"].toString();
+                l.online        = obj["Online_bool"].toBool();
+                l.connected     = obj["Connected_bool"].toBool();
+                l.hostname      = obj["Hostname_str"].toString();
+                l.targetHubName = obj["TargetHubName_str"].toString();
+                l.lastError     = static_cast<quint32>(obj["LastError_u32"].toInteger());
+                links.append(l);
+            }
+            emit enumLinkReceived(profileId, hubName, links);
+        });
 }
 
 void SoftEtherRpcClient::fetchLink(const ServerProfile &profile, const QString &hubName, const QString &accountName)
 {
     const QString profileId = profile.id;
     QJsonObject params;
-    // Note: In GetLink/CreateLink/SetLink, HubName_Ex_str is the local HUB and HubName_str is the target HUB
+    // GetLink, CreateLink, and SetLink use HubName_Ex_str for the local HUB and HubName_str for the target HUB.
     params["HubName_Ex_str"] = hubName;
     params["AccountName_utf"] = accountName;
 
-    callRpc(profile, "GetLink", params, [this, profileId, hubName](const QJsonObject &res)
-            {
-        LinkDetail d;
-        d.hubName           = hubName;
-        d.accountName       = res["AccountName_utf"].toString();
-        d.online            = res["Online_bool"].toBool();
+    callRpc(profile, "GetLink", params,
+        [this, profileId, hubName](const QJsonObject &res)
+        {
+            LinkDetail d;
+            d.hubName           = hubName;
+            d.accountName       = res["AccountName_utf"].toString();
+            d.online            = res["Online_bool"].toBool();
 
-        d.hostname          = res["Hostname_str"].toString();
-        d.port              = static_cast<quint32>(res["Port_u32"].toInteger());
-        d.targetHubName     = res["HubName_str"].toString();
-        d.proxyType         = static_cast<quint32>(res["ProxyType_u32"].toInteger());
-        d.proxyName         = res["ProxyName_str"].toString();
-        d.proxyPort         = static_cast<quint32>(res["ProxyPort_u32"].toInteger());
-        d.proxyUsername     = res["ProxyUsername_str"].toString();
-        d.proxyPassword     = res["ProxyPassword_str"].toString();
-        d.numRetry          = static_cast<quint32>(res["NumRetry_u32"].toVariant().toUInt());
-        d.retryInterval     = static_cast<quint32>(res["RetryInterval_u32"].toInteger());
-        d.maxConnection     = static_cast<quint32>(res["MaxConnection_u32"].toInteger());
-        d.useEncrypt        = res["UseEncrypt_bool"].toBool();
-        d.useCompress       = res["UseCompress_bool"].toBool();
-        d.halfConnection    = res["HalfConnection_bool"].toBool();
-        d.noRoutingTracking = res["NoRoutingTracking_bool"].toBool();
-        d.noUdpAcceleration = res["NoUdpAcceleration_bool"].toBool();
-        d.disableQoS        = res["DisableQoS_bool"].toBool();
+            d.hostname          = res["Hostname_str"].toString();
+            d.port              = static_cast<quint32>(res["Port_u32"].toInteger());
+            d.targetHubName     = res["HubName_str"].toString();
+            d.proxyType         = static_cast<quint32>(res["ProxyType_u32"].toInteger());
+            d.proxyName         = res["ProxyName_str"].toString();
+            d.proxyPort         = static_cast<quint32>(res["ProxyPort_u32"].toInteger());
+            d.proxyUsername     = res["ProxyUsername_str"].toString();
+            d.proxyPassword     = res["ProxyPassword_str"].toString();
+            d.numRetry          = static_cast<quint32>(res["NumRetry_u32"].toVariant().toUInt());
+            d.retryInterval     = static_cast<quint32>(res["RetryInterval_u32"].toInteger());
+            d.maxConnection     = static_cast<quint32>(res["MaxConnection_u32"].toInteger());
+            d.useEncrypt        = res["UseEncrypt_bool"].toBool();
+            d.useCompress       = res["UseCompress_bool"].toBool();
+            d.halfConnection    = res["HalfConnection_bool"].toBool();
+            d.noRoutingTracking = res["NoRoutingTracking_bool"].toBool();
+            d.noUdpAcceleration = res["NoUdpAcceleration_bool"].toBool();
+            d.disableQoS        = res["DisableQoS_bool"].toBool();
 
-        d.authType          = static_cast<quint32>(res["AuthType_u32"].toInteger());
-        d.username          = res["Username_str"].toString();
-        d.checkServerCert   = res["CheckServerCert_bool"].toBool();
-        d.serverCertDer     = QByteArray::fromBase64(res["ServerCert_bin"].toString().toLatin1());
-        d.clientCertDer     = QByteArray::fromBase64(res["ClientX_bin"].toString().toLatin1());
-        d.clientKeyDer      = QByteArray::fromBase64(res["ClientK_bin"].toString().toLatin1());
+            d.authType          = static_cast<quint32>(res["AuthType_u32"].toInteger());
+            d.username          = res["Username_str"].toString();
+            d.checkServerCert   = res["CheckServerCert_bool"].toBool();
+            d.serverCertDer     = QByteArray::fromBase64(res["ServerCert_bin"].toString().toLatin1());
+            d.clientCertDer     = QByteArray::fromBase64(res["ClientX_bin"].toString().toLatin1());
+            d.clientKeyDer      = QByteArray::fromBase64(res["ClientK_bin"].toString().toLatin1());
 
-        emit linkDetailReceived(profileId, hubName, d); });
+            emit linkDetailReceived(profileId, hubName, d);
+        });
 }
 
 void SoftEtherRpcClient::saveLink(const ServerProfile &profile, bool isEdit, const LinkDetail &link)
@@ -1615,7 +1711,7 @@ void SoftEtherRpcClient::saveLink(const ServerProfile &profile, bool isEdit, con
     const QString accountName = link.accountName;
 
     QJsonObject params;
-    // Note: In CreateLink/SetLink, HubName_Ex_str is the local HUB and HubName_str is the destination HUB
+    // CreateLink and SetLink use HubName_Ex_str for the local HUB and HubName_str for the destination HUB.
     params["HubName_Ex_str"] = hubName;
     params["HubName_str"] = link.targetHubName;
     params["AccountName_utf"] = accountName;
@@ -1658,17 +1754,20 @@ void SoftEtherRpcClient::saveLink(const ServerProfile &profile, bool isEdit, con
         params["ServerCert_bin"] = QString::fromLatin1(link.serverCertDer.toBase64());
     }
 
-    // Default security policy required for cascade traffic flow
+    // Apply the default security policy required for cascade traffic flow.
     params["policy:Access_bool"] = true;
     params["policy:Ver3_bool"] = true;
 
     const QString method = isEdit ? QStringLiteral("SetLink") : QStringLiteral("CreateLink");
-    callRpc(profile, method, params, [this, profileId, hubName, accountName, isEdit](const QJsonObject &)
-            { emit linkOperationSucceeded(
-                  profileId,
-                  hubName,
-                  isEdit ? tr("Cascade connection \"%1\" updated.").arg(accountName)
-                         : tr("Cascade connection \"%1\" created.").arg(accountName)); });
+    callRpc(profile, method, params,
+        [this, profileId, hubName, accountName, isEdit](const QJsonObject &)
+        {
+            emit linkOperationSucceeded(
+            profileId,
+            hubName,
+            isEdit ? tr("Cascade connection \"%1\" updated.").arg(accountName)
+                   : tr("Cascade connection \"%1\" created.").arg(accountName));
+        });
 }
 
 void SoftEtherRpcClient::deleteLink(const ServerProfile &profile, const QString &hubName, const QString &accountName)
@@ -1678,8 +1777,11 @@ void SoftEtherRpcClient::deleteLink(const ServerProfile &profile, const QString 
     params["HubName_str"] = hubName;
     params["AccountName_utf"] = accountName;
 
-    callRpc(profile, "DeleteLink", params, [this, profileId, hubName, accountName](const QJsonObject &)
-            { emit linkOperationSucceeded(profileId, hubName, tr("Cascade connection \"%1\" deleted.").arg(accountName)); });
+    callRpc(profile, "DeleteLink", params,
+        [this, profileId, hubName, accountName](const QJsonObject &)
+        {
+            emit linkOperationSucceeded(profileId, hubName, tr("Cascade connection \"%1\" deleted.").arg(accountName));
+        });
 }
 
 void SoftEtherRpcClient::setLinkOnline(const ServerProfile &profile,
@@ -1693,12 +1795,15 @@ void SoftEtherRpcClient::setLinkOnline(const ServerProfile &profile,
     params["AccountName_utf"] = accountName;
 
     const QString method = online ? QStringLiteral("SetLinkOnline") : QStringLiteral("SetLinkOffline");
-    callRpc(profile, method, params, [this, profileId, hubName, accountName, online](const QJsonObject &)
-            { emit linkOperationSucceeded(
-                  profileId,
-                  hubName,
-                  online ? tr("Cascade connection \"%1\" set Online.").arg(accountName)
-                         : tr("Cascade connection \"%1\" set Offline.").arg(accountName)); });
+    callRpc(profile, method, params,
+        [this, profileId, hubName, accountName, online](const QJsonObject &)
+        {
+            emit linkOperationSucceeded(
+            profileId,
+            hubName,
+            online ? tr("Cascade connection \"%1\" set Online.").arg(accountName)
+                   : tr("Cascade connection \"%1\" set Offline.").arg(accountName));
+        });
 }
 
 void SoftEtherRpcClient::fetchLinkStatus(const ServerProfile &profile,
@@ -1707,7 +1812,7 @@ void SoftEtherRpcClient::fetchLinkStatus(const ServerProfile &profile,
 {
     const QString profileId = profile.id;
     QJsonObject params;
-    // Note: GetLinkStatus also requires HubName_Ex_str for the local HUB name
+    // GetLinkStatus also requires HubName_Ex_str for the local HUB name.
     params["HubName_Ex_str"] = hubName;
     params["AccountName_utf"] = accountName;
 
@@ -1757,32 +1862,28 @@ void SoftEtherRpcClient::fetchLinkStatus(const ServerProfile &profile,
         });
 }
 
-#include <QJsonArray>
-
-// ============================================================================
-// Virtual Layer 3 Switch Management
-// ============================================================================
+// --- Virtual Layer 3 Switch Management (Server-level) ---
 
 void SoftEtherRpcClient::fetchEnumL3Switch(const ServerProfile &profile)
 {
     callRpc(profile, QStringLiteral("EnumL3Switch"), QJsonObject{},
-            [this, id = profile.id](const QJsonObject &res)
+        [this, id = profile.id](const QJsonObject &res)
+        {
+            QList<L3SwitchSummary> list;
+            const QJsonArray arr = res.value(QStringLiteral("L3SWList")).toArray();
+            for (const QJsonValue &v : arr)
             {
-                QList<L3SwitchSummary> list;
-                const QJsonArray arr = res.value(QStringLiteral("L3SWList")).toArray();
-                for (const QJsonValue &v : arr)
-                {
-                    const QJsonObject o = v.toObject();
-                    L3SwitchSummary item;
-                    item.name = o.value(QStringLiteral("Name_str")).toString();
-                    item.active = o.value(QStringLiteral("Active_bool")).toBool();
-                    item.online = o.value(QStringLiteral("Online_bool")).toBool();
-                    item.numInterfaces = static_cast<quint32>(o.value(QStringLiteral("NumInterfaces_u32")).toInt());
-                    item.numTables = static_cast<quint32>(o.value(QStringLiteral("NumTables_u32")).toInt());
-                    list.append(item);
-                }
-                emit enumL3SwitchReceived(id, list);
-            });
+                const QJsonObject o = v.toObject();
+                L3SwitchSummary item;
+                item.name = o.value(QStringLiteral("Name_str")).toString();
+                item.active = o.value(QStringLiteral("Active_bool")).toBool();
+                item.online = o.value(QStringLiteral("Online_bool")).toBool();
+                item.numInterfaces = static_cast<quint32>(o.value(QStringLiteral("NumInterfaces_u32")).toInt());
+                item.numTables = static_cast<quint32>(o.value(QStringLiteral("NumTables_u32")).toInt());
+                list.append(item);
+            }
+            emit enumL3SwitchReceived(id, list);
+        });
 }
 
 void SoftEtherRpcClient::addL3Switch(const ServerProfile &profile, const QString &name)
@@ -1790,10 +1891,10 @@ void SoftEtherRpcClient::addL3Switch(const ServerProfile &profile, const QString
     QJsonObject params;
     params.insert(QStringLiteral("Name_str"), name);
     callRpc(profile, QStringLiteral("AddL3Switch"), params,
-            [this, id = profile.id, name](const QJsonObject &)
-            {
-                emit l3SwitchOperationSucceeded(id, tr("Created L3 switch '%1'.").arg(name));
-            });
+        [this, id = profile.id, name](const QJsonObject &)
+        {
+            emit l3SwitchOperationSucceeded(id, tr("Created L3 switch '%1'.").arg(name));
+        });
 }
 
 void SoftEtherRpcClient::deleteL3Switch(const ServerProfile &profile, const QString &name)
@@ -1801,10 +1902,10 @@ void SoftEtherRpcClient::deleteL3Switch(const ServerProfile &profile, const QStr
     QJsonObject params;
     params.insert(QStringLiteral("Name_str"), name);
     callRpc(profile, QStringLiteral("DelL3Switch"), params,
-            [this, id = profile.id, name](const QJsonObject &)
-            {
-                emit l3SwitchOperationSucceeded(id, tr("Deleted L3 switch '%1'.").arg(name));
-            });
+        [this, id = profile.id, name](const QJsonObject &)
+        {
+            emit l3SwitchOperationSucceeded(id, tr("Deleted L3 switch '%1'.").arg(name));
+        });
 }
 
 void SoftEtherRpcClient::startL3Switch(const ServerProfile &profile, const QString &name)
@@ -1812,10 +1913,10 @@ void SoftEtherRpcClient::startL3Switch(const ServerProfile &profile, const QStri
     QJsonObject params;
     params.insert(QStringLiteral("Name_str"), name);
     callRpc(profile, QStringLiteral("StartL3Switch"), params,
-            [this, id = profile.id, name](const QJsonObject &)
-            {
-                emit l3SwitchOperationSucceeded(id, tr("Started L3 switch '%1'.").arg(name));
-            });
+        [this, id = profile.id, name](const QJsonObject &)
+        {
+            emit l3SwitchOperationSucceeded(id, tr("Started L3 switch '%1'.").arg(name));
+        });
 }
 
 void SoftEtherRpcClient::stopL3Switch(const ServerProfile &profile, const QString &name)
@@ -1823,10 +1924,10 @@ void SoftEtherRpcClient::stopL3Switch(const ServerProfile &profile, const QStrin
     QJsonObject params;
     params.insert(QStringLiteral("Name_str"), name);
     callRpc(profile, QStringLiteral("StopL3Switch"), params,
-            [this, id = profile.id, name](const QJsonObject &)
-            {
-                emit l3SwitchOperationSucceeded(id, tr("Stopped L3 switch '%1'.").arg(name));
-            });
+        [this, id = profile.id, name](const QJsonObject &)
+        {
+            emit l3SwitchOperationSucceeded(id, tr("Stopped L3 switch '%1'.").arg(name));
+        });
 }
 
 void SoftEtherRpcClient::fetchEnumL3If(const ServerProfile &profile, const QString &switchName)
@@ -1834,22 +1935,22 @@ void SoftEtherRpcClient::fetchEnumL3If(const ServerProfile &profile, const QStri
     QJsonObject params;
     params.insert(QStringLiteral("Name_str"), switchName);
     callRpc(profile, QStringLiteral("EnumL3If"), params,
-            [this, id = profile.id, switchName](const QJsonObject &res)
+        [this, id = profile.id, switchName](const QJsonObject &res)
+        {
+            QList<L3IfInfo> list;
+            const QJsonArray arr = res.value(QStringLiteral("L3IFList")).toArray();
+            for (const QJsonValue &v : arr)
             {
-                QList<L3IfInfo> list;
-                const QJsonArray arr = res.value(QStringLiteral("L3IFList")).toArray();
-                for (const QJsonValue &v : arr)
-                {
-                    const QJsonObject o = v.toObject();
-                    L3IfInfo item;
-                    item.switchName = switchName;
-                    item.hubName = o.value(QStringLiteral("HubName_str")).toString();
-                    item.ipAddress = o.value(QStringLiteral("IpAddress_ip")).toString();
-                    item.subnetMask = o.value(QStringLiteral("SubnetMask_ip")).toString();
-                    list.append(item);
-                }
-                emit enumL3IfReceived(id, switchName, list);
-            });
+                const QJsonObject o = v.toObject();
+                L3IfInfo item;
+                item.switchName = switchName;
+                item.hubName = o.value(QStringLiteral("HubName_str")).toString();
+                item.ipAddress = o.value(QStringLiteral("IpAddress_ip")).toString();
+                item.subnetMask = o.value(QStringLiteral("SubnetMask_ip")).toString();
+                list.append(item);
+            }
+            emit enumL3IfReceived(id, switchName, list);
+        });
 }
 
 void SoftEtherRpcClient::addL3If(const ServerProfile &profile, const L3IfInfo &iface)
@@ -1860,10 +1961,10 @@ void SoftEtherRpcClient::addL3If(const ServerProfile &profile, const L3IfInfo &i
     params.insert(QStringLiteral("IpAddress_ip"), iface.ipAddress);
     params.insert(QStringLiteral("SubnetMask_ip"), iface.subnetMask);
     callRpc(profile, QStringLiteral("AddL3If"), params,
-            [this, id = profile.id, sw = iface.switchName, hub = iface.hubName](const QJsonObject &)
-            {
-                emit l3IfOperationSucceeded(id, sw, tr("Added virtual interface for HUB '%1'.").arg(hub));
-            });
+        [this, id = profile.id, sw = iface.switchName, hub = iface.hubName](const QJsonObject &)
+        {
+            emit l3IfOperationSucceeded(id, sw, tr("Added virtual interface for HUB '%1'.").arg(hub));
+        });
 }
 
 void SoftEtherRpcClient::deleteL3If(const ServerProfile &profile, const QString &switchName, const QString &hubName)
@@ -1872,10 +1973,10 @@ void SoftEtherRpcClient::deleteL3If(const ServerProfile &profile, const QString 
     params.insert(QStringLiteral("Name_str"), switchName);
     params.insert(QStringLiteral("HubName_str"), hubName);
     callRpc(profile, QStringLiteral("DelL3If"), params,
-            [this, id = profile.id, switchName, hubName](const QJsonObject &)
-            {
-                emit l3IfOperationSucceeded(id, switchName, tr("Removed virtual interface for HUB '%1'.").arg(hubName));
-            });
+        [this, id = profile.id, switchName, hubName](const QJsonObject &)
+        {
+            emit l3IfOperationSucceeded(id, switchName, tr("Removed virtual interface for HUB '%1'.").arg(hubName));
+        });
 }
 
 void SoftEtherRpcClient::fetchEnumL3Table(const ServerProfile &profile, const QString &switchName)
@@ -1883,23 +1984,23 @@ void SoftEtherRpcClient::fetchEnumL3Table(const ServerProfile &profile, const QS
     QJsonObject params;
     params.insert(QStringLiteral("Name_str"), switchName);
     callRpc(profile, QStringLiteral("EnumL3Table"), params,
-            [this, id = profile.id, switchName](const QJsonObject &res)
+        [this, id = profile.id, switchName](const QJsonObject &res)
+        {
+            QList<L3TableEntry> list;
+            const QJsonArray arr = res.value(QStringLiteral("L3Table")).toArray();
+            for (const QJsonValue &v : arr)
             {
-                QList<L3TableEntry> list;
-                const QJsonArray arr = res.value(QStringLiteral("L3Table")).toArray();
-                for (const QJsonValue &v : arr)
-                {
-                    const QJsonObject o = v.toObject();
-                    L3TableEntry item;
-                    item.switchName = switchName;
-                    item.networkAddress = o.value(QStringLiteral("NetworkAddress_ip")).toString();
-                    item.subnetMask = o.value(QStringLiteral("SubnetMask_ip")).toString();
-                    item.gatewayAddress = o.value(QStringLiteral("GatewayAddress_ip")).toString();
-                    item.metric = static_cast<quint32>(o.value(QStringLiteral("Metric_u32")).toInt(1));
-                    list.append(item);
-                }
-                emit enumL3TableReceived(id, switchName, list);
-            });
+                const QJsonObject o = v.toObject();
+                L3TableEntry item;
+                item.switchName = switchName;
+                item.networkAddress = o.value(QStringLiteral("NetworkAddress_ip")).toString();
+                item.subnetMask = o.value(QStringLiteral("SubnetMask_ip")).toString();
+                item.gatewayAddress = o.value(QStringLiteral("GatewayAddress_ip")).toString();
+                item.metric = static_cast<quint32>(o.value(QStringLiteral("Metric_u32")).toInt(1));
+                list.append(item);
+            }
+            emit enumL3TableReceived(id, switchName, list);
+        });
 }
 
 void SoftEtherRpcClient::addL3Table(const ServerProfile &profile, const L3TableEntry &entry)
@@ -1911,10 +2012,10 @@ void SoftEtherRpcClient::addL3Table(const ServerProfile &profile, const L3TableE
     params.insert(QStringLiteral("GatewayAddress_ip"), entry.gatewayAddress);
     params.insert(QStringLiteral("Metric_u32"), static_cast<qint64>(entry.metric));
     callRpc(profile, QStringLiteral("AddL3Table"), params,
-            [this, id = profile.id, sw = entry.switchName](const QJsonObject &)
-            {
-                emit l3TableOperationSucceeded(id, sw, tr("Added static route entry."));
-            });
+        [this, id = profile.id, sw = entry.switchName](const QJsonObject &)
+        {
+            emit l3TableOperationSucceeded(id, sw, tr("Added static route entry."));
+        });
 }
 
 void SoftEtherRpcClient::deleteL3Table(const ServerProfile &profile, const L3TableEntry &entry)
@@ -1926,35 +2027,33 @@ void SoftEtherRpcClient::deleteL3Table(const ServerProfile &profile, const L3Tab
     params.insert(QStringLiteral("GatewayAddress_ip"), entry.gatewayAddress);
     params.insert(QStringLiteral("Metric_u32"), static_cast<qint64>(entry.metric));
     callRpc(profile, QStringLiteral("DelL3Table"), params,
-            [this, id = profile.id, sw = entry.switchName](const QJsonObject &)
-            {
-                emit l3TableOperationSucceeded(id, sw, tr("Deleted static route entry."));
-            });
+        [this, id = profile.id, sw = entry.switchName](const QJsonObject &)
+        {
+            emit l3TableOperationSucceeded(id, sw, tr("Deleted static route entry."));
+        });
 }
 
-// ============================================================================
-// Clustering / Farm Management
-// ============================================================================
+// --- Clustering / Farm Management (Server-level) ---
 
 void SoftEtherRpcClient::fetchFarmSetting(const ServerProfile &profile)
 {
     callRpc(profile, QStringLiteral("GetFarmSetting"), QJsonObject{},
-            [this, id = profile.id](const QJsonObject &res)
+        [this, id = profile.id](const QJsonObject &res)
+        {
+            FarmSetting s;
+            s.serverType = static_cast<quint32>(res.value(QStringLiteral("ServerType_u32")).toInt());
+            const QJsonArray portsArr = res.value(QStringLiteral("Ports_u32")).toArray();
+            for (const QJsonValue &pv : portsArr)
             {
-                FarmSetting s;
-                s.serverType = static_cast<quint32>(res.value(QStringLiteral("ServerType_u32")).toInt());
-                const QJsonArray portsArr = res.value(QStringLiteral("Ports_u32")).toArray();
-                for (const QJsonValue &pv : portsArr)
-                {
-                    s.controllerPorts.append(static_cast<quint32>(pv.toInt()));
-                }
-                s.publicIp = res.value(QStringLiteral("PublicIp_ip")).toString();
-                s.controllerName = res.value(QStringLiteral("ControllerName_str")).toString();
-                s.controllerPort = static_cast<quint32>(res.value(QStringLiteral("ControllerPort_u32")).toInt(443));
-                s.weight = static_cast<quint32>(res.value(QStringLiteral("Weight_u32")).toInt(100));
-                s.controllerOnly = res.value(QStringLiteral("ControllerOnly_bool")).toBool();
-                emit farmSettingReceived(id, s);
-            });
+                s.controllerPorts.append(static_cast<quint32>(pv.toInt()));
+            }
+            s.publicIp = res.value(QStringLiteral("PublicIp_ip")).toString();
+            s.controllerName = res.value(QStringLiteral("ControllerName_str")).toString();
+            s.controllerPort = static_cast<quint32>(res.value(QStringLiteral("ControllerPort_u32")).toInt(443));
+            s.weight = static_cast<quint32>(res.value(QStringLiteral("Weight_u32")).toInt(100));
+            s.controllerOnly = res.value(QStringLiteral("ControllerOnly_bool")).toBool();
+            emit farmSettingReceived(id, s);
+        });
 }
 
 void SoftEtherRpcClient::saveFarmSetting(const ServerProfile &profile, const FarmSetting &setting)
@@ -1978,75 +2077,73 @@ void SoftEtherRpcClient::saveFarmSetting(const ServerProfile &profile, const Far
     params.insert(QStringLiteral("ControllerOnly_bool"), setting.controllerOnly);
 
     callRpc(profile, QStringLiteral("SetFarmSetting"), params,
-            [this, id = profile.id](const QJsonObject &)
-            {
-                emit farmSettingSaved(id);
-            });
+        [this, id = profile.id](const QJsonObject &)
+        {
+            emit farmSettingSaved(id);
+        });
 }
 
 void SoftEtherRpcClient::fetchEnumFarmMember(const ServerProfile &profile)
 {
     callRpc(profile, QStringLiteral("EnumFarmMember"), QJsonObject{},
-            [this, id = profile.id](const QJsonObject &res)
+        [this, id = profile.id](const QJsonObject &res)
+        {
+            QList<FarmMemberInfo> list;
+            const QJsonArray arr = res.value(QStringLiteral("FarmMemberList")).toArray();
+            for (const QJsonValue &v : arr)
             {
-                QList<FarmMemberInfo> list;
-                const QJsonArray arr = res.value(QStringLiteral("FarmMemberList")).toArray();
-                for (const QJsonValue &v : arr)
-                {
-                    const QJsonObject o = v.toObject();
-                    FarmMemberInfo m;
-                    m.id = static_cast<quint32>(o.value(QStringLiteral("Id_u32")).toInt());
-                    m.controller = o.value(QStringLiteral("Controller_bool")).toBool();
-                    m.connectedTime = o.value(QStringLiteral("ConnectedTime_dt")).toString();
-                    m.ipAddress = o.value(QStringLiteral("Ip_ip")).toString();
-                    m.hostname = o.value(QStringLiteral("Hostname_str")).toString();
-                    m.point = static_cast<quint32>(o.value(QStringLiteral("Point_u32")).toInt());
-                    m.numSessions = static_cast<quint32>(o.value(QStringLiteral("NumSessions_u32")).toInt());
-                    m.numTcpConnections = static_cast<quint32>(o.value(QStringLiteral("NumTcpConnections_u32")).toInt());
-                    m.numHubs = static_cast<quint32>(o.value(QStringLiteral("NumHubs_u32")).toInt());
-                    m.assignedClientLicense = static_cast<quint32>(o.value(QStringLiteral("AssignedClientLicense_u32")).toInt());
-                    m.assignedBridgeLicense = static_cast<quint32>(o.value(QStringLiteral("AssignedBridgeLicense_u32")).toInt());
-                    list.append(m);
-                }
-                emit enumFarmMemberReceived(id, list);
-            });
+                const QJsonObject o = v.toObject();
+                FarmMemberInfo m;
+                m.id = static_cast<quint32>(o.value(QStringLiteral("Id_u32")).toInt());
+                m.controller = o.value(QStringLiteral("Controller_bool")).toBool();
+                m.connectedTime = o.value(QStringLiteral("ConnectedTime_dt")).toString();
+                m.ipAddress = o.value(QStringLiteral("Ip_ip")).toString();
+                m.hostname = o.value(QStringLiteral("Hostname_str")).toString();
+                m.point = static_cast<quint32>(o.value(QStringLiteral("Point_u32")).toInt());
+                m.numSessions = static_cast<quint32>(o.value(QStringLiteral("NumSessions_u32")).toInt());
+                m.numTcpConnections = static_cast<quint32>(o.value(QStringLiteral("NumTcpConnections_u32")).toInt());
+                m.numHubs = static_cast<quint32>(o.value(QStringLiteral("NumHubs_u32")).toInt());
+                m.assignedClientLicense = static_cast<quint32>(o.value(QStringLiteral("AssignedClientLicense_u32")).toInt());
+                m.assignedBridgeLicense = static_cast<quint32>(o.value(QStringLiteral("AssignedBridgeLicense_u32")).toInt());
+                list.append(m);
+            }
+            emit enumFarmMemberReceived(id, list);
+        });
 }
 
 void SoftEtherRpcClient::fetchFarmConnectionStatus(const ServerProfile &profile)
 {
     callRpc(profile, QStringLiteral("GetFarmConnectionStatus"), QJsonObject{},
-            [this, id = profile.id](const QJsonObject &res)
-            {
-                FarmConnectionStatus st;
-                st.ipAddress = res.value(QStringLiteral("Ip_ip")).toString();
-                st.port = static_cast<quint32>(res.value(QStringLiteral("Port_u32")).toInt());
-                st.online = res.value(QStringLiteral("Online_bool")).toBool();
-                st.lastError = static_cast<quint32>(res.value(QStringLiteral("LastError_u32")).toInt());
-                st.startedTime = res.value(QStringLiteral("StartedTime_dt")).toString();
-                st.currentConnectedTime = res.value(QStringLiteral("CurrentConnectedTime_dt")).toString();
-                st.firstConnectedTime = res.value(QStringLiteral("FirstConnectedTime_dt")).toString();
-                st.numConnected = static_cast<quint32>(res.value(QStringLiteral("NumConnected_u32")).toInt());
-                st.numTry = static_cast<quint32>(res.value(QStringLiteral("NumTry_u32")).toInt());
-                st.numFailed = static_cast<quint32>(res.value(QStringLiteral("NumFailed_u32")).toInt());
-                emit farmConnectionStatusReceived(id, st);
-            });
+        [this, id = profile.id](const QJsonObject &res)
+        {
+            FarmConnectionStatus st;
+            st.ipAddress = res.value(QStringLiteral("Ip_ip")).toString();
+            st.port = static_cast<quint32>(res.value(QStringLiteral("Port_u32")).toInt());
+            st.online = res.value(QStringLiteral("Online_bool")).toBool();
+            st.lastError = static_cast<quint32>(res.value(QStringLiteral("LastError_u32")).toInt());
+            st.startedTime = res.value(QStringLiteral("StartedTime_dt")).toString();
+            st.currentConnectedTime = res.value(QStringLiteral("CurrentConnectedTime_dt")).toString();
+            st.firstConnectedTime = res.value(QStringLiteral("FirstConnectedTime_dt")).toString();
+            st.numConnected = static_cast<quint32>(res.value(QStringLiteral("NumConnected_u32")).toInt());
+            st.numTry = static_cast<quint32>(res.value(QStringLiteral("NumTry_u32")).toInt());
+            st.numFailed = static_cast<quint32>(res.value(QStringLiteral("NumFailed_u32")).toInt());
+            emit farmConnectionStatusReceived(id, st);
+        });
 }
 
-// ============================================================================
-// Server Syslog & Virtual HUB Log Settings
-// ============================================================================
+// --- Server Syslog & Virtual HUB Log Settings ---
 
 void SoftEtherRpcClient::fetchSysLog(const ServerProfile &profile)
 {
     callRpc(profile, QStringLiteral("GetSysLog"), QJsonObject{},
-            [this, id = profile.id](const QJsonObject &res)
-            {
-                SysLogConfig cfg;
-                cfg.saveType = static_cast<quint32>(res.value(QStringLiteral("SaveType_u32")).toInt());
-                cfg.hostname = res.value(QStringLiteral("Hostname_str")).toString();
-                cfg.port = static_cast<quint32>(res.value(QStringLiteral("Port_u32")).toInt(514));
-                emit sysLogReceived(id, cfg);
-            });
+        [this, id = profile.id](const QJsonObject &res)
+        {
+            SysLogConfig cfg;
+            cfg.saveType = static_cast<quint32>(res.value(QStringLiteral("SaveType_u32")).toInt());
+            cfg.hostname = res.value(QStringLiteral("Hostname_str")).toString();
+            cfg.port = static_cast<quint32>(res.value(QStringLiteral("Port_u32")).toInt(514));
+            emit sysLogReceived(id, cfg);
+        });
 }
 
 void SoftEtherRpcClient::saveSysLog(const ServerProfile &profile, const SysLogConfig &cfg)
@@ -2057,10 +2154,10 @@ void SoftEtherRpcClient::saveSysLog(const ServerProfile &profile, const SysLogCo
     params.insert(QStringLiteral("Port_u32"), static_cast<qint64>(cfg.port));
 
     callRpc(profile, QStringLiteral("SetSysLog"), params,
-            [this, id = profile.id](const QJsonObject &)
-            {
-                emit sysLogSaved(id);
-            });
+        [this, id = profile.id](const QJsonObject &)
+        {
+            emit sysLogSaved(id);
+        });
 }
 
 void SoftEtherRpcClient::fetchHubLog(const ServerProfile &profile, const QString &hubName)
@@ -2068,21 +2165,21 @@ void SoftEtherRpcClient::fetchHubLog(const ServerProfile &profile, const QString
     QJsonObject params;
     params.insert(QStringLiteral("HubName_str"), hubName);
     callRpc(profile, QStringLiteral("GetHubLog"), params,
-            [this, id = profile.id, hubName](const QJsonObject &res)
+        [this, id = profile.id, hubName](const QJsonObject &res)
+        {
+            HubLogConfig cfg;
+            cfg.hubName = hubName;
+            cfg.saveSecurityLog = res.value(QStringLiteral("SaveSecurityLog_bool")).toBool();
+            cfg.securityLogSwitchType = static_cast<quint32>(res.value(QStringLiteral("SecurityLogSwitchType_u32")).toInt());
+            cfg.savePacketLog = res.value(QStringLiteral("SavePacketLog_bool")).toBool();
+            cfg.packetLogSwitchType = static_cast<quint32>(res.value(QStringLiteral("PacketLogSwitchType_u32")).toInt());
+            const QJsonArray arr = res.value(QStringLiteral("PacketLogConfig_u32")).toArray();
+            for (int i = 0; i < 8 && i < arr.size(); ++i)
             {
-                HubLogConfig cfg;
-                cfg.hubName = hubName;
-                cfg.saveSecurityLog = res.value(QStringLiteral("SaveSecurityLog_bool")).toBool();
-                cfg.securityLogSwitchType = static_cast<quint32>(res.value(QStringLiteral("SecurityLogSwitchType_u32")).toInt());
-                cfg.savePacketLog = res.value(QStringLiteral("SavePacketLog_bool")).toBool();
-                cfg.packetLogSwitchType = static_cast<quint32>(res.value(QStringLiteral("PacketLogSwitchType_u32")).toInt());
-                const QJsonArray arr = res.value(QStringLiteral("PacketLogConfig_u32")).toArray();
-                for (int i = 0; i < 8 && i < arr.size(); ++i)
-                {
-                    cfg.packetLogConfig[i] = static_cast<quint32>(arr.at(i).toInt());
-                }
-                emit hubLogReceived(id, hubName, cfg);
-            });
+                cfg.packetLogConfig[i] = static_cast<quint32>(arr.at(i).toInt());
+            }
+            emit hubLogReceived(id, hubName, cfg);
+        });
 }
 
 void SoftEtherRpcClient::saveHubLog(const ServerProfile &profile, const HubLogConfig &cfg)
@@ -2102,15 +2199,13 @@ void SoftEtherRpcClient::saveHubLog(const ServerProfile &profile, const HubLogCo
     params.insert(QStringLiteral("PacketLogConfig_u32"), arr);
 
     callRpc(profile, QStringLiteral("SetHubLog"), params,
-            [this, id = profile.id, hubName = cfg.hubName](const QJsonObject &)
-            {
-                emit hubLogSaved(id, hubName);
-            });
+        [this, id = profile.id, hubName = cfg.hubName](const QJsonObject &)
+        {
+            emit hubLogSaved(id, hubName);
+        });
 }
 
-// ============================================================================
-// Virtual HUB MAC & IP Table Management
-// ============================================================================
+// --- Virtual HUB MAC & IP Table Management ---
 
 void SoftEtherRpcClient::fetchEnumMacTable(const ServerProfile &profile, const QString &hubName)
 {
@@ -2118,43 +2213,43 @@ void SoftEtherRpcClient::fetchEnumMacTable(const ServerProfile &profile, const Q
     params[QStringLiteral("HubName_str")] = hubName;
 
     callRpc(profile, QStringLiteral("EnumMacTable"), params,
-            [this, profileId = profile.id, hubName](const QJsonObject &result)
+        [this, profileId = profile.id, hubName](const QJsonObject &result)
+        {
+            QList<MacTableEntry> entries;
+            const QJsonArray list = result.value(QStringLiteral("MacTable")).toArray();
+            entries.reserve(list.size());
+
+            for (const QJsonValue &val : list)
             {
-                QList<MacTableEntry> entries;
-                const QJsonArray list = result.value(QStringLiteral("MacTable")).toArray();
-                entries.reserve(list.size());
+                const QJsonObject obj = val.toObject();
+                MacTableEntry entry;
+                entry.key = static_cast<quint32>(obj.value(QStringLiteral("Key_u32")).toInteger());
+                entry.sessionName = obj.value(QStringLiteral("SessionName_str")).toString();
+                entry.createdTime = obj.value(QStringLiteral("CreatedTime_dt")).toString();
+                entry.updatedTime = obj.value(QStringLiteral("UpdatedTime_dt")).toString();
+                entry.vlanId = static_cast<quint32>(obj.value(QStringLiteral("VlanId_u32")).toInteger());
 
-                for (const QJsonValue &val : list)
+                const QByteArray macBytes = QByteArray::fromBase64(
+                    obj.value(QStringLiteral("MacAddress_bin")).toString().toLatin1());
+                if (macBytes.size() == 6)
                 {
-                    const QJsonObject obj = val.toObject();
-                    MacTableEntry entry;
-                    entry.key = static_cast<quint32>(obj.value(QStringLiteral("Key_u32")).toInteger());
-                    entry.sessionName = obj.value(QStringLiteral("SessionName_str")).toString();
-                    entry.createdTime = obj.value(QStringLiteral("CreatedTime_dt")).toString();
-                    entry.updatedTime = obj.value(QStringLiteral("UpdatedTime_dt")).toString();
-                    entry.vlanId = static_cast<quint32>(obj.value(QStringLiteral("VlanId_u32")).toInteger());
-
-                    const QByteArray macBytes = QByteArray::fromBase64(
-                        obj.value(QStringLiteral("MacAddress_bin")).toString().toLatin1());
-                    if (macBytes.size() == 6)
+                    QStringList octets;
+                    for (int i = 0; i < 6; ++i)
                     {
-                        QStringList octets;
-                        for (int i = 0; i < 6; ++i)
-                        {
-                            octets.append(QStringLiteral("%1").arg(static_cast<quint8>(macBytes.at(i)), 2, 16, QLatin1Char('0')).toUpper());
-                        }
-                        entry.macAddress = octets.join(QLatin1Char(':'));
+                        octets.append(QStringLiteral("%1").arg(static_cast<quint8>(macBytes.at(i)), 2, 16, QLatin1Char('0')).toUpper());
                     }
-                    else
-                    {
-                        entry.macAddress = obj.value(QStringLiteral("MacAddress_bin")).toString();
-                    }
-
-                    entries.append(entry);
+                    entry.macAddress = octets.join(QLatin1Char(':'));
+                }
+                else
+                {
+                    entry.macAddress = obj.value(QStringLiteral("MacAddress_bin")).toString();
                 }
 
-                emit enumMacTableReceived(profileId, hubName, entries);
-            });
+                entries.append(entry);
+            }
+
+            emit enumMacTableReceived(profileId, hubName, entries);
+        });
 }
 
 void SoftEtherRpcClient::deleteMacTable(const ServerProfile &profile, const QString &hubName, quint32 key)
@@ -2164,10 +2259,10 @@ void SoftEtherRpcClient::deleteMacTable(const ServerProfile &profile, const QStr
     params[QStringLiteral("Key_u32")] = static_cast<qint64>(key);
 
     callRpc(profile, QStringLiteral("DeleteMacTable"), params,
-            [this, profileId = profile.id, hubName, key](const QJsonObject &)
-            {
-                emit macTableDeleted(profileId, hubName, key);
-            });
+        [this, profileId = profile.id, hubName, key](const QJsonObject &)
+        {
+            emit macTableDeleted(profileId, hubName, key);
+        });
 }
 
 void SoftEtherRpcClient::fetchEnumIpTable(const ServerProfile &profile, const QString &hubName)
@@ -2176,27 +2271,27 @@ void SoftEtherRpcClient::fetchEnumIpTable(const ServerProfile &profile, const QS
     params[QStringLiteral("HubName_str")] = hubName;
 
     callRpc(profile, QStringLiteral("EnumIpTable"), params,
-            [this, profileId = profile.id, hubName](const QJsonObject &result)
+        [this, profileId = profile.id, hubName](const QJsonObject &result)
+        {
+            QList<IpTableEntry> entries;
+            const QJsonArray list = result.value(QStringLiteral("IpTable")).toArray();
+            entries.reserve(list.size());
+
+            for (const QJsonValue &val : list)
             {
-                QList<IpTableEntry> entries;
-                const QJsonArray list = result.value(QStringLiteral("IpTable")).toArray();
-                entries.reserve(list.size());
+                const QJsonObject obj = val.toObject();
+                IpTableEntry entry;
+                entry.key = static_cast<quint32>(obj.value(QStringLiteral("Key_u32")).toInteger());
+                entry.sessionName = obj.value(QStringLiteral("SessionName_str")).toString();
+                entry.ipAddress = obj.value(QStringLiteral("Ip_ip")).toString();
+                entry.dhcpAllocated = obj.value(QStringLiteral("DhcpAllocated_bool")).toBool();
+                entry.createdTime = obj.value(QStringLiteral("CreatedTime_dt")).toString();
+                entry.updatedTime = obj.value(QStringLiteral("UpdatedTime_dt")).toString();
+                entries.append(entry);
+            }
 
-                for (const QJsonValue &val : list)
-                {
-                    const QJsonObject obj = val.toObject();
-                    IpTableEntry entry;
-                    entry.key = static_cast<quint32>(obj.value(QStringLiteral("Key_u32")).toInteger());
-                    entry.sessionName = obj.value(QStringLiteral("SessionName_str")).toString();
-                    entry.ipAddress = obj.value(QStringLiteral("Ip_ip")).toString();
-                    entry.dhcpAllocated = obj.value(QStringLiteral("DhcpAllocated_bool")).toBool();
-                    entry.createdTime = obj.value(QStringLiteral("CreatedTime_dt")).toString();
-                    entry.updatedTime = obj.value(QStringLiteral("UpdatedTime_dt")).toString();
-                    entries.append(entry);
-                }
-
-                emit enumIpTableReceived(profileId, hubName, entries);
-            });
+            emit enumIpTableReceived(profileId, hubName, entries);
+        });
 }
 
 void SoftEtherRpcClient::deleteIpTable(const ServerProfile &profile, const QString &hubName, quint32 key)
@@ -2206,15 +2301,13 @@ void SoftEtherRpcClient::deleteIpTable(const ServerProfile &profile, const QStri
     params[QStringLiteral("Key_u32")] = static_cast<qint64>(key);
 
     callRpc(profile, QStringLiteral("DeleteIpTable"), params,
-            [this, profileId = profile.id, hubName, key](const QJsonObject &)
-            {
-                emit ipTableDeleted(profileId, hubName, key);
-            });
+        [this, profileId = profile.id, hubName, key](const QJsonObject &)
+        {
+            emit ipTableDeleted(profileId, hubName, key);
+        });
 }
 
-// ============================================================================
-// SecureNAT NAT & DHCP Tables
-// ============================================================================
+// --- SecureNAT NAT & DHCP Tables ---
 
 void SoftEtherRpcClient::fetchEnumNat(const ServerProfile &profile, const QString &hubName)
 {
@@ -2222,32 +2315,32 @@ void SoftEtherRpcClient::fetchEnumNat(const ServerProfile &profile, const QStrin
     params[QStringLiteral("HubName_str")] = hubName;
 
     callRpc(profile, QStringLiteral("EnumNat"), params,
-            [this, profileId = profile.id, hubName](const QJsonObject &result)
+        [this, profileId = profile.id, hubName](const QJsonObject &result)
+        {
+            QList<NatTableEntry> entries;
+            const QJsonArray list = result.value(QStringLiteral("NatTable")).toArray();
+            entries.reserve(list.size());
+
+            for (const QJsonValue &val : list)
             {
-                QList<NatTableEntry> entries;
-                const QJsonArray list = result.value(QStringLiteral("NatTable")).toArray();
-                entries.reserve(list.size());
+                const QJsonObject obj = val.toObject();
+                NatTableEntry e;
+                e.id = static_cast<quint32>(obj.value(QStringLiteral("Id_u32")).toInteger());
+                e.protocol = static_cast<quint32>(obj.value(QStringLiteral("Protocol_u32")).toInteger());
+                e.srcHost = obj.value(QStringLiteral("SrcHost_ip")).toString();
+                e.srcPort = static_cast<quint32>(obj.value(QStringLiteral("SrcPort_u32")).toInteger());
+                e.destHost = obj.value(QStringLiteral("DestHost_ip")).toString();
+                e.destPort = static_cast<quint32>(obj.value(QStringLiteral("DestPort_u32")).toInteger());
+                e.createdTime = obj.value(QStringLiteral("CreatedTime_dt")).toString();
+                e.lastCommTime = obj.value(QStringLiteral("LastCommTime_dt")).toString();
+                e.sendSize = static_cast<quint64>(obj.value(QStringLiteral("SendSize_u64")).toInteger());
+                e.recvSize = static_cast<quint64>(obj.value(QStringLiteral("RecvSize_u64")).toInteger());
+                e.tcpStatus = static_cast<quint32>(obj.value(QStringLiteral("TcpStatus_u32")).toInteger());
+                entries.append(e);
+            }
 
-                for (const QJsonValue &val : list)
-                {
-                    const QJsonObject obj = val.toObject();
-                    NatTableEntry e;
-                    e.id = static_cast<quint32>(obj.value(QStringLiteral("Id_u32")).toInteger());
-                    e.protocol = static_cast<quint32>(obj.value(QStringLiteral("Protocol_u32")).toInteger());
-                    e.srcHost = obj.value(QStringLiteral("SrcHost_ip")).toString();
-                    e.srcPort = static_cast<quint32>(obj.value(QStringLiteral("SrcPort_u32")).toInteger());
-                    e.destHost = obj.value(QStringLiteral("DestHost_ip")).toString();
-                    e.destPort = static_cast<quint32>(obj.value(QStringLiteral("DestPort_u32")).toInteger());
-                    e.createdTime = obj.value(QStringLiteral("CreatedTime_dt")).toString();
-                    e.lastCommTime = obj.value(QStringLiteral("LastCommTime_dt")).toString();
-                    e.sendSize = static_cast<quint64>(obj.value(QStringLiteral("SendSize_u64")).toInteger());
-                    e.recvSize = static_cast<quint64>(obj.value(QStringLiteral("RecvSize_u64")).toInteger());
-                    e.tcpStatus = static_cast<quint32>(obj.value(QStringLiteral("TcpStatus_u32")).toInteger());
-                    entries.append(e);
-                }
-
-                emit enumNatReceived(profileId, hubName, entries);
-            });
+            emit enumNatReceived(profileId, hubName, entries);
+        });
 }
 
 void SoftEtherRpcClient::fetchEnumDhcp(const ServerProfile &profile, const QString &hubName)
@@ -2256,49 +2349,47 @@ void SoftEtherRpcClient::fetchEnumDhcp(const ServerProfile &profile, const QStri
     params[QStringLiteral("HubName_str")] = hubName;
 
     callRpc(profile, QStringLiteral("EnumDhcp"), params,
-            [this, profileId = profile.id, hubName](const QJsonObject &result)
+        [this, profileId = profile.id, hubName](const QJsonObject &result)
+        {
+            QList<DhcpLeaseEntry> entries;
+            const QJsonArray list = result.value(QStringLiteral("DhcpTable")).toArray();
+            entries.reserve(list.size());
+
+            for (const QJsonValue &val : list)
             {
-                QList<DhcpLeaseEntry> entries;
-                const QJsonArray list = result.value(QStringLiteral("DhcpTable")).toArray();
-                entries.reserve(list.size());
+                const QJsonObject obj = val.toObject();
+                DhcpLeaseEntry e;
+                e.id = static_cast<quint32>(obj.value(QStringLiteral("Id_u32")).toInteger());
+                e.leasedTime = obj.value(QStringLiteral("LeasedTime_dt")).toString();
+                e.expireTime = obj.value(QStringLiteral("ExpireTime_dt")).toString();
+                e.ipAddress = obj.value(QStringLiteral("IpAddress_ip")).toString();
+                e.mask = static_cast<quint32>(obj.value(QStringLiteral("Mask_u32")).toInteger());
+                e.hostname = obj.value(QStringLiteral("Hostname_str")).toString();
 
-                for (const QJsonValue &val : list)
+                const QByteArray macBytes = QByteArray::fromBase64(
+                    obj.value(QStringLiteral("MacAddress_bin")).toString().toLatin1());
+                if (macBytes.size() == 6)
                 {
-                    const QJsonObject obj = val.toObject();
-                    DhcpLeaseEntry e;
-                    e.id = static_cast<quint32>(obj.value(QStringLiteral("Id_u32")).toInteger());
-                    e.leasedTime = obj.value(QStringLiteral("LeasedTime_dt")).toString();
-                    e.expireTime = obj.value(QStringLiteral("ExpireTime_dt")).toString();
-                    e.ipAddress = obj.value(QStringLiteral("IpAddress_ip")).toString();
-                    e.mask = static_cast<quint32>(obj.value(QStringLiteral("Mask_u32")).toInteger());
-                    e.hostname = obj.value(QStringLiteral("Hostname_str")).toString();
-
-                    const QByteArray macBytes = QByteArray::fromBase64(
-                        obj.value(QStringLiteral("MacAddress_bin")).toString().toLatin1());
-                    if (macBytes.size() == 6)
+                    QStringList octets;
+                    for (int i = 0; i < 6; ++i)
                     {
-                        QStringList octets;
-                        for (int i = 0; i < 6; ++i)
-                        {
-                            octets.append(QStringLiteral("%1").arg(static_cast<quint8>(macBytes.at(i)), 2, 16, QLatin1Char('0')).toUpper());
-                        }
-                        e.macAddress = octets.join(QLatin1Char(':'));
+                        octets.append(QStringLiteral("%1").arg(static_cast<quint8>(macBytes.at(i)), 2, 16, QLatin1Char('0')).toUpper());
                     }
-                    else
-                    {
-                        e.macAddress = obj.value(QStringLiteral("MacAddress_bin")).toString();
-                    }
-
-                    entries.append(e);
+                    e.macAddress = octets.join(QLatin1Char(':'));
+                }
+                else
+                {
+                    e.macAddress = obj.value(QStringLiteral("MacAddress_bin")).toString();
                 }
 
-                emit enumDhcpReceived(profileId, hubName, entries);
-            });
+                entries.append(e);
+            }
+
+            emit enumDhcpReceived(profileId, hubName, entries);
+        });
 }
 
-// ============================================================================
-// Detailed Status (Session / Virtual HUB / Server)
-// ============================================================================
+// --- Detailed Status (Session / Virtual HUB / Server) ---
 
 void SoftEtherRpcClient::fetchSessionStatus(const ServerProfile &profile, const QString &hubName, const QString &sessionName)
 {
@@ -2307,46 +2398,46 @@ void SoftEtherRpcClient::fetchSessionStatus(const ServerProfile &profile, const 
     params[QStringLiteral("Name_str")] = sessionName;
 
     callRpc(profile, QStringLiteral("GetSessionStatus"), params,
-            [this, profileId = profile.id, hubName](const QJsonObject &obj)
-            {
-                SessionStatusInfo st;
-                st.hubName = hubName;
-                st.name = obj.value(QStringLiteral("Name_str")).toString();
-                st.username = obj.value(QStringLiteral("Username_str")).toString();
-                st.groupName = obj.value(QStringLiteral("GroupName_str")).toString();
-                st.realUsername = obj.value(QStringLiteral("RealUsername_str")).toString();
-                st.sessionKey = QString::fromLatin1(
-                    QByteArray::fromBase64(obj.value(QStringLiteral("SessionKey_bin")).toString().toLatin1()).toHex(':').toUpper());
-                st.startTime = obj.value(QStringLiteral("StartTime_dt")).toString();
-                st.lastCommTime = obj.value(QStringLiteral("LastCommTime_dt")).toString();
-                st.cipherName = obj.value(QStringLiteral("CipherName_str")).toString();
-                st.useEncrypt = obj.value(QStringLiteral("UseEncrypt_bool")).toBool();
-                st.useCompress = obj.value(QStringLiteral("UseCompress_bool")).toBool();
-                st.halfConnection = obj.value(QStringLiteral("HalfConnection_bool")).toBool();
-                st.bridgeMode = obj.value(QStringLiteral("BridgeMode_bool")).toBool();
-                st.linkMode = obj.value(QStringLiteral("LinkMode_bool")).toBool();
-                st.secureNatMode = obj.value(QStringLiteral("SecureNatMode_bool")).toBool();
-                st.clientIp = obj.value(QStringLiteral("ClientIp_ip")).toString();
-                st.clientHostname = obj.value(QStringLiteral("ClientHostName_str")).toString();
-                st.clientProductName = obj.value(QStringLiteral("ClientProductName_str")).toString();
-                st.clientProductVer = static_cast<quint32>(obj.value(QStringLiteral("ClientProductVer_u32")).toInteger());
-                st.clientProductBuild = static_cast<quint32>(obj.value(QStringLiteral("ClientProductBuild_u32")).toInteger());
-                st.serverProductName = obj.value(QStringLiteral("ServerProductName_str")).toString();
-                st.currentNumTcp = static_cast<quint32>(obj.value(QStringLiteral("CurrentNumTcp_u32")).toInteger());
-                st.maxNumTcp = static_cast<quint32>(obj.value(QStringLiteral("MaxNumTcp_u32")).toInteger());
-                st.vlanId = static_cast<quint32>(obj.value(QStringLiteral("VLanId_u32")).toInteger());
+        [this, profileId = profile.id, hubName](const QJsonObject &obj)
+        {
+            SessionStatusInfo st;
+            st.hubName = hubName;
+            st.name = obj.value(QStringLiteral("Name_str")).toString();
+            st.username = obj.value(QStringLiteral("Username_str")).toString();
+            st.groupName = obj.value(QStringLiteral("GroupName_str")).toString();
+            st.realUsername = obj.value(QStringLiteral("RealUsername_str")).toString();
+            st.sessionKey = QString::fromLatin1(
+                QByteArray::fromBase64(obj.value(QStringLiteral("SessionKey_bin")).toString().toLatin1()).toHex(':').toUpper());
+            st.startTime = obj.value(QStringLiteral("StartTime_dt")).toString();
+            st.lastCommTime = obj.value(QStringLiteral("LastCommTime_dt")).toString();
+            st.cipherName = obj.value(QStringLiteral("CipherName_str")).toString();
+            st.useEncrypt = obj.value(QStringLiteral("UseEncrypt_bool")).toBool();
+            st.useCompress = obj.value(QStringLiteral("UseCompress_bool")).toBool();
+            st.halfConnection = obj.value(QStringLiteral("HalfConnection_bool")).toBool();
+            st.bridgeMode = obj.value(QStringLiteral("BridgeMode_bool")).toBool();
+            st.linkMode = obj.value(QStringLiteral("LinkMode_bool")).toBool();
+            st.secureNatMode = obj.value(QStringLiteral("SecureNatMode_bool")).toBool();
+            st.clientIp = obj.value(QStringLiteral("ClientIp_ip")).toString();
+            st.clientHostname = obj.value(QStringLiteral("ClientHostName_str")).toString();
+            st.clientProductName = obj.value(QStringLiteral("ClientProductName_str")).toString();
+            st.clientProductVer = static_cast<quint32>(obj.value(QStringLiteral("ClientProductVer_u32")).toInteger());
+            st.clientProductBuild = static_cast<quint32>(obj.value(QStringLiteral("ClientProductBuild_u32")).toInteger());
+            st.serverProductName = obj.value(QStringLiteral("ServerProductName_str")).toString();
+            st.currentNumTcp = static_cast<quint32>(obj.value(QStringLiteral("CurrentNumTcp_u32")).toInteger());
+            st.maxNumTcp = static_cast<quint32>(obj.value(QStringLiteral("MaxNumTcp_u32")).toInteger());
+            st.vlanId = static_cast<quint32>(obj.value(QStringLiteral("VLanId_u32")).toInteger());
 
-                st.recvUnicastBytes = static_cast<quint64>(obj.value(QStringLiteral("Recv.UnicastBytes_u64")).toInteger());
-                st.recvUnicastCount = static_cast<quint64>(obj.value(QStringLiteral("Recv.UnicastCount_u64")).toInteger());
-                st.recvBroadcastBytes = static_cast<quint64>(obj.value(QStringLiteral("Recv.BroadcastBytes_u64")).toInteger());
-                st.recvBroadcastCount = static_cast<quint64>(obj.value(QStringLiteral("Recv.BroadcastCount_u64")).toInteger());
-                st.sendUnicastBytes = static_cast<quint64>(obj.value(QStringLiteral("Send.UnicastBytes_u64")).toInteger());
-                st.sendUnicastCount = static_cast<quint64>(obj.value(QStringLiteral("Send.UnicastCount_u64")).toInteger());
-                st.sendBroadcastBytes = static_cast<quint64>(obj.value(QStringLiteral("Send.BroadcastBytes_u64")).toInteger());
-                st.sendBroadcastCount = static_cast<quint64>(obj.value(QStringLiteral("Send.BroadcastCount_u64")).toInteger());
+            st.recvUnicastBytes = static_cast<quint64>(obj.value(QStringLiteral("Recv.UnicastBytes_u64")).toInteger());
+            st.recvUnicastCount = static_cast<quint64>(obj.value(QStringLiteral("Recv.UnicastCount_u64")).toInteger());
+            st.recvBroadcastBytes = static_cast<quint64>(obj.value(QStringLiteral("Recv.BroadcastBytes_u64")).toInteger());
+            st.recvBroadcastCount = static_cast<quint64>(obj.value(QStringLiteral("Recv.BroadcastCount_u64")).toInteger());
+            st.sendUnicastBytes = static_cast<quint64>(obj.value(QStringLiteral("Send.UnicastBytes_u64")).toInteger());
+            st.sendUnicastCount = static_cast<quint64>(obj.value(QStringLiteral("Send.UnicastCount_u64")).toInteger());
+            st.sendBroadcastBytes = static_cast<quint64>(obj.value(QStringLiteral("Send.BroadcastBytes_u64")).toInteger());
+            st.sendBroadcastCount = static_cast<quint64>(obj.value(QStringLiteral("Send.BroadcastCount_u64")).toInteger());
 
-                emit sessionStatusReceived(profileId, st);
-            });
+            emit sessionStatusReceived(profileId, st);
+        });
 }
 
 void SoftEtherRpcClient::fetchHubStatus(const ServerProfile &profile, const QString &hubName)
@@ -2355,100 +2446,98 @@ void SoftEtherRpcClient::fetchHubStatus(const ServerProfile &profile, const QStr
     params[QStringLiteral("HubName_str")] = hubName;
 
     callRpc(profile, QStringLiteral("GetHubStatus"), params,
-            [this, profileId = profile.id](const QJsonObject &obj)
-            {
-                HubStatusInfo st;
-                st.hubName = obj.value(QStringLiteral("HubName_str")).toString();
-                st.online = obj.value(QStringLiteral("Online_bool")).toBool();
-                st.hubType = static_cast<quint32>(obj.value(QStringLiteral("HubType_u32")).toInteger());
-                st.numSessions = static_cast<quint32>(obj.value(QStringLiteral("NumSessions_u32")).toInteger());
-                st.numSessionsClient = static_cast<quint32>(obj.value(QStringLiteral("NumSessionsClient_u32")).toInteger());
-                st.numSessionsBridge = static_cast<quint32>(obj.value(QStringLiteral("NumSessionsBridge_u32")).toInteger());
-                st.numAccessLists = static_cast<quint32>(obj.value(QStringLiteral("NumAccessLists_u32")).toInteger());
-                st.numUsers = static_cast<quint32>(obj.value(QStringLiteral("NumUsers_u32")).toInteger());
-                st.numGroups = static_cast<quint32>(obj.value(QStringLiteral("NumGroups_u32")).toInteger());
-                st.numMacTables = static_cast<quint32>(obj.value(QStringLiteral("NumMacTables_u32")).toInteger());
-                st.numIpTables = static_cast<quint32>(obj.value(QStringLiteral("NumIpTables_u32")).toInteger());
-                st.recvUnicastBytes = static_cast<quint64>(obj.value(QStringLiteral("Recv.UnicastBytes_u64")).toInteger());
-                st.recvBroadcastBytes = static_cast<quint64>(obj.value(QStringLiteral("Recv.BroadcastBytes_u64")).toInteger());
-                st.sendUnicastBytes = static_cast<quint64>(obj.value(QStringLiteral("Send.UnicastBytes_u64")).toInteger());
-                st.sendBroadcastBytes = static_cast<quint64>(obj.value(QStringLiteral("Send.BroadcastBytes_u64")).toInteger());
-                st.numLogin = static_cast<quint32>(obj.value(QStringLiteral("NumLogin_u32")).toInteger());
-                st.lastCommTime = obj.value(QStringLiteral("LastCommTime_dt")).toString();
-                st.createdTime = obj.value(QStringLiteral("CreatedTime_dt")).toString();
-                st.lastLoginTime = obj.value(QStringLiteral("LastLoginTime_dt")).toString();
-                st.secureNatEnabled = obj.value(QStringLiteral("SecureNATEnabled_bool")).toBool();
+        [this, profileId = profile.id](const QJsonObject &obj)
+        {
+            HubStatusInfo st;
+            st.hubName = obj.value(QStringLiteral("HubName_str")).toString();
+            st.online = obj.value(QStringLiteral("Online_bool")).toBool();
+            st.hubType = static_cast<quint32>(obj.value(QStringLiteral("HubType_u32")).toInteger());
+            st.numSessions = static_cast<quint32>(obj.value(QStringLiteral("NumSessions_u32")).toInteger());
+            st.numSessionsClient = static_cast<quint32>(obj.value(QStringLiteral("NumSessionsClient_u32")).toInteger());
+            st.numSessionsBridge = static_cast<quint32>(obj.value(QStringLiteral("NumSessionsBridge_u32")).toInteger());
+            st.numAccessLists = static_cast<quint32>(obj.value(QStringLiteral("NumAccessLists_u32")).toInteger());
+            st.numUsers = static_cast<quint32>(obj.value(QStringLiteral("NumUsers_u32")).toInteger());
+            st.numGroups = static_cast<quint32>(obj.value(QStringLiteral("NumGroups_u32")).toInteger());
+            st.numMacTables = static_cast<quint32>(obj.value(QStringLiteral("NumMacTables_u32")).toInteger());
+            st.numIpTables = static_cast<quint32>(obj.value(QStringLiteral("NumIpTables_u32")).toInteger());
+            st.recvUnicastBytes = static_cast<quint64>(obj.value(QStringLiteral("Recv.UnicastBytes_u64")).toInteger());
+            st.recvBroadcastBytes = static_cast<quint64>(obj.value(QStringLiteral("Recv.BroadcastBytes_u64")).toInteger());
+            st.sendUnicastBytes = static_cast<quint64>(obj.value(QStringLiteral("Send.UnicastBytes_u64")).toInteger());
+            st.sendBroadcastBytes = static_cast<quint64>(obj.value(QStringLiteral("Send.BroadcastBytes_u64")).toInteger());
+            st.numLogin = static_cast<quint32>(obj.value(QStringLiteral("NumLogin_u32")).toInteger());
+            st.lastCommTime = obj.value(QStringLiteral("LastCommTime_dt")).toString();
+            st.createdTime = obj.value(QStringLiteral("CreatedTime_dt")).toString();
+            st.lastLoginTime = obj.value(QStringLiteral("LastLoginTime_dt")).toString();
+            st.secureNatEnabled = obj.value(QStringLiteral("SecureNATEnabled_bool")).toBool();
 
-                emit hubStatusReceived(profileId, st);
-            });
+            emit hubStatusReceived(profileId, st);
+        });
 }
 
 void SoftEtherRpcClient::fetchServerStatus(const ServerProfile &profile)
 {
     callRpc(profile, QStringLiteral("GetServerStatus"), QJsonObject(),
-            [this, profileId = profile.id](const QJsonObject &obj)
-            {
-                ServerStatusInfo st;
-                st.serverType = static_cast<quint32>(obj.value(QStringLiteral("ServerType_u32")).toInteger());
-                st.numTcpConnections = static_cast<quint32>(obj.value(QStringLiteral("NumTcpConnections_u32")).toInteger());
-                st.numTcpConnectionsLocal = static_cast<quint32>(obj.value(QStringLiteral("NumTcpConnectionsLocal_u32")).toInteger());
-                st.numTcpConnectionsRemote = static_cast<quint32>(obj.value(QStringLiteral("NumTcpConnectionsRemote_u32")).toInteger());
-                st.numHubTotal = static_cast<quint32>(obj.value(QStringLiteral("NumHubTotal_u32")).toInteger());
-                st.numHubStandalone = static_cast<quint32>(obj.value(QStringLiteral("NumHubStandalone_u32")).toInteger());
-                st.numHubStatic = static_cast<quint32>(obj.value(QStringLiteral("NumHubStatic_u32")).toInteger());
-                st.numHubDynamic = static_cast<quint32>(obj.value(QStringLiteral("NumHubDynamic_u32")).toInteger());
-                st.numSessionsTotal = static_cast<quint32>(obj.value(QStringLiteral("NumSessionsTotal_u32")).toInteger());
-                st.numSessionsLocal = static_cast<quint32>(obj.value(QStringLiteral("NumSessionsLocal_u32")).toInteger());
-                st.numSessionsRemote = static_cast<quint32>(obj.value(QStringLiteral("NumSessionsRemote_u32")).toInteger());
-                st.numMacTables = static_cast<quint32>(obj.value(QStringLiteral("NumMacTables_u32")).toInteger());
-                st.numIpTables = static_cast<quint32>(obj.value(QStringLiteral("NumIpTables_u32")).toInteger());
-                st.numUsers = static_cast<quint32>(obj.value(QStringLiteral("NumUsers_u32")).toInteger());
-                st.numGroups = static_cast<quint32>(obj.value(QStringLiteral("NumGroups_u32")).toInteger());
-                st.assignedClientLicenses = static_cast<quint32>(obj.value(QStringLiteral("AssignedClientLicenses_u32")).toInteger());
-                st.assignedBridgeLicenses = static_cast<quint32>(obj.value(QStringLiteral("AssignedBridgeLicenses_u32")).toInteger());
-                st.recvUnicastBytes = static_cast<quint64>(obj.value(QStringLiteral("Recv.UnicastBytes_u64")).toInteger());
-                st.recvBroadcastBytes = static_cast<quint64>(obj.value(QStringLiteral("Recv.BroadcastBytes_u64")).toInteger());
-                st.sendUnicastBytes = static_cast<quint64>(obj.value(QStringLiteral("Send.UnicastBytes_u64")).toInteger());
-                st.sendBroadcastBytes = static_cast<quint64>(obj.value(QStringLiteral("Send.BroadcastBytes_u64")).toInteger());
-                st.startTime = obj.value(QStringLiteral("StartTime_dt")).toString();
-                st.currentTime = obj.value(QStringLiteral("CurrentTime_dt")).toString();
-                st.totalMemory = static_cast<quint64>(obj.value(QStringLiteral("TotalMemory_u64")).toInteger());
-                st.usedMemory = static_cast<quint64>(obj.value(QStringLiteral("UsedMemory_u64")).toInteger());
-                st.freeMemory = static_cast<quint64>(obj.value(QStringLiteral("FreeMemory_u64")).toInteger());
-                st.totalPhys = static_cast<quint64>(obj.value(QStringLiteral("TotalPhys_u64")).toInteger());
-                st.usedPhys = static_cast<quint64>(obj.value(QStringLiteral("UsedPhys_u64")).toInteger());
-                st.freePhys = static_cast<quint64>(obj.value(QStringLiteral("FreePhys_u64")).toInteger());
+        [this, profileId = profile.id](const QJsonObject &obj)
+        {
+            ServerStatusInfo st;
+            st.serverType = static_cast<quint32>(obj.value(QStringLiteral("ServerType_u32")).toInteger());
+            st.numTcpConnections = static_cast<quint32>(obj.value(QStringLiteral("NumTcpConnections_u32")).toInteger());
+            st.numTcpConnectionsLocal = static_cast<quint32>(obj.value(QStringLiteral("NumTcpConnectionsLocal_u32")).toInteger());
+            st.numTcpConnectionsRemote = static_cast<quint32>(obj.value(QStringLiteral("NumTcpConnectionsRemote_u32")).toInteger());
+            st.numHubTotal = static_cast<quint32>(obj.value(QStringLiteral("NumHubTotal_u32")).toInteger());
+            st.numHubStandalone = static_cast<quint32>(obj.value(QStringLiteral("NumHubStandalone_u32")).toInteger());
+            st.numHubStatic = static_cast<quint32>(obj.value(QStringLiteral("NumHubStatic_u32")).toInteger());
+            st.numHubDynamic = static_cast<quint32>(obj.value(QStringLiteral("NumHubDynamic_u32")).toInteger());
+            st.numSessionsTotal = static_cast<quint32>(obj.value(QStringLiteral("NumSessionsTotal_u32")).toInteger());
+            st.numSessionsLocal = static_cast<quint32>(obj.value(QStringLiteral("NumSessionsLocal_u32")).toInteger());
+            st.numSessionsRemote = static_cast<quint32>(obj.value(QStringLiteral("NumSessionsRemote_u32")).toInteger());
+            st.numMacTables = static_cast<quint32>(obj.value(QStringLiteral("NumMacTables_u32")).toInteger());
+            st.numIpTables = static_cast<quint32>(obj.value(QStringLiteral("NumIpTables_u32")).toInteger());
+            st.numUsers = static_cast<quint32>(obj.value(QStringLiteral("NumUsers_u32")).toInteger());
+            st.numGroups = static_cast<quint32>(obj.value(QStringLiteral("NumGroups_u32")).toInteger());
+            st.assignedClientLicenses = static_cast<quint32>(obj.value(QStringLiteral("AssignedClientLicenses_u32")).toInteger());
+            st.assignedBridgeLicenses = static_cast<quint32>(obj.value(QStringLiteral("AssignedBridgeLicenses_u32")).toInteger());
+            st.recvUnicastBytes = static_cast<quint64>(obj.value(QStringLiteral("Recv.UnicastBytes_u64")).toInteger());
+            st.recvBroadcastBytes = static_cast<quint64>(obj.value(QStringLiteral("Recv.BroadcastBytes_u64")).toInteger());
+            st.sendUnicastBytes = static_cast<quint64>(obj.value(QStringLiteral("Send.UnicastBytes_u64")).toInteger());
+            st.sendBroadcastBytes = static_cast<quint64>(obj.value(QStringLiteral("Send.BroadcastBytes_u64")).toInteger());
+            st.startTime = obj.value(QStringLiteral("StartTime_dt")).toString();
+            st.currentTime = obj.value(QStringLiteral("CurrentTime_dt")).toString();
+            st.totalMemory = static_cast<quint64>(obj.value(QStringLiteral("TotalMemory_u64")).toInteger());
+            st.usedMemory = static_cast<quint64>(obj.value(QStringLiteral("UsedMemory_u64")).toInteger());
+            st.freeMemory = static_cast<quint64>(obj.value(QStringLiteral("FreeMemory_u64")).toInteger());
+            st.totalPhys = static_cast<quint64>(obj.value(QStringLiteral("TotalPhys_u64")).toInteger());
+            st.usedPhys = static_cast<quint64>(obj.value(QStringLiteral("UsedPhys_u64")).toInteger());
+            st.freePhys = static_cast<quint64>(obj.value(QStringLiteral("FreePhys_u64")).toInteger());
 
-                emit serverStatusReceived(profileId, st);
-            });
+            emit serverStatusReceived(profileId, st);
+        });
 }
 
-// ============================================================================
-// Log File Browser & Download (EnumLogFile / ReadLogFile)
-// ============================================================================
+// --- Log File Browser & Download (EnumLogFile / ReadLogFile) ---
 
 void SoftEtherRpcClient::fetchEnumLogFile(const ServerProfile &profile)
 {
     callRpc(profile, QStringLiteral("EnumLogFile"), QJsonObject(),
-            [this, profileId = profile.id](const QJsonObject &result)
+        [this, profileId = profile.id](const QJsonObject &result)
+        {
+            QList<LogFileInfo> files;
+            const QJsonArray list = result.value(QStringLiteral("LogFiles")).toArray();
+            files.reserve(list.size());
+
+            for (const QJsonValue &val : list)
             {
-                QList<LogFileInfo> files;
-                const QJsonArray list = result.value(QStringLiteral("LogFiles")).toArray();
-                files.reserve(list.size());
+                const QJsonObject obj = val.toObject();
+                LogFileInfo info;
+                info.filePath = obj.value(QStringLiteral("FilePath_str")).toString();
+                info.serverName = obj.value(QStringLiteral("ServerName_str")).toString();
+                info.fileSize = static_cast<quint32>(obj.value(QStringLiteral("FileSize_u32")).toInteger());
+                info.updatedTime = obj.value(QStringLiteral("UpdatedTime_dt")).toString();
+                files.append(info);
+            }
 
-                for (const QJsonValue &val : list)
-                {
-                    const QJsonObject obj = val.toObject();
-                    LogFileInfo info;
-                    info.filePath = obj.value(QStringLiteral("FilePath_str")).toString();
-                    info.serverName = obj.value(QStringLiteral("ServerName_str")).toString();
-                    info.fileSize = static_cast<quint32>(obj.value(QStringLiteral("FileSize_u32")).toInteger());
-                    info.updatedTime = obj.value(QStringLiteral("UpdatedTime_dt")).toString();
-                    files.append(info);
-                }
-
-                emit enumLogFileReceived(profileId, files);
-            });
+            emit enumLogFileReceived(profileId, files);
+        });
 }
 
 void SoftEtherRpcClient::readLogFile(const ServerProfile &profile, const QString &serverName, const QString &filePath, quint32 offset)
@@ -2459,18 +2548,16 @@ void SoftEtherRpcClient::readLogFile(const ServerProfile &profile, const QString
     params[QStringLiteral("Offset_u32")] = static_cast<qint64>(offset);
 
     callRpc(profile, QStringLiteral("ReadLogFile"), params,
-            [this, profileId = profile.id, filePath](const QJsonObject &obj)
-            {
-                const quint32 returnedOffset = static_cast<quint32>(obj.value(QStringLiteral("Offset_u32")).toInteger());
-                const QByteArray data = QByteArray::fromBase64(
-                    obj.value(QStringLiteral("Buffer_bin")).toString().toLatin1());
-                emit logFileChunkReceived(profileId, filePath, returnedOffset, data);
-            });
+        [this, profileId = profile.id, filePath](const QJsonObject &obj)
+        {
+            const quint32 returnedOffset = static_cast<quint32>(obj.value(QStringLiteral("Offset_u32")).toInteger());
+            const QByteArray data = QByteArray::fromBase64(
+                obj.value(QStringLiteral("Buffer_bin")).toString().toLatin1());
+            emit logFileChunkReceived(profileId, filePath, returnedOffset, data);
+        });
 }
 
-// ============================================================================
-// Virtual HUB Extended & Admin Options (GetHubExtOptions / GetHubAdminOptions)
-// ============================================================================
+// --- Virtual HUB Extended & Admin Options (GetHubExtOptions / GetHubAdminOptions) ---
 
 namespace
 {
@@ -2519,10 +2606,10 @@ void SoftEtherRpcClient::fetchHubExtOptions(const ServerProfile &profile, const 
     params[QStringLiteral("HubName_str")] = hubName;
 
     callRpc(profile, QStringLiteral("GetHubExtOptions"), params,
-            [this, profileId = profile.id, hubName](const QJsonObject &res)
-            {
-                emit hubExtOptionsReceived(profileId, hubName, parseAdminOptionList(res));
-            });
+        [this, profileId = profile.id, hubName](const QJsonObject &res)
+        {
+            emit hubExtOptionsReceived(profileId, hubName, parseAdminOptionList(res));
+        });
 }
 
 void SoftEtherRpcClient::saveHubExtOptions(const ServerProfile &profile,
@@ -2531,10 +2618,10 @@ void SoftEtherRpcClient::saveHubExtOptions(const ServerProfile &profile,
 {
     const QJsonObject params = buildAdminOptionParams(hubName, items);
     callRpc(profile, QStringLiteral("SetHubExtOptions"), params,
-            [this, profileId = profile.id, hubName](const QJsonObject &)
-            {
-                emit hubExtOptionsSaved(profileId, hubName);
-            });
+        [this, profileId = profile.id, hubName](const QJsonObject &)
+        {
+            emit hubExtOptionsSaved(profileId, hubName);
+        });
 }
 
 void SoftEtherRpcClient::fetchHubAdminOptions(const ServerProfile &profile, const QString &hubName)
@@ -2543,10 +2630,10 @@ void SoftEtherRpcClient::fetchHubAdminOptions(const ServerProfile &profile, cons
     params[QStringLiteral("HubName_str")] = hubName;
 
     callRpc(profile, QStringLiteral("GetHubAdminOptions"), params,
-            [this, profileId = profile.id, hubName](const QJsonObject &res)
-            {
-                emit hubAdminOptionsReceived(profileId, hubName, parseAdminOptionList(res));
-            });
+        [this, profileId = profile.id, hubName](const QJsonObject &res)
+        {
+            emit hubAdminOptionsReceived(profileId, hubName, parseAdminOptionList(res));
+        });
 }
 
 void SoftEtherRpcClient::saveHubAdminOptions(const ServerProfile &profile,
@@ -2555,15 +2642,13 @@ void SoftEtherRpcClient::saveHubAdminOptions(const ServerProfile &profile,
 {
     const QJsonObject params = buildAdminOptionParams(hubName, items);
     callRpc(profile, QStringLiteral("SetHubAdminOptions"), params,
-            [this, profileId = profile.id, hubName](const QJsonObject &)
-            {
-                emit hubAdminOptionsSaved(profileId, hubName);
-            });
+        [this, profileId = profile.id, hubName](const QJsonObject &)
+        {
+            emit hubAdminOptionsSaved(profileId, hubName);
+        });
 }
 
-// ============================================================================
-// Virtual HUB Login Message (GetHubMsg / SetHubMsg)
-// ============================================================================
+// --- Virtual HUB Login Message (GetHubMsg / SetHubMsg) ---
 
 void SoftEtherRpcClient::fetchHubMsg(const ServerProfile &profile, const QString &hubName)
 {
@@ -2571,22 +2656,22 @@ void SoftEtherRpcClient::fetchHubMsg(const ServerProfile &profile, const QString
     params[QStringLiteral("HubName_str")] = hubName;
 
     callRpc(profile, QStringLiteral("GetHubMsg"), params,
-            [this, profileId = profile.id, hubName](const QJsonObject &res)
+        [this, profileId = profile.id, hubName](const QJsonObject &res)
+        {
+            QString msg;
+            if (res.contains(QStringLiteral("Msg_bin")))
             {
-                QString msg;
-                if (res.contains(QStringLiteral("Msg_bin")))
-                {
-                    const QByteArray raw = QByteArray::fromBase64(
-                        res.value(QStringLiteral("Msg_bin")).toString().toLatin1());
-                    msg = QString::fromUtf8(raw);
-                }
-                else
-                {
-                    msg = res.value(QStringLiteral("Msg_utf")).toString();
-                }
-                msg.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
-                emit hubMsgReceived(profileId, hubName, msg);
-            });
+                const QByteArray raw = QByteArray::fromBase64(
+                    res.value(QStringLiteral("Msg_bin")).toString().toLatin1());
+                msg = QString::fromUtf8(raw);
+            }
+            else
+            {
+                msg = res.value(QStringLiteral("Msg_utf")).toString();
+            }
+            msg.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
+            emit hubMsgReceived(profileId, hubName, msg);
+        });
 }
 
 void SoftEtherRpcClient::saveHubMsg(const ServerProfile &profile, const QString &hubName, const QString &message)
@@ -2602,15 +2687,13 @@ void SoftEtherRpcClient::saveHubMsg(const ServerProfile &profile, const QString 
     params[QStringLiteral("Msg_bin")] = QString::fromLatin1(utf8Bytes.toBase64());
 
     callRpc(profile, QStringLiteral("SetHubMsg"), params,
-            [this, profileId = profile.id, hubName](const QJsonObject &)
-            {
-                emit hubMsgSaved(profileId, hubName);
-            });
+        [this, profileId = profile.id, hubName](const QJsonObject &)
+        {
+            emit hubMsgSaved(profileId, hubName);
+        });
 }
 
-// ============================================================================
-// VPN Azure Cloud Service (GetAzureStatus / SetAzureStatus)
-// ============================================================================
+// --- VPN Azure Cloud Service (GetAzureStatus / SetAzureStatus) ---
 
 void SoftEtherRpcClient::fetchAzureStatus(const ServerProfile &profile)
 {
@@ -2660,54 +2743,4 @@ void SoftEtherRpcClient::saveAzureStatus(const ServerProfile &profile, bool enab
             }
             return false;
         });
-}
-
-// ============================================================================
-// Server Cipher & Special Listener (GetServerCipher / GetSpecialListener)
-// ============================================================================
-
-void SoftEtherRpcClient::fetchServerCipher(const ServerProfile &profile)
-{
-    callRpc(profile, QStringLiteral("GetServerCipher"), QJsonObject{},
-            [this, profileId = profile.id](const QJsonObject &res)
-            {
-                emit serverCipherReceived(profileId, res.value(QStringLiteral("String_str")).toString());
-            });
-}
-
-void SoftEtherRpcClient::saveServerCipher(const ServerProfile &profile, const QString &cipherString)
-{
-    QJsonObject params;
-    params[QStringLiteral("String_str")] = cipherString.trimmed();
-
-    callRpc(profile, QStringLiteral("SetServerCipher"), params,
-            [this, profileId = profile.id](const QJsonObject &)
-            {
-                emit serverCipherSaved(profileId);
-            });
-}
-
-void SoftEtherRpcClient::fetchSpecialListener(const ServerProfile &profile)
-{
-    callRpc(profile, QStringLiteral("GetSpecialListener"), QJsonObject{},
-            [this, profileId = profile.id](const QJsonObject &res)
-            {
-                SpecialListenerInfo info;
-                info.vpnOverIcmp = res.value(QStringLiteral("VpnOverIcmpListener_bool")).toBool();
-                info.vpnOverDns = res.value(QStringLiteral("VpnOverDnsListener_bool")).toBool();
-                emit specialListenerReceived(profileId, info);
-            });
-}
-
-void SoftEtherRpcClient::saveSpecialListener(const ServerProfile &profile, const SpecialListenerInfo &info)
-{
-    QJsonObject params;
-    params[QStringLiteral("VpnOverIcmpListener_bool")] = info.vpnOverIcmp;
-    params[QStringLiteral("VpnOverDnsListener_bool")] = info.vpnOverDns;
-
-    callRpc(profile, QStringLiteral("SetSpecialListener"), params,
-            [this, profileId = profile.id](const QJsonObject &)
-            {
-                emit specialListenerSaved(profileId);
-            });
 }

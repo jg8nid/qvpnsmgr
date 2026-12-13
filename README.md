@@ -4,12 +4,12 @@
 
 It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin API** over HTTP/HTTPS, providing a native desktop management experience on Linux, macOS, and Windows with **complete administrative feature parity** alongside the Windows-only *SoftEther VPN Server Manager* (`vpnsmgr`)—leaving no core server or Virtual HUB management functions unimplemented.
 
-> **Current Version:** `0.5.0`  
+> **Current Version:** `0.6.0`<br>
 > **License:** Apache License 2.0
 
 ---
 
-## ✨ Features (v0.4.0)
+## ✨ Features (v0.6.0)
 
 `qvpnsmgr` implements the full administrative surface of SoftEther VPN Server's JSON-RPC Admin API, covering every server-wide and Virtual HUB configuration workflow without unimplemented placeholders.
 
@@ -17,7 +17,7 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 * **Multi-Server Profile Management**: Save and organize multiple connection profiles supporting both **Server Admin Mode** and **Virtual HUB Admin Mode**.
 * **Client Connection Setting (`.vpn`) Import & Export**: Generate SoftEther VPN Client compatible `.vpn` connection files directly from server profiles or Virtual HUBs, and import existing `.vpn` files into connection profiles.
 * **TOFU (Trust On First Use) Certificate Verification**: Inspects and stores the SHA-256 fingerprint of self-signed server TLS certificates upon first connection and alerts you immediately if a certificate changes.
-* **Full Internationalization (i18n) & Runtime Language Switching**: Built-in Qt Linguist localization supporting instant runtime UI switching between **English** and **Japanese** (with extensible `.ts` / `.qm` translation bundles embedded into the binary).
+* **Language settings**: Select a language under Settings and restart the application to apply it.
 
 ### Server-Wide Administration
 * **Server Overview & Detailed Statistics**: View product edition, version/build info, cluster mode, hostname, host OS details, and real-time server-wide traffic/resource statistics (`GetServerInfo`, `GetServerStatus`).
@@ -63,13 +63,13 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 
 `qvpnsmgr` is designed from the ground up with full Qt Linguist internationalization support:
 
-* **Supported Languages**: English (source default) and Japanese (`translations/qvpnsmgr_ja.ts`).
-* **Zero External Runtime Files Needed**: Compiled `.qm` translation catalogs are automatically bundled into the executable via Qt's resource system (`RESOURCE_PREFIX "/i18n"`), ensuring portable deployment without missing translation paths.
-* **Live Runtime Switching**: Switch languages on the fly from the UI without restarting the application; your preferred locale is persisted automatically.
+* English is the source language. The Japanese, German and French catalogs are empty templates in this release.
+* The build generates external `.qm` files under `build/translations`. Installation places them under `share/qvpnsmgr/translations` by default.
+* Language preferences take effect after restart.
 * **Adding a New Language**:
-  1. Add a new `.ts` file (e.g., `translations/qvpnsmgr_<lang>.ts`) to `qt_add_translations()` in `CMakeLists.txt`.
+  1. Register the language in `I18N_TRANSLATED_LANGUAGES` and its catalog in `TS_FILES` in `CMakeLists.txt`.
   2. Update translation strings using `lupdate` (`cmake --build build --target update_translations`) and translate them with **Qt Linguist**.
-  3. Rebuild the project—`lrelease` will automatically compile and embed the `.qm` bundle.
+  3. Rebuild the project to compile the catalogs with `lrelease`.
 
 ---
 

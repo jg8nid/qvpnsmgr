@@ -6,6 +6,7 @@
 #include <QList>
 #include <QString>
 #include <QUuid>
+#include <QtGlobal>
 
 // Connection profile representing a target SoftEther VPN Server (or specific Virtual HUB).
 struct ServerProfile
@@ -35,9 +36,7 @@ public:
     static void saveAll(const QList<ServerProfile> &profiles);
 };
 
-// ============================================================================
-// SoftEther VPN Client Connection Setting File (.vpn) Import / Export
-// ============================================================================
+// --- SoftEther VPN Client Connection Setting File (.vpn) Import / Export ---
 
 struct VpnClientExportOptions
 {

@@ -3,20 +3,28 @@
 
 #include "ClusterAndSyslogDialog.h"
 
+#include <QAbstractItemView>
 #include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QList>
 #include <QMessageBox>
+#include <QString>
+#include <QStringList>
 #include <QTabWidget>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QVariant>
+#include <QWidget>
 
 ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
                                                const ServerProfile &profile,
                                                QWidget *parent)
-    : QDialog(parent), m_client(client), m_profile(profile)
+    : QDialog(parent)
+    , m_client(client)
+    , m_profile(profile)
 {
     setWindowTitle(tr("Clustering & Syslog Settings - %1").arg(profile.name));
     resize(780, 600);
@@ -24,9 +32,7 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
     auto *mainLayout = new QVBoxLayout(this);
     auto *tabs = new QTabWidget(this);
 
-    // ========================================================================
-    // Tab 1: Clustering (VPN Server Farm)
-    // ========================================================================
+    // --- Tab 1: Clustering (VPN Server Farm) ---
     auto *clusterTab = new QWidget(this);
     auto *clusterLayout = new QVBoxLayout(clusterTab);
 
@@ -94,9 +100,7 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
 
     tabs->addTab(clusterTab, tr("Clustering"));
 
-    // ========================================================================
-    // Tab 2: Server Syslog Settings
-    // ========================================================================
+    // --- Tab 2: Server Syslog Settings ---
     auto *syslogTab = new QWidget(this);
     auto *syslogLayout = new QVBoxLayout(syslogTab);
 
@@ -128,7 +132,7 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
     tabs->addTab(syslogTab, tr("Syslog Transfer"));
     mainLayout->addWidget(tabs, 1);
 
-    // --- Footer ---
+    // --- Footer & Signal Wiring ---
     auto *footerLayout = new QHBoxLayout();
     m_statusLabel = new QLabel(tr("Loading settings..."), this);
     auto *buttonBox = new QDialogButtonBox(QDialogButtonBox::Close, this);
@@ -137,125 +141,156 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
     footerLayout->addWidget(buttonBox);
     mainLayout->addLayout(footerLayout);
 
-    // --- Wiring ---
-    connect(m_standaloneRadio, &QRadioButton::toggled, this, &ClusterAndSyslogDialog::updateClusterControlStates);
-    connect(m_controllerRadio, &QRadioButton::toggled, this, &ClusterAndSyslogDialog::updateClusterControlStates);
-    connect(m_memberRadio, &QRadioButton::toggled, this, &ClusterAndSyslogDialog::updateClusterControlStates);
-    connect(m_saveClusterBtn, &QPushButton::clicked, this, &ClusterAndSyslogDialog::onSaveFarmSetting);
-    connect(m_refreshClusterBtn, &QPushButton::clicked, this, &ClusterAndSyslogDialog::onRefreshClusterStatus);
+    connect(m_standaloneRadio, &QRadioButton::toggled,
+        this, &ClusterAndSyslogDialog::updateClusterControlStates);
+    connect(m_controllerRadio, &QRadioButton::toggled,
+        this, &ClusterAndSyslogDialog::updateClusterControlStates);
+    connect(m_memberRadio, &QRadioButton::toggled,
+        this, &ClusterAndSyslogDialog::updateClusterControlStates);
+    connect(m_saveClusterBtn, &QPushButton::clicked,
+        this, &ClusterAndSyslogDialog::onSaveFarmSetting);
+    connect(m_refreshClusterBtn, &QPushButton::clicked,
+        this, &ClusterAndSyslogDialog::onRefreshClusterStatus);
 
     connect(m_syslogTypeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            this, &ClusterAndSyslogDialog::updateSyslogControlStates);
+        this, &ClusterAndSyslogDialog::updateSyslogControlStates);
     connect(m_saveSyslogBtn, &QPushButton::clicked, this, &ClusterAndSyslogDialog::onSaveSysLog);
 
     connect(m_client, &SoftEtherRpcClient::farmSettingReceived, this,
-            [this](const QString &pid, const FarmSetting &s)
+        [this](const QString &pid, const FarmSetting &s)
+        {
+            if (pid != m_profile.id)
             {
-                if (pid != m_profile.id)
-                    return;
-                if (s.serverType == 1)
-                    m_controllerRadio->setChecked(true);
-                else if (s.serverType == 2)
-                    m_memberRadio->setChecked(true);
-                else
-                    m_standaloneRadio->setChecked(true);
+                return;
+            }
+            if (s.serverType == 1)
+            {
+                m_controllerRadio->setChecked(true);
+            }
+            else if (s.serverType == 2)
+            {
+                m_memberRadio->setChecked(true);
+            }
+            else
+            {
+                m_standaloneRadio->setChecked(true);
+            }
 
-                m_publicIpEdit->setText(s.publicIp);
-                QStringList portStrs;
-                for (quint32 p : s.controllerPorts)
-                    portStrs.append(QString::number(p));
-                m_ctrlPortsEdit->setText(portStrs.join(QStringLiteral(", ")));
-                m_weightSpin->setValue(static_cast<int>(s.weight > 0 ? s.weight : 100));
-                m_controllerOnlyCheck->setChecked(s.controllerOnly);
-                m_ctrlHostEdit->setText(s.controllerName);
-                m_ctrlPortSpin->setValue(static_cast<int>(s.controllerPort > 0 ? s.controllerPort : 443));
+            m_publicIpEdit->setText(s.publicIp);
+            QStringList portStrs;
+            for (quint32 p : s.controllerPorts)
+            {
+                portStrs.append(QString::number(p));
+            }
+            m_ctrlPortsEdit->setText(portStrs.join(QStringLiteral(", ")));
+            m_weightSpin->setValue(static_cast<int>(s.weight > 0 ? s.weight : 100));
+            m_controllerOnlyCheck->setChecked(s.controllerOnly);
+            m_ctrlHostEdit->setText(s.controllerName);
+            m_ctrlPortSpin->setValue(static_cast<int>(s.controllerPort > 0 ? s.controllerPort : 443));
 
-                updateClusterControlStates();
-                onRefreshClusterStatus();
-                m_statusLabel->setText(tr("Loaded cluster and syslog settings."));
-            });
+            updateClusterControlStates();
+            onRefreshClusterStatus();
+            m_statusLabel->setText(tr("Loaded cluster and syslog settings."));
+        });
 
     connect(m_client, &SoftEtherRpcClient::farmSettingSaved, this,
-            [this](const QString &pid)
+        [this](const QString &pid)
+        {
+            if (pid != m_profile.id)
             {
-                if (pid != m_profile.id)
-                    return;
-                m_statusLabel->setText(
-                    tr("Cluster settings applied. Server engine is restarting; refreshing in 2s..."));
-                QTimer::singleShot(2000, this, [this]()
-                                   {
-            m_client->fetchFarmSetting(m_profile);
-            onRefreshClusterStatus(); });
-            });
+                return;
+            }
+            m_statusLabel->setText(
+                tr("Cluster settings applied. Server engine is restarting; refreshing in 2s..."));
+            QTimer::singleShot(2000, this,
+                [this]()
+                {
+                    m_client->fetchFarmSetting(m_profile);
+                    onRefreshClusterStatus();
+                });
+        });
 
     connect(m_client, &SoftEtherRpcClient::enumFarmMemberReceived, this,
-            [this](const QString &pid, const QList<FarmMemberInfo> &members)
+        [this](const QString &pid, const QList<FarmMemberInfo> &members)
+        {
+            if (pid != m_profile.id)
             {
-                if (pid != m_profile.id)
-                    return;
-                m_memberTable->setRowCount(members.size());
-                for (int i = 0; i < members.size(); ++i)
-                {
-                    const auto &m = members.at(i);
-                    m_memberTable->setItem(i, 0, new QTableWidgetItem(m.controller ? tr("Controller") : tr("Member")));
-                    m_memberTable->setItem(i, 1, new QTableWidgetItem(m.hostname));
-                    m_memberTable->setItem(i, 2, new QTableWidgetItem(m.ipAddress));
-                    m_memberTable->setItem(i, 3, new QTableWidgetItem(QString::number(m.numSessions)));
-                    m_memberTable->setItem(i, 4, new QTableWidgetItem(QString::number(m.numHubs)));
-                    m_memberTable->setItem(i, 5, new QTableWidgetItem(m.connectedTime));
-                }
-            });
+                return;
+            }
+            m_memberTable->setRowCount(members.size());
+            for (int i = 0; i < members.size(); ++i)
+            {
+                const auto &m = members.at(i);
+                m_memberTable->setItem(i, 0, new QTableWidgetItem(m.controller ? tr("Controller") : tr("Member")));
+                m_memberTable->setItem(i, 1, new QTableWidgetItem(m.hostname));
+                m_memberTable->setItem(i, 2, new QTableWidgetItem(m.ipAddress));
+                m_memberTable->setItem(i, 3, new QTableWidgetItem(QString::number(m.numSessions)));
+                m_memberTable->setItem(i, 4, new QTableWidgetItem(QString::number(m.numHubs)));
+                m_memberTable->setItem(i, 5, new QTableWidgetItem(m.connectedTime));
+            }
+        });
 
     connect(m_client, &SoftEtherRpcClient::farmConnectionStatusReceived, this,
-            [this](const QString &pid, const FarmConnectionStatus &st)
+        [this](const QString &pid, const FarmConnectionStatus &st)
+        {
+            if (pid != m_profile.id)
             {
-                if (pid != m_profile.id)
-                    return;
-                m_memberConnStatusLabel->setText(
-                    tr("Member Uplink: %1:%2 | State: %3 | Last Error: %4 | Connected: %5")
-                        .arg(st.ipAddress)
-                        .arg(st.port)
-                        .arg(st.online ? tr("Online") : tr("Offline"))
-                        .arg(st.lastError)
-                        .arg(st.currentConnectedTime));
-            });
+                return;
+            }
+            m_memberConnStatusLabel->setText(
+                tr("Member Uplink: %1:%2 | State: %3 | Last Error: %4 | Connected: %5")
+                    .arg(st.ipAddress)
+                    .arg(st.port)
+                    .arg(st.online ? tr("Online") : tr("Offline"))
+                    .arg(st.lastError)
+                    .arg(st.currentConnectedTime));
+        });
 
     connect(m_client, &SoftEtherRpcClient::sysLogReceived, this,
-            [this](const QString &pid, const SysLogConfig &cfg)
+        [this](const QString &pid, const SysLogConfig &cfg)
+        {
+            if (pid != m_profile.id)
             {
-                if (pid != m_profile.id)
-                    return;
-                const int idx = m_syslogTypeCombo->findData(static_cast<int>(cfg.saveType));
-                if (idx >= 0)
-                    m_syslogTypeCombo->setCurrentIndex(idx);
-                m_syslogHostEdit->setText(cfg.hostname);
-                m_syslogPortSpin->setValue(static_cast<int>(cfg.port > 0 ? cfg.port : 514));
-                updateSyslogControlStates();
-            });
+                return;
+            }
+            const int idx = m_syslogTypeCombo->findData(static_cast<int>(cfg.saveType));
+            if (idx >= 0)
+            {
+                m_syslogTypeCombo->setCurrentIndex(idx);
+            }
+            m_syslogHostEdit->setText(cfg.hostname);
+            m_syslogPortSpin->setValue(static_cast<int>(cfg.port > 0 ? cfg.port : 514));
+            updateSyslogControlStates();
+        });
 
     connect(m_client, &SoftEtherRpcClient::sysLogSaved, this,
-            [this](const QString &pid)
+        [this](const QString &pid)
+        {
+            if (pid != m_profile.id)
             {
-                if (pid != m_profile.id)
-                    return;
-                m_statusLabel->setText(tr("Syslog settings saved."));
-            });
+                return;
+            }
+            m_statusLabel->setText(tr("Syslog settings saved."));
+        });
 
     connect(m_client, &SoftEtherRpcClient::rpcError, this,
-            [this](const QString &pid, const QString &method, const QString &err)
+        [this](const QString &pid, const QString &method, const QString &err)
+        {
+            if (pid != m_profile.id)
             {
-                if (pid != m_profile.id)
-                    return;
-                if (method.contains(QStringLiteral("Farm")) || method.contains(QStringLiteral("SysLog")))
-                {
-                    m_statusLabel->setText(tr("Error (%1): %2").arg(method, err));
-                }
-            });
+                return;
+            }
+            if (method.contains(QStringLiteral("Farm")) || method.contains(QStringLiteral("SysLog")))
+            {
+                m_statusLabel->setText(tr("Error (%1): %2").arg(method, err));
+            }
+        });
 
     m_client->fetchFarmSetting(m_profile);
     m_client->fetchSysLog(m_profile);
 }
 
+// Enables or disables cluster parameter widgets according to the selected mode.
 void ClusterAndSyslogDialog::updateClusterControlStates()
 {
     const bool isCtrl = m_controllerRadio->isChecked();
@@ -271,34 +306,21 @@ void ClusterAndSyslogDialog::updateClusterControlStates()
     m_memberPassEdit->setEnabled(isCtrl || isMember);
 }
 
-void ClusterAndSyslogDialog::onRefreshClusterStatus()
-{
-    if (m_controllerRadio->isChecked())
-    {
-        m_memberConnStatusLabel->setText(tr("Mode: Cluster Controller"));
-        m_client->fetchEnumFarmMember(m_profile);
-    }
-    else if (m_memberRadio->isChecked())
-    {
-        m_memberTable->setRowCount(0);
-        m_client->fetchFarmConnectionStatus(m_profile);
-    }
-    else
-    {
-        m_memberTable->setRowCount(0);
-        m_memberConnStatusLabel->setText(tr("Mode: Standalone (Clustering disabled)"));
-    }
-}
-
+// Validates and saves clustering configuration to the server.
 void ClusterAndSyslogDialog::onSaveFarmSetting()
 {
     FarmSetting s;
     if (m_controllerRadio->isChecked())
+    {
         s.serverType = 1;
-    else if (m_memberRadio->isChecked())
+    } else if (m_memberRadio->isChecked())
+    {
         s.serverType = 2;
+    }
     else
+    {
         s.serverType = 0;
+    }
 
     const QStringList rawPorts = m_ctrlPortsEdit->text().split(QLatin1Char(','), Qt::SkipEmptyParts);
     for (const QString &rp : rawPorts)
@@ -306,7 +328,9 @@ void ClusterAndSyslogDialog::onSaveFarmSetting()
         bool ok = false;
         const quint32 p = rp.trimmed().toUInt(&ok);
         if (ok && p > 0 && p <= 65535)
+        {
             s.controllerPorts.append(p);
+        }
     }
     if (s.serverType == 1 && s.controllerPorts.isEmpty())
     {
@@ -329,6 +353,26 @@ void ClusterAndSyslogDialog::onSaveFarmSetting()
     m_client->saveFarmSetting(m_profile, s);
 }
 
+// Refreshes member list or controller uplink status based on the active cluster mode.
+void ClusterAndSyslogDialog::onRefreshClusterStatus()
+{
+    if (m_controllerRadio->isChecked())
+    {
+        m_memberConnStatusLabel->setText(tr("Mode: Cluster Controller"));
+        m_client->fetchEnumFarmMember(m_profile);
+    } else if (m_memberRadio->isChecked())
+    {
+        m_memberTable->setRowCount(0);
+        m_client->fetchFarmConnectionStatus(m_profile);
+    }
+    else
+    {
+        m_memberTable->setRowCount(0);
+        m_memberConnStatusLabel->setText(tr("Mode: Standalone (Clustering disabled)"));
+    }
+}
+
+// Enables or disables Syslog host/port fields when Syslog forwarding is active.
 void ClusterAndSyslogDialog::updateSyslogControlStates()
 {
     const bool enabled = m_syslogTypeCombo->currentData().toInt() != 0;
@@ -336,6 +380,7 @@ void ClusterAndSyslogDialog::updateSyslogControlStates()
     m_syslogPortSpin->setEnabled(enabled);
 }
 
+// Validates and saves Syslog forwarding configuration to the server.
 void ClusterAndSyslogDialog::onSaveSysLog()
 {
     SysLogConfig cfg;
@@ -348,5 +393,6 @@ void ClusterAndSyslogDialog::onSaveSysLog()
         QMessageBox::warning(this, tr("Validation"), tr("Please enter the Syslog server hostname or IP address."));
         return;
     }
+
     m_client->saveSysLog(m_profile, cfg);
 }

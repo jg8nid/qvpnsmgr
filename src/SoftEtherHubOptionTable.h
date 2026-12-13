@@ -1,13 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
+
 #pragma once
 
 #include <QCoreApplication>
+#include <QLatin1String>
 #include <QString>
 
-struct SoftEtherOptionDescEntry {
+// SoftEther Virtual Hub admin/extended option description entry for lupdate and UI display.
+struct SoftEtherOptionDescEntry
+{
     const char *name;
     const char *description;
 };
 
+// Virtual Hub option description table.
 static const SoftEtherOptionDescEntry kSoftEtherHubOptionTable[] = {
     { "CLICK", QT_TRANSLATE_NOOP("SoftEtherHubOption", "Select an item to view the description here.") },
     { "UNKNOWN", QT_TRANSLATE_NOOP("SoftEtherHubOption", "The description of the item was not found. Refer to the documents, or speculate the meaning and purpose of the item from the name of the item.") },
@@ -111,9 +118,13 @@ static const SoftEtherOptionDescEntry kSoftEtherHubOptionTable[] = {
     { "UseHubNameAsRadiusNasId", QT_TRANSLATE_NOOP("SoftEtherHubOption", "If you set this option to non-zero value, then the NAS-Identidier RADIUS attribute will be set to a name of the Virtual Hub. This allows to determine on RADIUS server whether access to the Virtual Hub should be granted or denied.") },
 };
 
-inline QString translateSoftEtherHubOption(const QString &optionName, const QString &fallbackDesc = QString()) {
-    for (const auto &entry : kSoftEtherHubOptionTable) {
-        if (optionName == QLatin1String(entry.name)) {
+// Return translated description for `optionName`, falling back to `fallbackDesc`.
+inline QString translateSoftEtherHubOption(const QString &optionName, const QString &fallbackDesc = QString())
+{
+    for (const auto &entry : kSoftEtherHubOptionTable)
+    {
+        if (optionName == QLatin1String(entry.name))
+        {
             return QCoreApplication::translate("SoftEtherHubOption", entry.description);
         }
     }

@@ -3,14 +3,20 @@
 
 #include "LogViewerDialog.h"
 
+#include <QAbstractItemView>
+#include <QByteArray>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QIODevice>
+#include <QList>
 #include <QMessageBox>
 #include <QSplitter>
+#include <QString>
 #include <QVBoxLayout>
+#include <QWidget>
 
 LogViewerDialog::LogViewerDialog(SoftEtherRpcClient *client,
                                  const ServerProfile &profile,
@@ -68,80 +74,37 @@ LogViewerDialog::LogViewerDialog(SoftEtherRpcClient *client,
     connect(m_saveBtn, &QPushButton::clicked, this, &LogViewerDialog::onSaveLogToFile);
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
 
-    connect(m_fileTable, &QTableWidget::itemSelectionChanged, this, [this]()
-            {
-        const bool hasSel = m_fileTable->currentRow() >= 0;
-        m_viewBtn->setEnabled(hasSel);
-        m_saveBtn->setEnabled(hasSel); });
-    connect(m_fileTable, &QTableWidget::itemDoubleClicked, this, [this](QTableWidgetItem *)
-            { onViewSelectedLog(); });
+    connect(m_fileTable, &QTableWidget::itemSelectionChanged, this,
+        [this]()
+        {
+            const bool hasSel = m_fileTable->currentRow() >= 0;
+            m_viewBtn->setEnabled(hasSel);
+            m_saveBtn->setEnabled(hasSel);
+        });
+    connect(m_fileTable, &QTableWidget::itemDoubleClicked,
+        this, &LogViewerDialog::onViewSelectedLog);
 
     connect(m_client, &SoftEtherRpcClient::enumLogFileReceived, this,
-            [this](const QString &profileId, const QList<LogFileInfo> &files)
+        [this](const QString &profileId, const QList<LogFileInfo> &files)
+        {
+            if (profileId != m_profile.id)
+                return;
+            m_files = files;
+            m_fileTable->setRowCount(files.size());
+            for (int r = 0; r < files.size(); ++r)
             {
-                if (profileId != m_profile.id)
-                    return;
-                m_files = files;
-                m_fileTable->setRowCount(files.size());
-                for (int r = 0; r < files.size(); ++r)
-                {
-                    const auto &f = files.at(r);
-                    m_fileTable->setItem(r, 0, new QTableWidgetItem(f.filePath));
-                    m_fileTable->setItem(r, 1, new QTableWidgetItem(f.serverName));
-                    m_fileTable->setItem(r, 2, new QTableWidgetItem(QString::number(f.fileSize)));
-                    m_fileTable->setItem(r, 3, new QTableWidgetItem(f.updatedTime));
-                }
-                m_fileTable->resizeColumnsToContents();
-                m_statusLabel->setText(tr("Found %1 log file(s).").arg(files.size()));
-            });
+                const auto &f = files.at(r);
+                m_fileTable->setItem(r, 0, new QTableWidgetItem(f.filePath));
+                m_fileTable->setItem(r, 1, new QTableWidgetItem(f.serverName));
+                m_fileTable->setItem(r, 2, new QTableWidgetItem(QString::number(f.fileSize)));
+                m_fileTable->setItem(r, 3, new QTableWidgetItem(f.updatedTime));
+            }
+            m_fileTable->resizeColumnsToContents();
+            m_statusLabel->setText(tr("Found %1 log file(s).").arg(files.size()));
+        });
 
-    connect(m_client, &SoftEtherRpcClient::logFileChunkReceived, this,
-            [this](const QString &profileId, const QString &filePath, quint32 offset, const QByteArray &data)
-            {
-                if (profileId != m_profile.id || filePath != m_activeFilePath)
-                    return;
-
-                if (!data.isEmpty())
-                {
-                    m_downloadBuffer.append(data);
-                    const quint32 nextOffset = offset + static_cast<quint32>(data.size());
-                    m_statusLabel->setText(tr("Downloading %1... (%2 / %3 bytes)")
-                                               .arg(m_activeFilePath)
-                                               .arg(m_downloadBuffer.size())
-                                               .arg(m_expectedSize));
-                    if (nextOffset < m_expectedSize)
-                    {
-                        m_client->readLogFile(m_profile, m_activeServerName, m_activeFilePath, nextOffset);
-                        return;
-                    }
-                }
-
-                // Download complete
-                m_statusLabel->setText(tr("Loaded %1 (%2 bytes).").arg(m_activeFilePath).arg(m_downloadBuffer.size()));
-                m_logPreview->setPlainText(QString::fromUtf8(m_downloadBuffer));
-
-                if (m_saveAfterDownload)
-                {
-                    m_saveAfterDownload = false;
-                    const QString defaultName = QFileInfo(m_activeFilePath).fileName();
-                    const QString savePath = QFileDialog::getSaveFileName(
-                        this, tr("Save Log File"), defaultName, tr("Log Files (*.log);;All Files (*)"));
-                    if (!savePath.isEmpty())
-                    {
-                        QFile out(savePath);
-                        if (out.open(QIODevice::WriteOnly))
-                        {
-                            out.write(m_downloadBuffer);
-                            out.close();
-                            m_statusLabel->setText(tr("Saved to %1").arg(savePath));
-                        }
-                        else
-                        {
-                            QMessageBox::warning(this, tr("Save Error"), tr("Failed to write file: %1").arg(savePath));
-                        }
-                    }
-                }
-            });
+    connect(m_client, &SoftEtherRpcClient::logFileChunkReceived,
+        this, &LogViewerDialog::handleLogFileChunk);
 
     onRefreshList();
 }
@@ -160,6 +123,52 @@ void LogViewerDialog::onViewSelectedLog()
 void LogViewerDialog::onSaveLogToFile()
 {
     startDownload(true);
+}
+
+void LogViewerDialog::handleLogFileChunk(const QString &profileId, const QString &filePath, quint32 offset, const QByteArray &data)
+{
+    if (profileId != m_profile.id || filePath != m_activeFilePath)
+        return;
+
+    if (!data.isEmpty())
+    {
+        m_downloadBuffer.append(data);
+        const quint32 nextOffset = offset + static_cast<quint32>(data.size());
+        m_statusLabel->setText(tr("Downloading %1... (%2 / %3 bytes)")
+                                   .arg(m_activeFilePath)
+                                   .arg(m_downloadBuffer.size())
+                                   .arg(m_expectedSize));
+        if (nextOffset < m_expectedSize)
+        {
+            m_client->readLogFile(m_profile, m_activeServerName, m_activeFilePath, nextOffset);
+            return;
+        }
+    }
+
+    m_statusLabel->setText(tr("Loaded %1 (%2 bytes).").arg(m_activeFilePath).arg(m_downloadBuffer.size()));
+    m_logPreview->setPlainText(QString::fromUtf8(m_downloadBuffer));
+
+    if (m_saveAfterDownload)
+    {
+        m_saveAfterDownload = false;
+        const QString defaultName = QFileInfo(m_activeFilePath).fileName();
+        const QString savePath = QFileDialog::getSaveFileName(
+            this, tr("Save Log File"), defaultName, tr("Log Files (*.log);;All Files (*)"));
+        if (!savePath.isEmpty())
+        {
+            QFile out(savePath);
+            if (out.open(QIODevice::WriteOnly))
+            {
+                out.write(m_downloadBuffer);
+                out.close();
+                m_statusLabel->setText(tr("Saved to %1").arg(savePath));
+            }
+            else
+            {
+                QMessageBox::warning(this, tr("Save Error"), tr("Failed to write file: %1").arg(savePath));
+            }
+        }
+    }
 }
 
 void LogViewerDialog::startDownload(bool saveAfterDownload)

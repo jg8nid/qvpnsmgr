@@ -1,42 +1,79 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
+#include "ui/MainWindow.h"
+
 #include <QApplication>
+#include <QCoreApplication>
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QSettings>
+#include <QStandardPaths>
+#include <QString>
+#include <QStringList>
 #include <QTranslator>
 
-#include "ui/MainWindow.h"
+namespace {
+
+// Resolve target UI locale from persistent user settings ("system" or explicit tag).
+QLocale resolveTargetLocale()
+{
+    QSettings settings("qvpnsmgr", "qvpnsmgr");
+    const QString langPref = settings.value("ui/language", "system").toString();
+    return (langPref == "system") ? QLocale::system() : QLocale(langPref);
+}
+
+// Install Qt base translations for standard dialogs when available.
+void installQtBaseTranslator(QApplication &app, QTranslator &qtTranslator, const QLocale &locale)
+{
+    const QString translationsDir = QLibraryInfo::path(QLibraryInfo::TranslationsPath);
+    if (qtTranslator.load(locale, "qtbase", "_", translationsDir))
+    {
+        app.installTranslator(&qtTranslator);
+    }
+}
+
+// Search external and embedded translation directories and install the first match.
+void installAppTranslator(QApplication &app, QTranslator &appTranslator, const QLocale &locale)
+{
+    if (locale.language() == QLocale::English)
+    {
+        return;
+    }
+
+    QStringList searchDirs;
+    for (const QString &base : QStandardPaths::standardLocations(QStandardPaths::AppDataLocation))
+    {
+        searchDirs << base + QStringLiteral("/translations");
+    }
+    searchDirs << QCoreApplication::applicationDirPath() + QStringLiteral("/translations")
+               << QStringLiteral(":/i18n");
+
+    for (const QString &dir : searchDirs)
+    {
+        if (appTranslator.load(locale, "qvpnsmgr", "_", dir))
+        {
+            app.installTranslator(&appTranslator);
+            break;
+        }
+    }
+}
+
+} // namespace
 
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
     app.setApplicationName("qvpnsmgr");
-    app.setApplicationVersion("0.1.0");
+    app.setApplicationVersion("0.6.0");
 
-    // Resolve target UI locale from user preferences
-    QSettings settings("qvpnsmgr", "qvpnsmgr");
-    const QString langPref = settings.value("ui/language", "system").toString();
-    const QLocale targetLocale = (langPref == "system") ? QLocale::system() : QLocale(langPref);
+    const QLocale targetLocale = resolveTargetLocale();
 
-    // Load Qt standard dialog translations (e.g. OK / Cancel / Yes / No)
     QTranslator qtTranslator;
-    if (qtTranslator.load(targetLocale, "qtbase", "_",
-                          QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
-    {
-        app.installTranslator(&qtTranslator);
-    }
+    installQtBaseTranslator(app, qtTranslator, targetLocale);
 
-    // Load embedded application translations (e.g. :/i18n/qvpnsmgr_ja.qm)
     QTranslator appTranslator;
-    if (targetLocale.language() != QLocale::English)
-    {
-        if (appTranslator.load(targetLocale, "qvpnsmgr", "_", ":/i18n"))
-        {
-            app.installTranslator(&appTranslator);
-        }
-    }
+    installAppTranslator(app, appTranslator, targetLocale);
 
     MainWindow win;
     win.show();

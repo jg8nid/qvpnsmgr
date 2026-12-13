@@ -3,6 +3,9 @@
 
 #pragma once
 
+#include "core/ServerProfile.h"
+#include "core/SoftEtherRpcClient.h"
+
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
@@ -13,10 +16,7 @@
 #include <QSpinBox>
 #include <QTableWidget>
 
-#include "core/ServerProfile.h"
-#include "core/SoftEtherRpcClient.h"
-
-// Dialog for configuring server-wide clustering (VPN Server Farm) and Syslog settings.
+// Dialog for configuring server-wide clustering (VPN Server Farm) and Syslog forwarding.
 class ClusterAndSyslogDialog : public QDialog
 {
     Q_OBJECT
@@ -27,10 +27,12 @@ public:
                                     QWidget *parent = nullptr);
 
 private slots:
+    // --- Clustering Tab Slots ---
     void updateClusterControlStates();
     void onSaveFarmSetting();
     void onRefreshClusterStatus();
 
+    // --- Syslog Tab Slots ---
     void updateSyslogControlStates();
     void onSaveSysLog();
 
@@ -38,7 +40,7 @@ private:
     SoftEtherRpcClient *m_client = nullptr;
     ServerProfile m_profile;
 
-    // Clustering tab widgets
+    // --- Clustering Tab Widgets ---
     QRadioButton *m_standaloneRadio = nullptr;
     QRadioButton *m_controllerRadio = nullptr;
     QRadioButton *m_memberRadio = nullptr;
@@ -57,7 +59,7 @@ private:
     QLabel *m_memberConnStatusLabel = nullptr;
     QTableWidget *m_memberTable = nullptr;
 
-    // Syslog tab widgets
+    // --- Syslog Tab Widgets ---
     QComboBox *m_syslogTypeCombo = nullptr;
     QLineEdit *m_syslogHostEdit = nullptr;
     QSpinBox *m_syslogPortSpin = nullptr;

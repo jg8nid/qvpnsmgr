@@ -3,18 +3,17 @@
 
 #pragma once
 
+#include "core/ServerProfile.h"
+#include "core/SoftEtherRpcClient.h"
+
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
 #include <QLabel>
 #include <QLineEdit>
-#include <QListWidget>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTableWidget>
-
-#include "core/ServerProfile.h"
-#include "core/SoftEtherRpcClient.h"
 
 // Dialog for configuring server-wide VPN protocols (OpenVPN, MS-SSTP, L2TP/IPsec, EtherIP) and TCP listeners.
 class ProtocolSettingsDialog : public QDialog
@@ -27,22 +26,22 @@ public:
                                     const QList<HubSummary> &hubs,
                                     QWidget *parent = nullptr);
 
-                                    private slots:
+private slots:
     void updateControlStates();
 
-    // OpenVPN / MS-SSTP
+    // --- OpenVPN / MS-SSTP ---
     void onSaveOpenVpnSstp();
     void onDownloadOvpn();
 
-    // L2TP / IPsec / EtherIP
+    // --- L2TP / IPsec / EtherIP ---
     void onSaveIPsec();
 
-    // TCP Listeners
+    // --- TCP Listeners ---
     void onAddListener();
     void onToggleListener();
     void onDeleteListener();
 
-    // Cipher & Special Listeners
+    // --- Cipher & Special Listeners ---
     void onSaveCipher();
     void onSaveSpecialListener();
 
@@ -54,14 +53,14 @@ private:
     ServerProfile m_profile;
     OpenVpnSstpConfig m_lastOpenVpnConfig;
 
-    // OpenVPN / MS-SSTP widgets
+    // --- OpenVPN / MS-SSTP Widgets ---
     QCheckBox *m_enableOpenVpnCheck = nullptr;
     QLineEdit *m_openVpnPortsEdit = nullptr;
     QCheckBox *m_enableSstpCheck = nullptr;
     QPushButton *m_downloadOvpnBtn = nullptr;
     QPushButton *m_saveOpenVpnBtn = nullptr;
 
-    // L2TP / IPsec widgets
+    // --- L2TP / IPsec Widgets ---
     QCheckBox *m_l2tpIpsecCheck = nullptr;
     QCheckBox *m_l2tpRawCheck = nullptr;
     QCheckBox *m_etherIpCheck = nullptr;
@@ -69,17 +68,17 @@ private:
     QComboBox *m_defaultHubCombo = nullptr;
     QPushButton *m_saveIpsecBtn = nullptr;
 
-    // TCP Listener widgets
+    // --- TCP Listener Widgets ---
     QTableWidget *m_listenerTable = nullptr;
     QSpinBox *m_newPortSpin = nullptr;
     QPushButton *m_addListenerBtn = nullptr;
     QPushButton *m_toggleListenerBtn = nullptr;
     QPushButton *m_deleteListenerBtn = nullptr;
 
-    // Footer status label
+    // --- Footer Status Label ---
     QLabel *m_statusLabel = nullptr;
 
-    // Cipher & Special Listener widgets
+    // --- Cipher & Special Listener Widgets ---
     QComboBox *m_cipherCombo = nullptr;
     QPushButton *m_saveCipherBtn = nullptr;
 

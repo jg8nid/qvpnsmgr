@@ -3,12 +3,12 @@
 
 #pragma once
 
+#include "core/ServerProfile.h"
+
 #include <QDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QSpinBox>
-
-#include "core/ServerProfile.h"
 
 // Dialog for creating or editing a server connection profile and inspecting/clearing its TOFU fingerprint.
 class ProfileDialog : public QDialog

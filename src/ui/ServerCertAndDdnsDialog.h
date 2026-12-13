@@ -3,15 +3,15 @@
 
 #pragma once
 
+#include "core/ServerProfile.h"
+#include "core/SoftEtherRpcClient.h"
+
 #include <QCheckBox>
 #include <QDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSslCertificate>
-
-#include "core/ServerProfile.h"
-#include "core/SoftEtherRpcClient.h"
 
 // Dialog for managing the server's TLS certificate and Dynamic DNS (DDNS) hostname.
 class ServerCertAndDdnsDialog : public QDialog
@@ -24,15 +24,15 @@ public:
                                      QWidget *parent = nullptr);
 
 private slots:
-    // Server certificate operations
+    // --- Server certificate Operations ---
     void onExportCert();
     void onImportCert();
     void onRegenerateCert();
 
-    // Dynamic DNS operations
+    // --- Dynamic DNS Operations ---
     void onChangeDDnsHostname();
 
-    // VPN Azure operations
+    // --- VPN Azure Operations ---
     void onApplyAzureSettings();
 
 private:
@@ -40,11 +40,11 @@ private:
     ServerProfile m_profile;
     QSslCertificate m_currentCert;
 
-    // Certificate tab widgets
+    // --- Certificate Tab Widgets ---
     QLabel *m_certDetailLabel = nullptr;
     QPushButton *m_exportCertBtn = nullptr;
 
-    // DDNS tab widgets
+    // --- DDNS Tab Widgets ---
     QLabel *m_ddnsFqdnLabel = nullptr;
     QLabel *m_ddnsIpv4Label = nullptr;
     QLabel *m_ddnsIpv6Label = nullptr;
@@ -52,10 +52,10 @@ private:
     QLabel *m_ddnsSuffixLabel = nullptr;
     QPushButton *m_changeHostBtn = nullptr;
 
-    // Footer status label
+    // --- Footer Status Label ---
     QLabel *m_statusLabel = nullptr;
 
-    // VPN Azure tab widgets
+    // --- VPN Azure Tab Widgets ---
     QCheckBox *m_azureEnableCheck = nullptr;
     QLabel *m_azureConnStatusLabel = nullptr;
     QLabel *m_azureHostLabel = nullptr;

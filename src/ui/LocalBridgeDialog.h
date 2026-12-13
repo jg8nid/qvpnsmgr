@@ -3,6 +3,9 @@
 
 #pragma once
 
+#include "core/ServerProfile.h"
+#include "core/SoftEtherRpcClient.h"
+
 #include <QComboBox>
 #include <QDialog>
 #include <QLabel>
@@ -10,9 +13,6 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QTableWidget>
-
-#include "core/ServerProfile.h"
-#include "core/SoftEtherRpcClient.h"
 
 // Dialog for managing server-level Local Bridges between Virtual HUBs and physical NICs or Linux tap devices.
 class LocalBridgeDialog : public QDialog
@@ -35,11 +35,11 @@ private:
     SoftEtherRpcClient *m_client = nullptr;
     ServerProfile m_profile;
 
-    // Active bridges table
+    // --- Active bridges Table ---
     QTableWidget *m_bridgeTable = nullptr;
     QPushButton *m_deleteBtn = nullptr;
 
-    // New bridge configuration controls
+    // --- New Bridge Configuration Controls ---
     QComboBox *m_hubCombo = nullptr;
     QRadioButton *m_nicRadio = nullptr;
     QRadioButton *m_tapRadio = nullptr;
@@ -47,6 +47,6 @@ private:
     QLineEdit *m_tapEdit = nullptr;
     QPushButton *m_addBtn = nullptr;
 
-    // Footer status label
+    // --- Footer Status Label ---
     QLabel *m_statusLabel = nullptr;
 };

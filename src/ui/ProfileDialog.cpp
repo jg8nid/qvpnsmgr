@@ -9,10 +9,13 @@
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QHBoxLayout>
-#include <QInputDialog>
+#include <QIODevice>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSizePolicy>
+#include <QString>
 #include <QVBoxLayout>
+#include <QWidget>
 
 ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
     : QDialog(parent), m_profile(profile)
@@ -52,11 +55,13 @@ ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
 
     auto *clearFpBtn = new QPushButton(tr("Clear Trusted Certificate"));
     clearFpBtn->setEnabled(!m_profile.trustedCertSha256.isEmpty());
-    connect(clearFpBtn, &QPushButton::clicked, this, [this, clearFpBtn]()
-            {
-        m_profile.trustedCertSha256.clear();
-        m_fingerprintLabel->setText(tr("(Cleared - will prompt on next connection)"));
-        clearFpBtn->setEnabled(false); });
+    connect(clearFpBtn, &QPushButton::clicked, this,
+        [this, clearFpBtn]()
+        {
+            m_profile.trustedCertSha256.clear();
+            m_fingerprintLabel->setText(tr("(Cleared - will prompt on next connection)"));
+            clearFpBtn->setEnabled(false);
+        });
 
     form->addRow(tr("Setting Name:"), m_nameEdit);
     form->addRow(tr("Host Name / IP:"), m_hostEdit);

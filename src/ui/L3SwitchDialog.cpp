@@ -3,13 +3,17 @@
 
 #include "L3SwitchDialog.h"
 
+#include <QAbstractItemView>
 #include <QDialogButtonBox>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QList>
 #include <QMessageBox>
+#include <QString>
 #include <QTabWidget>
 #include <QVBoxLayout>
+#include <QWidget>
 
 L3SwitchDialog::L3SwitchDialog(SoftEtherRpcClient *client,
                                const ServerProfile &profile,
@@ -144,9 +148,12 @@ L3SwitchDialog::L3SwitchDialog(SoftEtherRpcClient *client,
     mainLayout->addLayout(footerLayout);
 
     // --- Signal / Slot Wiring ---
-    connect(m_switchTable, &QTableWidget::itemSelectionChanged, this, &L3SwitchDialog::onSwitchSelectionChanged);
-    connect(m_ifTable, &QTableWidget::itemSelectionChanged, this, &L3SwitchDialog::updateButtonStates);
-    connect(m_routeTable, &QTableWidget::itemSelectionChanged, this, &L3SwitchDialog::updateButtonStates);
+    connect(m_switchTable, &QTableWidget::itemSelectionChanged,
+        this, &L3SwitchDialog::onSwitchSelectionChanged);
+    connect(m_ifTable, &QTableWidget::itemSelectionChanged,
+        this, &L3SwitchDialog::updateButtonStates);
+    connect(m_routeTable, &QTableWidget::itemSelectionChanged,
+        this, &L3SwitchDialog::updateButtonStates);
 
     connect(m_addSwitchBtn, &QPushButton::clicked, this, &L3SwitchDialog::onAddSwitch);
     connect(m_startSwitchBtn, &QPushButton::clicked, this, &L3SwitchDialog::onStartSwitch);
@@ -160,118 +167,118 @@ L3SwitchDialog::L3SwitchDialog(SoftEtherRpcClient *client,
     connect(m_delRouteBtn, &QPushButton::clicked, this, &L3SwitchDialog::onDeleteRoute);
 
     connect(m_client, &SoftEtherRpcClient::enumL3SwitchReceived, this,
-            [this](const QString &pid, const QList<L3SwitchSummary> &list)
+        [this](const QString &pid, const QList<L3SwitchSummary> &list)
+        {
+            if (pid != m_profile.id)
+                return;
+            const QString prevSel = selectedSwitchName();
+            m_switches = list;
+            m_switchTable->setRowCount(list.size());
+            int restoreRow = -1;
+            for (int i = 0; i < list.size(); ++i)
             {
-                if (pid != m_profile.id)
-                    return;
-                const QString prevSel = selectedSwitchName();
-                m_switches = list;
-                m_switchTable->setRowCount(list.size());
-                int restoreRow = -1;
-                for (int i = 0; i < list.size(); ++i)
-                {
-                    const auto &sw = list.at(i);
-                    m_switchTable->setItem(i, 0, new QTableWidgetItem(sw.name));
-                    m_switchTable->setItem(i, 1, new QTableWidgetItem(sw.online ? tr("Started") : tr("Stopped")));
-                    m_switchTable->setItem(i, 2, new QTableWidgetItem(sw.active ? tr("Yes") : tr("No")));
-                    m_switchTable->setItem(i, 3, new QTableWidgetItem(QString::number(sw.numInterfaces)));
-                    m_switchTable->setItem(i, 4, new QTableWidgetItem(QString::number(sw.numTables)));
-                    if (sw.name == prevSel)
-                        restoreRow = i;
-                }
-                if (restoreRow >= 0)
-                {
-                    m_switchTable->selectRow(restoreRow);
-                }
-                else if (!list.isEmpty())
-                {
-                    m_switchTable->selectRow(0);
-                }
-                else
-                {
-                    m_ifTable->setRowCount(0);
-                    m_routeTable->setRowCount(0);
-                }
-                m_statusLabel->setText(tr("Loaded %1 L3 switch(es).").arg(list.size()));
-                updateButtonStates();
-            });
+                const auto &sw = list.at(i);
+                m_switchTable->setItem(i, 0, new QTableWidgetItem(sw.name));
+                m_switchTable->setItem(i, 1, new QTableWidgetItem(sw.online ? tr("Started") : tr("Stopped")));
+                m_switchTable->setItem(i, 2, new QTableWidgetItem(sw.active ? tr("Yes") : tr("No")));
+                m_switchTable->setItem(i, 3, new QTableWidgetItem(QString::number(sw.numInterfaces)));
+                m_switchTable->setItem(i, 4, new QTableWidgetItem(QString::number(sw.numTables)));
+                if (sw.name == prevSel)
+                    restoreRow = i;
+            }
+            if (restoreRow >= 0)
+            {
+                m_switchTable->selectRow(restoreRow);
+            }
+            else if (!list.isEmpty())
+            {
+                m_switchTable->selectRow(0);
+            }
+            else
+            {
+                m_ifTable->setRowCount(0);
+                m_routeTable->setRowCount(0);
+            }
+            m_statusLabel->setText(tr("Loaded %1 L3 switch(es).").arg(list.size()));
+            updateButtonStates();
+        });
 
     connect(m_client, &SoftEtherRpcClient::l3SwitchOperationSucceeded, this,
-            [this](const QString &pid, const QString &msg)
-            {
-                if (pid != m_profile.id)
-                    return;
-                m_statusLabel->setText(msg);
-                refreshSwitches();
-            });
+        [this](const QString &pid, const QString &msg)
+        {
+            if (pid != m_profile.id)
+                return;
+            m_statusLabel->setText(msg);
+            refreshSwitches();
+        });
 
     connect(m_client, &SoftEtherRpcClient::enumL3IfReceived, this,
-            [this](const QString &pid, const QString &swName, const QList<L3IfInfo> &list)
+        [this](const QString &pid, const QString &swName, const QList<L3IfInfo> &list)
+        {
+            if (pid != m_profile.id || swName != selectedSwitchName())
+                return;
+            m_interfaces = list;
+            m_ifTable->setRowCount(list.size());
+            for (int i = 0; i < list.size(); ++i)
             {
-                if (pid != m_profile.id || swName != selectedSwitchName())
-                    return;
-                m_interfaces = list;
-                m_ifTable->setRowCount(list.size());
-                for (int i = 0; i < list.size(); ++i)
-                {
-                    const auto &inf = list.at(i);
-                    m_ifTable->setItem(i, 0, new QTableWidgetItem(inf.hubName));
-                    m_ifTable->setItem(i, 1, new QTableWidgetItem(inf.ipAddress));
-                    m_ifTable->setItem(i, 2, new QTableWidgetItem(inf.subnetMask));
-                }
-                updateButtonStates();
-            });
+                const auto &inf = list.at(i);
+                m_ifTable->setItem(i, 0, new QTableWidgetItem(inf.hubName));
+                m_ifTable->setItem(i, 1, new QTableWidgetItem(inf.ipAddress));
+                m_ifTable->setItem(i, 2, new QTableWidgetItem(inf.subnetMask));
+            }
+            updateButtonStates();
+        });
 
     connect(m_client, &SoftEtherRpcClient::l3IfOperationSucceeded, this,
-            [this](const QString &pid, const QString &swName, const QString &msg)
-            {
-                if (pid != m_profile.id)
-                    return;
-                m_statusLabel->setText(msg);
-                refreshSwitches();
-                if (!swName.isEmpty())
-                    m_client->fetchEnumL3If(m_profile, swName);
-            });
+        [this](const QString &pid, const QString &swName, const QString &msg)
+        {
+            if (pid != m_profile.id)
+                return;
+            m_statusLabel->setText(msg);
+            refreshSwitches();
+            if (!swName.isEmpty())
+                m_client->fetchEnumL3If(m_profile, swName);
+        });
 
     connect(m_client, &SoftEtherRpcClient::enumL3TableReceived, this,
-            [this](const QString &pid, const QString &swName, const QList<L3TableEntry> &list)
+        [this](const QString &pid, const QString &swName, const QList<L3TableEntry> &list)
+        {
+            if (pid != m_profile.id || swName != selectedSwitchName())
+                return;
+            m_routes = list;
+            m_routeTable->setRowCount(list.size());
+            for (int i = 0; i < list.size(); ++i)
             {
-                if (pid != m_profile.id || swName != selectedSwitchName())
-                    return;
-                m_routes = list;
-                m_routeTable->setRowCount(list.size());
-                for (int i = 0; i < list.size(); ++i)
-                {
-                    const auto &rt = list.at(i);
-                    m_routeTable->setItem(i, 0, new QTableWidgetItem(rt.networkAddress));
-                    m_routeTable->setItem(i, 1, new QTableWidgetItem(rt.subnetMask));
-                    m_routeTable->setItem(i, 2, new QTableWidgetItem(rt.gatewayAddress));
-                    m_routeTable->setItem(i, 3, new QTableWidgetItem(QString::number(rt.metric)));
-                }
-                updateButtonStates();
-            });
+                const auto &rt = list.at(i);
+                m_routeTable->setItem(i, 0, new QTableWidgetItem(rt.networkAddress));
+                m_routeTable->setItem(i, 1, new QTableWidgetItem(rt.subnetMask));
+                m_routeTable->setItem(i, 2, new QTableWidgetItem(rt.gatewayAddress));
+                m_routeTable->setItem(i, 3, new QTableWidgetItem(QString::number(rt.metric)));
+            }
+            updateButtonStates();
+        });
 
     connect(m_client, &SoftEtherRpcClient::l3TableOperationSucceeded, this,
-            [this](const QString &pid, const QString &swName, const QString &msg)
-            {
-                if (pid != m_profile.id)
-                    return;
-                m_statusLabel->setText(msg);
-                refreshSwitches();
-                if (!swName.isEmpty())
-                    m_client->fetchEnumL3Table(m_profile, swName);
-            });
+        [this](const QString &pid, const QString &swName, const QString &msg)
+        {
+            if (pid != m_profile.id)
+                return;
+            m_statusLabel->setText(msg);
+            refreshSwitches();
+            if (!swName.isEmpty())
+                m_client->fetchEnumL3Table(m_profile, swName);
+        });
 
     connect(m_client, &SoftEtherRpcClient::rpcError, this,
-            [this](const QString &pid, const QString &method, const QString &err)
+        [this](const QString &pid, const QString &method, const QString &err)
+        {
+            if (pid != m_profile.id)
+                return;
+            if (method.contains(QStringLiteral("L3")))
             {
-                if (pid != m_profile.id)
-                    return;
-                if (method.contains(QStringLiteral("L3")))
-                {
-                    m_statusLabel->setText(tr("Error (%1): %2").arg(method, err));
-                }
-            });
+                m_statusLabel->setText(tr("Error (%1): %2").arg(method, err));
+            }
+        });
 
     updateButtonStates();
     refreshSwitches();

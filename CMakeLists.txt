@@ -3,23 +3,46 @@
 
 cmake_minimum_required(VERSION 3.22)
 
-project(qvpnsmgr VERSION 0.1.0 LANGUAGES CXX)
+project(qvpnsmgr
+    VERSION 0.6.0
+    LANGUAGES CXX
+)
 
-# C++20 standard and Qt MOC configuration
+# C++20 standard, FHS path variables, and Qt MOC configuration
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
-# Required external dependencies
+include(GNUInstallDirs)
+
+# External dependencies
 find_package(Qt6 REQUIRED COMPONENTS Widgets Network LinguistTools)
 find_package(OpenSSL REQUIRED)
 
-# Application target and source files
+# Internationalization setup (.qm output under <build>/translations)
+qt_standard_project_setup(
+    I18N_SOURCE_LANGUAGE en
+    I18N_TRANSLATED_LANGUAGES ja de fr
+)
+
+set(TS_FILES
+    "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_ja.ts"
+    "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_de.ts"
+    "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_fr.ts"
+)
+
+set_source_files_properties(${TS_FILES}
+    PROPERTIES OUTPUT_LOCATION "${CMAKE_CURRENT_BINARY_DIR}/translations"
+)
+
+qt_add_translations(qvpnsmgr
+    TS_FILES ${TS_FILES}
+    QM_FILES_OUTPUT_VARIABLE QM_FILES
+)
+
+# Application target and sources
 qt_add_executable(qvpnsmgr
     src/main.cpp
-    src/SoftEtherErrorTable.h
-    src/SoftEtherHubOptionTable.h
-
 
     # Core layer
     src/core/ServerProfile.h
@@ -29,38 +52,45 @@ qt_add_executable(qvpnsmgr
     src/core/SoftEtherTypes.h
 
     # UI layer
-    src/ui/MainWindow.h
-    src/ui/MainWindow.cpp
+    src/ui/ClusterAndSyslogDialog.h
+    src/ui/ClusterAndSyslogDialog.cpp
     src/ui/ConfigFileDialog.h
     src/ui/ConfigFileDialog.cpp
     src/ui/HubManageDialog.h
     src/ui/HubManageDialog.cpp
+    src/ui/L3SwitchDialog.h
+    src/ui/L3SwitchDialog.cpp
     src/ui/LocalBridgeDialog.h
     src/ui/LocalBridgeDialog.cpp
+    src/ui/LogViewerDialog.h
+    src/ui/LogViewerDialog.cpp
+    src/ui/MainWindow.h
+    src/ui/MainWindow.cpp
     src/ui/ProfileDialog.h
     src/ui/ProfileDialog.cpp
     src/ui/ProtocolSettingsDialog.h
     src/ui/ProtocolSettingsDialog.cpp
     src/ui/ServerCertAndDdnsDialog.h
     src/ui/ServerCertAndDdnsDialog.cpp
-    src/ui/L3SwitchDialog.h
-    src/ui/L3SwitchDialog.cpp
-    src/ui/ClusterAndSyslogDialog.h
-    src/ui/ClusterAndSyslogDialog.cpp
-    src/ui/LogViewerDialog.h
-    src/ui/LogViewerDialog.cpp
 )
 
-target_include_directories(qvpnsmgr PRIVATE src)
-
-target_link_libraries(qvpnsmgr PRIVATE
-    Qt6::Widgets
-    Qt6::Network
-    OpenSSL::Crypto
+target_include_directories(qvpnsmgr
+    PRIVATE
+        src
 )
 
-# Internationalization (Qt Linguist)
-qt_add_translations(qvpnsmgr
-    TS_FILES translations/qvpnsmgr_ja.ts
-    RESOURCE_PREFIX "/i18n"
+target_link_libraries(qvpnsmgr
+    PRIVATE
+        Qt6::Widgets
+        Qt6::Network
+        OpenSSL::Crypto
+)
+
+# FHS installation rules
+install(TARGETS qvpnsmgr
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+)
+
+install(FILES ${QM_FILES}
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/qvpnsmgr/translations"
 )

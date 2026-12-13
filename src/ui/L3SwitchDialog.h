@@ -3,6 +3,9 @@
 
 #pragma once
 
+#include "core/ServerProfile.h"
+#include "core/SoftEtherRpcClient.h"
+
 #include <QComboBox>
 #include <QDialog>
 #include <QLabel>
@@ -10,9 +13,6 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTableWidget>
-
-#include "core/ServerProfile.h"
-#include "core/SoftEtherRpcClient.h"
 
 // Dialog for managing Virtual Layer 3 Switches, virtual interfaces, and static routes.
 class L3SwitchDialog : public QDialog
@@ -30,17 +30,17 @@ private slots:
     void onSwitchSelectionChanged();
     void updateButtonStates();
 
-    // Switch operations
+    // --- Switch Operations ---
     void onAddSwitch();
     void onDeleteSwitch();
     void onStartSwitch();
     void onStopSwitch();
 
-    // Interface operations
+    // --- Interface Operations ---
     void onAddInterface();
     void onDeleteInterface();
 
-    // Routing table operations
+    // --- Routing Table Operations ---
     void onAddRoute();
     void onDeleteRoute();
 
@@ -56,7 +56,7 @@ private:
     QList<L3IfInfo> m_interfaces;
     QList<L3TableEntry> m_routes;
 
-    // Switch list widgets
+    // --- Switch List Widgets ---
     QTableWidget *m_switchTable = nullptr;
     QLineEdit *m_newSwitchEdit = nullptr;
     QPushButton *m_addSwitchBtn = nullptr;
@@ -64,7 +64,7 @@ private:
     QPushButton *m_stopSwitchBtn = nullptr;
     QPushButton *m_delSwitchBtn = nullptr;
 
-    // Virtual Interface widgets
+    // --- Virtual Interface Widgets ---
     QTableWidget *m_ifTable = nullptr;
     QComboBox *m_ifHubCombo = nullptr;
     QLineEdit *m_ifIpEdit = nullptr;
@@ -72,7 +72,7 @@ private:
     QPushButton *m_addIfBtn = nullptr;
     QPushButton *m_delIfBtn = nullptr;
 
-    // Static Routing Table widgets
+    // --- Static Routing Table Widgets ---
     QTableWidget *m_routeTable = nullptr;
     QLineEdit *m_routeNetEdit = nullptr;
     QLineEdit *m_routeMaskEdit = nullptr;

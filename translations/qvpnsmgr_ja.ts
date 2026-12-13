@@ -3,4 +3,4 @@
 Run the update_translations CMake target to populate the source strings in this file.
 -->
 <!DOCTYPE TS>
-<TS version="2.1" language="ja"/>
+<TS version="2.1" language="ja" sourcelanguage="en"/>

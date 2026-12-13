@@ -3,12 +3,12 @@
 
 #pragma once
 
+#include "core/ServerProfile.h"
+#include "core/SoftEtherRpcClient.h"
+
 #include <QDialog>
 #include <QLabel>
 #include <QPushButton>
-
-#include "core/ServerProfile.h"
-#include "core/SoftEtherRpcClient.h"
 
 // Dialog for downloading and uploading the server configuration file (vpn_server.config).
 class ConfigFileDialog : public QDialog
@@ -27,6 +27,7 @@ private slots:
 private:
     SoftEtherRpcClient *m_client = nullptr;
     ServerProfile m_profile;
+
     QPushButton *m_downloadBtn = nullptr;
     QPushButton *m_uploadBtn = nullptr;
     QLabel *m_statusLabel = nullptr;

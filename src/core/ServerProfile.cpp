@@ -3,7 +3,72 @@
 
 #include "ServerProfile.h"
 
+#include <QByteArray>
+#include <QDateTime>
+#include <QRegularExpression>
 #include <QSettings>
+#include <QStringList>
+#include <QVariant>
+
+namespace
+{
+
+// Escapes string values for SoftEther's declare-block config format ($XX hex escaping).
+QString encodeSoftEtherConfigString(const QString &str)
+{
+    const QByteArray utf8 = str.toUtf8();
+    QString out;
+    out.reserve(utf8.size() * 2);
+
+    for (unsigned char c : utf8)
+    {
+        if (c <= 0x20 || c == '$' || c == '"' || c == '\\' || c >= 0x7F)
+        {
+            out += QString("$%1").arg(c, 2, 16, QLatin1Char('0')).toUpper();
+        }
+        else
+        {
+            out += QLatin1Char(static_cast<char>(c));
+        }
+    }
+
+    return out.isEmpty() ? QStringLiteral("$") : out;
+}
+
+// Decodes SoftEther's $XX hex-escaped string tokens back to UTF-8 text.
+QString decodeSoftEtherConfigString(const QString &encoded)
+{
+    const QString s = encoded.trimmed();
+    if (s == QStringLiteral("$"))
+    {
+        return QString();
+    }
+
+    QByteArray raw;
+    raw.reserve(s.size());
+
+    for (int i = 0; i < s.size(); ++i)
+    {
+        if (s[i] == QLatin1Char('$') && i + 2 < s.size())
+        {
+            bool ok = false;
+            const int byteVal = s.mid(i + 1, 2).toInt(&ok, 16);
+            if (ok)
+            {
+                raw.append(static_cast<char>(byteVal));
+                i += 2;
+                continue;
+            }
+        }
+        raw.append(s[i].toLatin1());
+    }
+
+    return QString::fromUtf8(raw);
+}
+
+} // namespace
+
+// --- ProfileStore ---
 
 QList<ServerProfile> ProfileStore::loadAll()
 {
@@ -55,57 +120,7 @@ void ProfileStore::saveAll(const QList<ServerProfile> &profiles)
     settings.sync();
 }
 
-#include <QDateTime>
-#include <QRegularExpression>
-
-namespace
-{
-    // Escapes string values in SoftEther's declare-block config format ($XX hex escaping for control/spaces).
-    QString encodeSoftEtherConfigString(const QString &str)
-    {
-        const QByteArray utf8 = str.toUtf8();
-        QString out;
-        out.reserve(utf8.size() * 2);
-        for (unsigned char c : utf8)
-        {
-            if (c <= 0x20 || c == '$' || c == '"' || c == '\\' || c >= 0x7F)
-            {
-                out += QString("$%1").arg(c, 2, 16, QLatin1Char('0')).toUpper();
-            }
-            else
-            {
-                out += QLatin1Char(static_cast<char>(c));
-            }
-        }
-        return out.isEmpty() ? QStringLiteral("$") : out;
-    }
-
-    QString decodeSoftEtherConfigString(const QString &encoded)
-    {
-        QString s = encoded.trimmed();
-        if (s == QStringLiteral("$"))
-            return QString();
-
-        QByteArray raw;
-        raw.reserve(s.size());
-        for (int i = 0; i < s.size(); ++i)
-        {
-            if (s[i] == QLatin1Char('$') && i + 2 < s.size())
-            {
-                bool ok = false;
-                const int byteVal = s.mid(i + 1, 2).toInt(&ok, 16);
-                if (ok)
-                {
-                    raw.append(static_cast<char>(byteVal));
-                    i += 2;
-                    continue;
-                }
-            }
-            raw.append(s[i].toLatin1());
-        }
-        return QString::fromUtf8(raw);
-    }
-} // namespace
+// --- VpnFileCodec ---
 
 QString VpnFileCodec::generateVpnFileContent(const VpnClientExportOptions &opts)
 {
@@ -116,7 +131,7 @@ QString VpnFileCodec::generateVpnFileContent(const VpnClientExportOptions &opts)
     const QString userStr = encodeSoftEtherConfigString(opts.userName);
 
     QStringList lines;
-    // UTF-8 BOM + SoftEther standard header
+    // Write UTF-8 BOM followed by SoftEther standard configuration header
     lines << QStringLiteral("\uFEFF# Software Configuration File")
           << QStringLiteral("# ---------------------------")
           << QStringLiteral("# You may edit this file when the VPN Client / Server / Bridge program is not running.")
@@ -133,14 +148,14 @@ QString VpnFileCodec::generateVpnFileContent(const VpnClientExportOptions &opts)
           << QStringLiteral("\tbool StartupAccount false")
           << QStringLiteral("")
           << QStringLiteral("\tdeclare ClientAuth")
-          << QStringLiteral("\t{")
+          << QStringLiteral("{")
           << QStringLiteral("\t\tuint AuthType 1")
           << QStringLiteral("\t\tstring Username %1").arg(userStr)
           << QStringLiteral("\t\tbyte HashedPassword $")
           << QStringLiteral("\t}")
           << QStringLiteral("")
           << QStringLiteral("\tdeclare ClientOption")
-          << QStringLiteral("\t{")
+          << QStringLiteral("{")
           << QStringLiteral("\t\tstring AccountName %1").arg(accName)
           << QStringLiteral("\t\tuint AdditionalConnectionInterval 1")
           << QStringLiteral("\t\tuint ConnectionDisconnectSpan 0")
@@ -171,6 +186,7 @@ bool VpnFileCodec::importFromVpnFile(const QString &fileContent, ServerProfile &
     QString hubName;
     QString userName;
 
+    // Match top-level or nested scalar declarations (string / uint / bool)
     const QRegularExpression lineRe(QStringLiteral("^\\s*(string|uint|bool)\\s+(\\S+)\\s+(.*)$"));
     const QStringList lines = fileContent.split(QRegularExpression(QStringLiteral("\\r?\\n")));
 
@@ -178,11 +194,15 @@ bool VpnFileCodec::importFromVpnFile(const QString &fileContent, ServerProfile &
     {
         const QString line = rawLine.trimmed();
         if (line.isEmpty() || line.startsWith(QLatin1Char('#')))
+        {
             continue;
+        }
 
         const auto match = lineRe.match(line);
         if (!match.hasMatch())
+        {
             continue;
+        }
 
         const QString type = match.captured(1);
         const QString key = match.captured(2);
@@ -192,25 +212,33 @@ bool VpnFileCodec::importFromVpnFile(const QString &fileContent, ServerProfile &
         {
             const QString decoded = decodeSoftEtherConfigString(val);
             if (key == QStringLiteral("AccountName") && accountName.isEmpty())
+            {
                 accountName = decoded;
-            else if (key == QStringLiteral("HostName"))
+            } else if (key == QStringLiteral("HostName"))
+            {
                 hostName = decoded;
-            else if (key == QStringLiteral("HubName"))
+            } else if (key == QStringLiteral("HubName"))
+            {
                 hubName = decoded;
-            else if (key == QStringLiteral("Username"))
+            } else if (key == QStringLiteral("Username"))
+            {
                 userName = decoded;
-        }
-        else if (type == QStringLiteral("uint") && key == QStringLiteral("Port"))
+            }
+        } else if (type == QStringLiteral("uint") && key == QStringLiteral("Port"))
         {
             bool ok = false;
             const uint p = val.toUInt(&ok);
             if (ok && p > 0 && p <= 65535)
+            {
                 port = static_cast<quint16>(p);
+            }
         }
     }
 
     if (hostName.isEmpty())
+    {
         return false;
+    }
 
     outProfile = ServerProfile::createNew();
     outProfile.name = accountName.isEmpty() ? hostName : accountName;
@@ -218,6 +246,8 @@ bool VpnFileCodec::importFromVpnFile(const QString &fileContent, ServerProfile &
     outProfile.port = (port > 0) ? port : 443;
     outProfile.hubName = hubName;
     if (outUserName)
+    {
         *outUserName = userName;
+    }
     return true;
 }

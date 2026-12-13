@@ -3,6 +3,9 @@
 
 #pragma once
 
+#include "core/ServerProfile.h"
+#include "core/SoftEtherRpcClient.h"
+
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
@@ -11,9 +14,6 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTableWidget>
-
-#include "core/ServerProfile.h"
-#include "core/SoftEtherRpcClient.h"
 
 // Management dialog for a single Virtual HUB (Users, Groups, Sessions, Auth Settings, and SecureNAT).
 class HubManageDialog : public QDialog
@@ -30,33 +30,33 @@ private slots:
     void refreshAll();
     void updateButtonStates();
 
-    // Users tab
+    // --- Users Tab ---
     void onCreateUser();
     void onEditUser();
     void onDeleteUser();
 
-    // Groups tab
+    // --- Groups Tab ---
     void onCreateGroup();
     void onEditGroup();
     void onDeleteGroup();
 
-    // Sessions tab
+    // --- Sessions Tab ---
     void onDisconnectSession();
 
-    // Auth Settings tab (RADIUS & Trusted Root CA)
+    // --- Auth Settings Tab (RADIUS & Trusted Root CA) ---
     void onSaveRadius();
     void onAddHubCa();
     void onDeleteHubCa();
 
-    // SecureNAT tab
+    // --- SecureNAT Tab ---
     void onEnableSecureNat();
     void onDisableSecureNat();
     void onSaveSecureNatOption();
 
-    // Properties tab
+    // --- Properties Tab ---
     void onSaveHubProperties();
 
-    // Source IP ACL tab
+    // --- Source IP ACL Tab ---
     void onAddAcItem();
     void onEditAcItem();
     void onDeleteAcItem();
@@ -64,7 +64,7 @@ private slots:
     void onMoveAcItemDown();
     void onSaveAcList();
 
-    // Access List (Packet Filter) tab
+    // --- Access List (Packet Filter) Tab ---
     void onAddAccessItem();
     void onEditAccessItem();
     void onDeleteAccessItem();
@@ -73,7 +73,7 @@ private slots:
     void onMoveAccessItemDown();
     void onSaveAccessList();
 
-    // Cascade Connections (Links) tab
+    // --- Cascade Connections (Links) Tab ---
     void onCreateLink();
     void onEditLink();
     void onDeleteLink();
@@ -81,35 +81,37 @@ private slots:
     void onSetLinkOffline();
     void onCheckLinkStatus();
 
-    // Log Settings tab
+    // --- Log Settings Tab ---
     void onSaveHubLog();
 
-    // MAC & IP Tables tabs
+    // --- MAC & IP Tables Tabs ---
     void onDeleteMacTable();
     void onDeleteIpTable();
 
-    // Session & HUB detailed status
+    // --- Session & HUB Detailed Status ---
     void onShowSessionStatus();
     void onShowHubStatus();
 
-    // SecureNAT tables
+    // --- SecureNAT Tables ---
     void onShowSecureNatTables();
 
+    // --- Virtual HUB Extended & Admin Options ---
     void onEditHubExtOptions();
     void onEditHubAdminOptions();
 
+    // --- Virtual HUB Login Message ---
     void onEditHubMsg();
 
 private:
-    void openUserEditor(bool isEdit);
-    void openGroupEditor(bool isEdit);
-    void openAcItemEditor(bool isEdit);
-    void rebuildAcTable();
-    void openAccessItemEditor(bool isEdit);
-    void rebuildAccessTable();
-    void openLinkEditor(bool isEdit, const LinkDetail &initial);
+    void showHubStatus(const QString &profileId, const HubStatusInfo &st);
+    void showSessionStatus(const QString &profileId, const SessionStatusInfo &st);
     void openUserEditor(bool isEdit, const UserDetail &initial);
     void openGroupEditor(bool isEdit, const GroupDetail &initial);
+    void rebuildAcTable();
+    void openAcItemEditor(bool isEdit);
+    void rebuildAccessTable();
+    void openAccessItemEditor(bool isEdit);
+    void openLinkEditor(bool isEdit, const LinkDetail &initial);
     void openHubOptionsDialog(bool isAdminOptions);
 
     SoftEtherRpcClient *m_client = nullptr;
@@ -118,26 +120,26 @@ private:
     QList<AccessListItem> m_accessList;
     QList<LinkSummary> m_links;
 
-    // Cached data models
+    // --- Cached Data Models ---
     QList<UserSummary> m_users;
     QList<GroupSummary> m_groups;
     QList<HubCaSummary> m_caList;
 
-    // Users tab widgets
+    // --- Users Tab Widgets ---
     QTableWidget *m_userTable = nullptr;
     QPushButton *m_editUserBtn = nullptr;
     QPushButton *m_deleteUserBtn = nullptr;
 
-    // Groups tab widgets
+    // --- Groups Tab Widgets ---
     QTableWidget *m_groupTable = nullptr;
     QPushButton *m_editGroupBtn = nullptr;
     QPushButton *m_deleteGroupBtn = nullptr;
 
-    // Sessions tab widgets
+    // --- Sessions Tab Widgets ---
     QTableWidget *m_sessionTable = nullptr;
     QPushButton *m_disconnectSessionBtn = nullptr;
 
-    // Auth Settings tab widgets (RADIUS & Trusted Root CA)
+    // --- Auth Settings Tab Widgets (RADIUS & Trusted Root CA) ---
     QCheckBox *m_useRadiusCheck = nullptr;
     QLineEdit *m_radiusHostEdit = nullptr;
     QSpinBox *m_radiusPortSpin = nullptr;
@@ -149,7 +151,7 @@ private:
     QPushButton *m_addCaBtn = nullptr;
     QPushButton *m_deleteCaBtn = nullptr;
 
-    // SecureNAT tab widgets
+    // --- SecureNAT Tab Widgets ---
     QLabel *m_snatStateLabel = nullptr;
     QPushButton *m_enableSnatBtn = nullptr;
     QPushButton *m_disableSnatBtn = nullptr;
@@ -175,14 +177,14 @@ private:
     QLineEdit *m_snatDhcpDomainEdit = nullptr;
     QLineEdit *m_snatDhcpRoutesEdit = nullptr;
 
-    // Footer status label
+    // --- Footer Status Label ---
     QLabel *m_statusLabel = nullptr;
 
-    // Cached data models (existing + new)
+    // --- Cached Data Models ---
     HubProperties m_hubProps;
     QList<AcListItem> m_acList;
 
-    // Properties tab widgets
+    // --- Properties Tab Widgets ---
     QSpinBox *m_maxSessionSpin = nullptr;
     QCheckBox *m_noEnumCheck = nullptr;
     QCheckBox *m_changeHubPassCheck = nullptr;
@@ -190,7 +192,7 @@ private:
     QLineEdit *m_hubPassConfirmEdit = nullptr;
     QPushButton *m_saveHubPropsBtn = nullptr;
 
-    // Source IP ACL tab widgets
+    // --- Source IP ACL Tab Widgets ---
     QTableWidget *m_acTable = nullptr;
     QPushButton *m_addAcBtn = nullptr;
     QPushButton *m_editAcBtn = nullptr;
@@ -199,7 +201,7 @@ private:
     QPushButton *m_moveDownAcBtn = nullptr;
     QPushButton *m_saveAcBtn = nullptr;
 
-    // Access List (Packet Filter) tab widgets
+    // --- Access List (Packet Filter) Tab Widgets ---
     QTableWidget *m_accessTable = nullptr;
     QPushButton *m_addAccessBtn = nullptr;
     QPushButton *m_editAccessBtn = nullptr;
@@ -209,7 +211,7 @@ private:
     QPushButton *m_moveDownAccessBtn = nullptr;
     QPushButton *m_saveAccessBtn = nullptr;
 
-    // Cascade Connections (Links) tab widgets
+    // --- Cascade Connections (Links) Tab Widgets ---
     QTableWidget *m_linkTable = nullptr;
     QPushButton *m_editLinkBtn = nullptr;
     QPushButton *m_deleteLinkBtn = nullptr;
@@ -217,7 +219,7 @@ private:
     QPushButton *m_offlineLinkBtn = nullptr;
     QPushButton *m_statusLinkBtn = nullptr;
 
-    // Log Settings tab widgets
+    // --- Log Settings Tab Widgets ---
     QCheckBox *m_saveSecLogCheck = nullptr;
     QComboBox *m_secLogSwitchCombo = nullptr;
     QCheckBox *m_savePktLogCheck = nullptr;
@@ -225,12 +227,12 @@ private:
     QComboBox *m_pktLogItemCombos[8] = {nullptr};
     QPushButton *m_saveHubLogBtn = nullptr;
 
-    // MAC Table tab widgets
+    // --- MAC Table Tab Widgets ---
     QList<MacTableEntry> m_macEntries;
     QTableWidget *m_macTable = nullptr;
     QPushButton *m_deleteMacBtn = nullptr;
 
-    // IP Table tab widgets
+    // --- IP Table Tab Widgets ---
     QList<IpTableEntry> m_ipEntries;
     QTableWidget *m_ipTable = nullptr;
     QPushButton *m_deleteIpBtn = nullptr;

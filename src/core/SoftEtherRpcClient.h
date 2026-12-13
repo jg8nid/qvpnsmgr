@@ -3,17 +3,20 @@
 
 #pragma once
 
+#include "ServerProfile.h"
+#include "SoftEtherTypes.h"
+
+#include <functional>
+#include <utility>
+
 #include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QObject>
 #include <QSslCertificate>
-#include <functional>
-
-#include "ServerProfile.h"
-#include "SoftEtherTypes.h"
+#include <QString>
 
 // Asynchronous JSON-RPC 2.0 client for SoftEther VPN Server (4.44+) management API.
-// Authenticates via X-VPNADMIN-PASSWORD and enforces TOFU SHA-256 certificate pinning.
+// Authenticates via X-VPNADMIN-PASSWORD and verifies TLS certificates using TOFU SHA-256 pinning.
 class SoftEtherRpcClient : public QObject
 {
     Q_OBJECT
@@ -43,26 +46,14 @@ public:
     // --- Virtual HUB User Management ---
     void fetchEnumUser(const ServerProfile &profile, const QString &hubName);
     void fetchUser(const ServerProfile &profile, const QString &hubName, const QString &userName);
-    void createUser(const ServerProfile &profile, const UserDetail &user);
-    void updateUser(const ServerProfile &profile, const UserDetail &user);
     void saveUserFull(const ServerProfile &profile, bool isEdit, const UserEditRequest &req);
     void deleteUser(const ServerProfile &profile, const QString &hubName, const QString &userName);
 
     // --- Virtual HUB Group Management ---
     void fetchEnumGroup(const ServerProfile &profile, const QString &hubName);
-    void createGroup(const ServerProfile &profile,
-                     const QString &hubName,
-                     const QString &name,
-                     const QString &realname,
-                     const QString &note);
-    void updateGroup(const ServerProfile &profile,
-                     const QString &hubName,
-                     const QString &name,
-                     const QString &realname,
-                     const QString &note);
-    void deleteGroup(const ServerProfile &profile, const QString &hubName, const QString &name);
     void fetchGroup(const ServerProfile &profile, const QString &hubName, const QString &name);
     void saveGroupFull(const ServerProfile &profile, bool isEdit, const GroupDetail &group);
+    void deleteGroup(const ServerProfile &profile, const QString &hubName, const QString &name);
 
     // --- Virtual HUB Session Management ---
     void fetchEnumSession(const ServerProfile &profile, const QString &hubName);
@@ -81,13 +72,17 @@ public:
     void fetchIPsecServices(const ServerProfile &profile);
     void saveIPsecServices(const ServerProfile &profile, const IPsecServicesConfig &config);
 
-    // --- TCP Listener Management (Server-level) ---
+    // --- TCP Listener & Special Listener Management (Server-level) ---
     void fetchEnumListener(const ServerProfile &profile);
     void createListener(const ServerProfile &profile, quint32 port, bool enable = true);
     void deleteListener(const ServerProfile &profile, quint32 port);
     void setListenerEnabled(const ServerProfile &profile, quint32 port, bool enable);
+    void fetchSpecialListener(const ServerProfile &profile);
+    void saveSpecialListener(const ServerProfile &profile, const SpecialListenerInfo &info);
 
-    // --- Server SSL Certificate & Dynamic DNS (Server-level) ---
+    // --- Server Cipher, SSL Certificate & Dynamic DNS (Server-level) ---
+    void fetchServerCipher(const ServerProfile &profile);
+    void saveServerCipher(const ServerProfile &profile, const QString &cipherString);
     void fetchServerCert(const ServerProfile &profile);
     void setServerCert(const ServerProfile &profile, const QByteArray &certPemOrDer, const QByteArray &keyPemOrDer);
     void regenerateServerCert(const ServerProfile &profile, const QString &commonName);
@@ -175,25 +170,15 @@ public:
     void fetchEnumLogFile(const ServerProfile &profile);
     void readLogFile(const ServerProfile &profile, const QString &serverName, const QString &filePath, quint32 offset);
 
-    // Virtual HUB Extended & Admin Options
+    // --- Virtual HUB Options, Login Message & VPN Azure ---
     void fetchHubExtOptions(const ServerProfile &profile, const QString &hubName);
     void saveHubExtOptions(const ServerProfile &profile, const QString &hubName, const QList<HubAdminOptionItem> &items);
     void fetchHubAdminOptions(const ServerProfile &profile, const QString &hubName);
     void saveHubAdminOptions(const ServerProfile &profile, const QString &hubName, const QList<HubAdminOptionItem> &items);
-
-    // Virtual HUB Login Message
     void fetchHubMsg(const ServerProfile &profile, const QString &hubName);
     void saveHubMsg(const ServerProfile &profile, const QString &hubName, const QString &message);
-
-    // VPN Azure Cloud Service
     void fetchAzureStatus(const ServerProfile &profile);
     void saveAzureStatus(const ServerProfile &profile, bool enabled);
-
-    // Server Cipher & Special Listener
-    void fetchServerCipher(const ServerProfile &profile);
-    void saveServerCipher(const ServerProfile &profile, const QString &cipherString);
-    void fetchSpecialListener(const ServerProfile &profile);
-    void saveSpecialListener(const ServerProfile &profile, const SpecialListenerInfo &info);
 
 signals:
     // --- General & Transport Signals ---
@@ -212,13 +197,12 @@ signals:
     void userOperationSucceeded(const QString &profileId, const QString &hubName, const QString &message);
 
     void enumGroupReceived(const QString &profileId, const QString &hubName, const QList<GroupSummary> &groups);
+    void groupDetailReceived(const QString &profileId, const GroupDetail &group);
     void groupOperationSucceeded(const QString &profileId, const QString &hubName, const QString &message);
     void hubSubOperationSucceeded(const QString &profileId, const QString &hubName, const QString &message);
 
     void enumSessionReceived(const QString &profileId, const QString &hubName, const QList<SessionSummary> &sessions);
     void sessionDeleted(const QString &profileId, const QString &hubName, const QString &sessionName);
-
-    void groupDetailReceived(const QString &profileId, const GroupDetail &group);
 
     // --- Local Bridge Signals ---
     void enumLocalBridgeReceived(const QString &profileId, const QList<LocalBridgeInfo> &bridges);
@@ -235,8 +219,13 @@ signals:
 
     void enumListenerReceived(const QString &profileId, const QList<ListenerInfo> &listeners);
     void listenerOperationSucceeded(const QString &profileId, const QString &message);
+    void specialListenerReceived(const QString &profileId, const SpecialListenerInfo &info);
+    void specialListenerSaved(const QString &profileId);
 
-    // --- Certificate, DDNS & Config File Signals ---
+    // --- Server Cipher, Certificate, DDNS & Config File Signals ---
+    void serverCipherReceived(const QString &profileId, const QString &cipherString);
+    void serverCipherSaved(const QString &profileId);
+
     void serverCertReceived(const QString &profileId, const ServerCertInfo &certInfo);
     void serverCertUpdated(const QString &profileId, const QString &message);
 
@@ -316,31 +305,27 @@ signals:
     void enumLogFileReceived(const QString &profileId, const QList<LogFileInfo> &files);
     void logFileChunkReceived(const QString &profileId, const QString &filePath, quint32 offset, const QByteArray &data);
 
+    // --- Virtual HUB Options, Login Message & VPN Azure Signals ---
     void hubExtOptionsReceived(const QString &profileId, const QString &hubName, const QList<HubAdminOptionItem> &items);
     void hubExtOptionsSaved(const QString &profileId, const QString &hubName);
     void hubAdminOptionsReceived(const QString &profileId, const QString &hubName, const QList<HubAdminOptionItem> &items);
     void hubAdminOptionsSaved(const QString &profileId, const QString &hubName);
-
     void hubMsgReceived(const QString &profileId, const QString &hubName, const QString &message);
     void hubMsgSaved(const QString &profileId, const QString &hubName);
-
     void azureStatusReceived(const QString &profileId, const AzureStatusInfo &status);
     void azureStatusSaved(const QString &profileId, bool enabled);
     void azureNotSupported(const QString &profileId);
 
-    void serverCipherReceived(const QString &profileId, const QString &cipherString);
-    void serverCipherSaved(const QString &profileId);
-    void specialListenerReceived(const QString &profileId, const SpecialListenerInfo &info);
-    void specialListenerSaved(const QString &profileId);
-
 private:
+    // Formats a peer certificate's SHA-256 fingerprint as uppercase colon-separated hex.
+    static QString formatSha256(const QSslCertificate &cert);
+
+    // Sends an asynchronous JSON-RPC request and handles TLS TOFU pinning and error responses.
     void callRpc(const ServerProfile &profile,
                  const QString &method,
                  const QJsonObject &params,
                  std::function<void(const QJsonObject &result)> onSuccess,
                  std::function<bool(int code, const QString &message)> onError = nullptr);
-
-    static QString formatSha256(const QSslCertificate &cert);
 
     QNetworkAccessManager *m_nam = nullptr;
     CertVerifyCallback m_certVerifyCallback;

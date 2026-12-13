@@ -4,8 +4,13 @@
 #include "HubManageDialog.h"
 #include "SoftEtherHubOptionTable.h"
 
+#include <memory>
+
+#include <QAbstractItemView>
 #include <QButtonGroup>
+#include <QByteArray>
 #include <QComboBox>
+#include <QDateTime>
 #include <QDateTimeEdit>
 #include <QDialogButtonBox>
 #include <QFile>
@@ -15,19 +20,25 @@
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QIODevice>
+#include <QItemSelectionModel>
 #include <QLineEdit>
+#include <QList>
 #include <QLocale>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QScrollArea>
+#include <QSizePolicy>
 #include <QSpinBox>
 #include <QSslCertificate>
 #include <QStackedWidget>
-#include <QTabBar>
+#include <QString>
+#include <QStringList>
 #include <QTabWidget>
-#include <QTimeZone>
 #include <QToolButton>
 #include <QVBoxLayout>
+#include <QVariant>
+#include <QWidget>
 
 #include <openssl/evp.h>
 #include <openssl/pem.h>
@@ -449,9 +460,7 @@ namespace
     };
 } // namespace
 
-// ============================================================================
-// Constructor & UI Initialization
-// ============================================================================
+// --- Constructor & UI Initialization ---
 
 HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
                                  const ServerProfile &profile,
@@ -541,7 +550,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     m_userTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_userTable->setSelectionMode(QAbstractItemView::SingleSelection);
     m_userTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    connect(m_userTable, &QTableWidget::itemSelectionChanged, this, &HubManageDialog::updateButtonStates);
+    connect(m_userTable, &QTableWidget::itemSelectionChanged,
+        this, &HubManageDialog::updateButtonStates);
     connect(m_userTable, &QTableWidget::itemDoubleClicked, this, &HubManageDialog::onEditUser);
     userLayout->addWidget(m_userTable);
 
@@ -576,7 +586,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     m_groupTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_groupTable->setSelectionMode(QAbstractItemView::SingleSelection);
     m_groupTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    connect(m_groupTable, &QTableWidget::itemSelectionChanged, this, &HubManageDialog::updateButtonStates);
+    connect(m_groupTable, &QTableWidget::itemSelectionChanged,
+        this, &HubManageDialog::updateButtonStates);
     connect(m_groupTable, &QTableWidget::itemDoubleClicked, this, &HubManageDialog::onEditGroup);
     groupLayout->addWidget(m_groupTable);
 
@@ -590,7 +601,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     m_disconnectSessionBtn = new QPushButton(tr("Disconnect Session"));
     m_sessionDetailBtn = new QPushButton(tr("Session Details"), sessionTab);
     m_sessionDetailBtn->setEnabled(false);
-    connect(m_disconnectSessionBtn, &QPushButton::clicked, this, &HubManageDialog::onDisconnectSession);
+    connect(m_disconnectSessionBtn, &QPushButton::clicked,
+        this, &HubManageDialog::onDisconnectSession);
     connect(m_sessionDetailBtn, &QPushButton::clicked, this, &HubManageDialog::onShowSessionStatus);
     sessionBtnRow->addWidget(m_disconnectSessionBtn);
     sessionBtnRow->addWidget(m_sessionDetailBtn);
@@ -608,9 +620,10 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     m_sessionTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_sessionTable->setSelectionMode(QAbstractItemView::SingleSelection);
     m_sessionTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    connect(m_sessionTable, &QTableWidget::itemSelectionChanged, this, &HubManageDialog::updateButtonStates);
-    connect(m_sessionTable, &QTableWidget::itemDoubleClicked, this, [this](QTableWidgetItem *)
-            { onShowSessionStatus(); });
+    connect(m_sessionTable, &QTableWidget::itemSelectionChanged,
+        this, &HubManageDialog::updateButtonStates);
+    connect(m_sessionTable, &QTableWidget::itemDoubleClicked,
+        this, &HubManageDialog::onShowSessionStatus);
     sessionLayout->addWidget(m_sessionTable);
 
     addMultiRowTab(0, sessionTab, tr("Sessions"));
@@ -639,7 +652,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         btnLayout->addStretch();
         macLayout->addLayout(btnLayout);
 
-        connect(m_macTable, &QTableWidget::itemSelectionChanged, this, &HubManageDialog::updateButtonStates);
+        connect(m_macTable, &QTableWidget::itemSelectionChanged,
+            this, &HubManageDialog::updateButtonStates);
         connect(m_deleteMacBtn, &QPushButton::clicked, this, &HubManageDialog::onDeleteMacTable);
 
         addMultiRowTab(0, macTab, tr("MAC Table"));
@@ -669,7 +683,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         btnLayout->addStretch();
         ipLayout->addLayout(btnLayout);
 
-        connect(m_ipTable, &QTableWidget::itemSelectionChanged, this, &HubManageDialog::updateButtonStates);
+        connect(m_ipTable, &QTableWidget::itemSelectionChanged,
+            this, &HubManageDialog::updateButtonStates);
         connect(m_deleteIpBtn, &QPushButton::clicked, this, &HubManageDialog::onDeleteIpTable);
 
         addMultiRowTab(0, ipTab, tr("IP Table"));
@@ -711,12 +726,14 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     radiusSaveRow->addWidget(m_saveRadiusBtn);
     radiusLayout->addLayout(radiusSaveRow);
 
-    connect(m_useRadiusCheck, &QCheckBox::toggled, this, [this](bool checked)
-            {
-        m_radiusHostEdit->setEnabled(checked);
-        m_radiusPortSpin->setEnabled(checked);
-        m_radiusSecretEdit->setEnabled(checked);
-        m_radiusRetrySpin->setEnabled(checked); });
+    connect(m_useRadiusCheck, &QCheckBox::toggled, this,
+        [this](bool checked)
+        {
+            m_radiusHostEdit->setEnabled(checked);
+            m_radiusPortSpin->setEnabled(checked);
+            m_radiusSecretEdit->setEnabled(checked);
+            m_radiusRetrySpin->setEnabled(checked);
+        });
     authLayout->addWidget(radiusBox);
 
     auto *caBox = new QGroupBox(tr("Trusted Root CA Certificates (for Signed Certificate Auth)"));
@@ -740,7 +757,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     m_caTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_caTable->setSelectionMode(QAbstractItemView::SingleSelection);
     m_caTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    connect(m_caTable, &QTableWidget::itemSelectionChanged, this, &HubManageDialog::updateButtonStates);
+    connect(m_caTable, &QTableWidget::itemSelectionChanged,
+        this, &HubManageDialog::updateButtonStates);
     caLayout->addWidget(m_caTable);
 
     authLayout->addWidget(caBox);
@@ -944,15 +962,17 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     hubPassLayout->addLayout(hubPassForm);
     propLayout->addWidget(hubPassBox);
 
-    connect(m_changeHubPassCheck, &QCheckBox::toggled, this, [this](bool checked)
-            {
-        m_hubPassEdit->setEnabled(checked);
-        m_hubPassConfirmEdit->setEnabled(checked);
-        if (!checked)
+    connect(m_changeHubPassCheck, &QCheckBox::toggled, this,
+        [this](bool checked)
         {
-            m_hubPassEdit->clear();
-            m_hubPassConfirmEdit->clear();
-        } });
+            m_hubPassEdit->setEnabled(checked);
+            m_hubPassConfirmEdit->setEnabled(checked);
+            if (!checked)
+            {
+                m_hubPassEdit->clear();
+                m_hubPassConfirmEdit->clear();
+            }
+        });
 
     auto *propSaveRow = new QHBoxLayout();
     propSaveRow->addStretch();
@@ -1024,7 +1044,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     m_acTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_acTable->setSelectionMode(QAbstractItemView::SingleSelection);
     m_acTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    connect(m_acTable, &QTableWidget::itemSelectionChanged, this, &HubManageDialog::updateButtonStates);
+    connect(m_acTable, &QTableWidget::itemSelectionChanged,
+        this, &HubManageDialog::updateButtonStates);
     connect(m_acTable, &QTableWidget::itemDoubleClicked, this, &HubManageDialog::onEditAcItem);
     acLayout->addWidget(m_acTable);
 
@@ -1046,9 +1067,11 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     connect(m_addAccessBtn, &QPushButton::clicked, this, &HubManageDialog::onAddAccessItem);
     connect(m_editAccessBtn, &QPushButton::clicked, this, &HubManageDialog::onEditAccessItem);
     connect(m_deleteAccessBtn, &QPushButton::clicked, this, &HubManageDialog::onDeleteAccessItem);
-    connect(m_toggleAccessBtn, &QPushButton::clicked, this, &HubManageDialog::onToggleAccessItemActive);
+    connect(m_toggleAccessBtn, &QPushButton::clicked,
+        this, &HubManageDialog::onToggleAccessItemActive);
     connect(m_moveUpAccessBtn, &QPushButton::clicked, this, &HubManageDialog::onMoveAccessItemUp);
-    connect(m_moveDownAccessBtn, &QPushButton::clicked, this, &HubManageDialog::onMoveAccessItemDown);
+    connect(m_moveDownAccessBtn, &QPushButton::clicked,
+        this, &HubManageDialog::onMoveAccessItemDown);
     connect(m_saveAccessBtn, &QPushButton::clicked, this, &HubManageDialog::onSaveAccessList);
 
     pfBtnRow->addWidget(m_addAccessBtn);
@@ -1075,8 +1098,10 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     m_accessTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_accessTable->setSelectionMode(QAbstractItemView::SingleSelection);
     m_accessTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    connect(m_accessTable, &QTableWidget::itemSelectionChanged, this, &HubManageDialog::updateButtonStates);
-    connect(m_accessTable, &QTableWidget::itemDoubleClicked, this, &HubManageDialog::onEditAccessItem);
+    connect(m_accessTable, &QTableWidget::itemSelectionChanged,
+        this, &HubManageDialog::updateButtonStates);
+    connect(m_accessTable, &QTableWidget::itemDoubleClicked,
+        this, &HubManageDialog::onEditAccessItem);
     pfLayout->addWidget(m_accessTable);
 
     addMultiRowTab(1, pfTab, tr("Access List"));
@@ -1121,7 +1146,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     m_linkTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_linkTable->setSelectionMode(QAbstractItemView::SingleSelection);
     m_linkTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    connect(m_linkTable, &QTableWidget::itemSelectionChanged, this, &HubManageDialog::updateButtonStates);
+    connect(m_linkTable, &QTableWidget::itemSelectionChanged,
+        this, &HubManageDialog::updateButtonStates);
     connect(m_linkTable, &QTableWidget::itemDoubleClicked, this, &HubManageDialog::onEditLink);
     linkLayout->addWidget(m_linkTable);
 
@@ -1146,508 +1172,479 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     mainLayout->addLayout(bottomRow);
 
     // RPC signal connections
-    connect(m_client, &SoftEtherRpcClient::enumUserReceived,
-            this, [this](const QString &profileId, const QString &hub, const QList<UserSummary> &users)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        m_users = users;
-        QLocale loc;
-        m_userTable->setRowCount(users.size());
-        for (int row = 0; row < users.size(); ++row)
+    connect(m_client, &SoftEtherRpcClient::enumUserReceived, this,
+        [this](const QString &profileId, const QString &hub, const QList<UserSummary> &users)
         {
-            const auto &u = users[row];
-            m_userTable->setItem(row, 0, new QTableWidgetItem(u.name));
-            m_userTable->setItem(row, 1, new QTableWidgetItem(u.realname));
-            m_userTable->setItem(row, 2, new QTableWidgetItem(u.groupName));
-            m_userTable->setItem(row, 3, new QTableWidgetItem(authTypeLabel(u.authType)));
-            m_userTable->setItem(row, 4, new QTableWidgetItem(QString::number(u.numLogin)));
-            m_userTable->setItem(row, 5, new QTableWidgetItem(loc.formattedDataSize(static_cast<qint64>(u.totalBytes()))));
-        }
-        updateButtonStates();
-        m_statusLabel->setText(tr("Loaded %1 user(s) and %2 group(s).").arg(m_users.size()).arg(m_groups.size())); });
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
 
-    connect(m_client, &SoftEtherRpcClient::enumGroupReceived,
-            this, [this](const QString &profileId, const QString &hub, const QList<GroupSummary> &groups)
+            m_users = users;
+            QLocale loc;
+            m_userTable->setRowCount(users.size());
+            for (int row = 0; row < users.size(); ++row)
             {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
+                const auto &u = users[row];
+                m_userTable->setItem(row, 0, new QTableWidgetItem(u.name));
+                m_userTable->setItem(row, 1, new QTableWidgetItem(u.realname));
+                m_userTable->setItem(row, 2, new QTableWidgetItem(u.groupName));
+                m_userTable->setItem(row, 3, new QTableWidgetItem(authTypeLabel(u.authType)));
+                m_userTable->setItem(row, 4, new QTableWidgetItem(QString::number(u.numLogin)));
+                m_userTable->setItem(row, 5, new QTableWidgetItem(loc.formattedDataSize(static_cast<qint64>(u.totalBytes()))));
+            }
+            updateButtonStates();
+            m_statusLabel->setText(tr("Loaded %1 user(s) and %2 group(s).").arg(m_users.size()).arg(m_groups.size()));
+        });
 
-        m_groups = groups;
-        QLocale loc;
-        m_groupTable->setRowCount(groups.size());
-        for (int row = 0; row < groups.size(); ++row)
+    connect(m_client, &SoftEtherRpcClient::enumGroupReceived, this,
+        [this](const QString &profileId, const QString &hub, const QList<GroupSummary> &groups)
         {
-            const auto &g = groups[row];
-            m_groupTable->setItem(row, 0, new QTableWidgetItem(g.name));
-            m_groupTable->setItem(row, 1, new QTableWidgetItem(g.realname));
-            m_groupTable->setItem(row, 2, new QTableWidgetItem(g.note));
-            m_groupTable->setItem(row, 3, new QTableWidgetItem(QString::number(g.numUsers)));
-            m_groupTable->setItem(row, 4, new QTableWidgetItem(loc.formattedDataSize(static_cast<qint64>(g.totalBytes()))));
-        }
-        updateButtonStates();
-        m_statusLabel->setText(tr("Loaded %1 user(s) and %2 group(s).").arg(m_users.size()).arg(m_groups.size())); });
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
 
-    connect(m_client, &SoftEtherRpcClient::enumSessionReceived,
-            this, [this](const QString &profileId, const QString &hub, const QList<SessionSummary> &sessions)
+            m_groups = groups;
+            QLocale loc;
+            m_groupTable->setRowCount(groups.size());
+            for (int row = 0; row < groups.size(); ++row)
             {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
+                const auto &g = groups[row];
+                m_groupTable->setItem(row, 0, new QTableWidgetItem(g.name));
+                m_groupTable->setItem(row, 1, new QTableWidgetItem(g.realname));
+                m_groupTable->setItem(row, 2, new QTableWidgetItem(g.note));
+                m_groupTable->setItem(row, 3, new QTableWidgetItem(QString::number(g.numUsers)));
+                m_groupTable->setItem(row, 4, new QTableWidgetItem(loc.formattedDataSize(static_cast<qint64>(g.totalBytes()))));
+            }
+            updateButtonStates();
+            m_statusLabel->setText(tr("Loaded %1 user(s) and %2 group(s).").arg(m_users.size()).arg(m_groups.size()));
+        });
 
-        QLocale loc;
-        m_sessionTable->setRowCount(sessions.size());
-        for (int row = 0; row < sessions.size(); ++row)
+    connect(m_client, &SoftEtherRpcClient::enumSessionReceived, this,
+        [this](const QString &profileId, const QString &hub, const QList<SessionSummary> &sessions)
         {
-            const auto &s = sessions[row];
-            const QString tcpStr = QString("%1 / %2").arg(s.currentNumTcp).arg(s.maxNumTcp);
-            m_sessionTable->setItem(row, 0, new QTableWidgetItem(s.name));
-            m_sessionTable->setItem(row, 1, new QTableWidgetItem(s.username));
-            m_sessionTable->setItem(row, 2, new QTableWidgetItem(s.hostname));
-            m_sessionTable->setItem(row, 3, new QTableWidgetItem(s.clientIp));
-            m_sessionTable->setItem(row, 4, new QTableWidgetItem(tcpStr));
-            m_sessionTable->setItem(row, 5, new QTableWidgetItem(loc.formattedDataSize(static_cast<qint64>(s.totalBytes()))));
-        }
-        updateButtonStates(); });
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
 
-    connect(m_client, &SoftEtherRpcClient::hubSubOperationSucceeded,
-            this, [this](const QString &profileId, const QString &hub, const QString &message)
+            QLocale loc;
+            m_sessionTable->setRowCount(sessions.size());
+            for (int row = 0; row < sessions.size(); ++row)
             {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
+                const auto &s = sessions[row];
+                const QString tcpStr = QString("%1 / %2").arg(s.currentNumTcp).arg(s.maxNumTcp);
+                m_sessionTable->setItem(row, 0, new QTableWidgetItem(s.name));
+                m_sessionTable->setItem(row, 1, new QTableWidgetItem(s.username));
+                m_sessionTable->setItem(row, 2, new QTableWidgetItem(s.hostname));
+                m_sessionTable->setItem(row, 3, new QTableWidgetItem(s.clientIp));
+                m_sessionTable->setItem(row, 4, new QTableWidgetItem(tcpStr));
+                m_sessionTable->setItem(row, 5, new QTableWidgetItem(loc.formattedDataSize(static_cast<qint64>(s.totalBytes()))));
+            }
+            updateButtonStates();
+        });
 
-        m_statusLabel->setText(message);
-        refreshAll(); });
-
-    connect(m_client, &SoftEtherRpcClient::groupOperationSucceeded,
-            this, [this](const QString &profileId, const QString &hub, const QString &message)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        m_statusLabel->setText(message);
-        refreshAll(); });
-
-    connect(m_client, &SoftEtherRpcClient::hubRadiusReceived,
-            this, [this](const QString &profileId, const QString &hub, const HubRadiusConfig &cfg)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        const bool enabled = !cfg.radiusServerName.isEmpty();
-        m_useRadiusCheck->setChecked(enabled);
-        m_radiusHostEdit->setText(cfg.radiusServerName);
-        m_radiusPortSpin->setValue(static_cast<int>(cfg.radiusPort));
-        m_radiusSecretEdit->setText(cfg.radiusSecret);
-        m_radiusRetrySpin->setValue(static_cast<int>(cfg.radiusRetryInterval));
-
-        m_radiusHostEdit->setEnabled(enabled);
-        m_radiusPortSpin->setEnabled(enabled);
-        m_radiusSecretEdit->setEnabled(enabled);
-        m_radiusRetrySpin->setEnabled(enabled); });
-
-    connect(m_client, &SoftEtherRpcClient::hubRadiusSaved,
-            this, [this](const QString &profileId, const QString &hub)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        m_statusLabel->setText(tr("RADIUS settings saved."));
-        m_client->fetchHubRadius(m_profile, m_hubName); });
-
-    connect(m_client, &SoftEtherRpcClient::enumHubCaReceived,
-            this, [this](const QString &profileId, const QString &hub, const QList<HubCaSummary> &caList)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        m_caTable->setEnabled(true);
-        m_addCaBtn->setEnabled(true);
-
-        m_caList = caList;
-        m_caTable->setRowCount(caList.size());
-        for (int row = 0; row < caList.size(); ++row)
+    connect(m_client, &SoftEtherRpcClient::hubSubOperationSucceeded, this,
+        [this](const QString &profileId, const QString &hub, const QString &message)
         {
-            const auto &ca = caList[row];
-            m_caTable->setItem(row, 0, new QTableWidgetItem(ca.subjectName));
-            m_caTable->setItem(row, 1, new QTableWidgetItem(ca.issuerName));
-            m_caTable->setItem(row, 2, new QTableWidgetItem(ca.expires));
-        }
-        updateButtonStates(); });
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
 
-    connect(m_client, &SoftEtherRpcClient::hubCaOperationSucceeded,
-            this, [this](const QString &profileId, const QString &hub, const QString &message)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
+            m_statusLabel->setText(message);
+            refreshAll();
+        });
 
-        m_statusLabel->setText(message);
-        m_client->fetchEnumHubCa(m_profile, m_hubName); });
-
-    connect(m_client, &SoftEtherRpcClient::hubCaNotSupported,
-            this, [this](const QString &profileId, const QString &hub)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        m_caList.clear();
-        m_caTable->setRowCount(0);
-        m_caTable->setEnabled(false);
-        m_addCaBtn->setEnabled(false);
-        m_deleteCaBtn->setEnabled(false); });
-
-    connect(m_client, &SoftEtherRpcClient::secureNatOptionReceived,
-            this, [this, snatTab, snatScroll](const QString &profileId, const QString &hub, const SecureNatOption &opt)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        snatScroll->setEnabled(true);
-        snatTab->setEnabled(true);
-
-        m_snatMacEdit->setText(opt.macAddress);
-        m_snatIpEdit->setText(opt.ipAddress);
-        m_snatMaskEdit->setText(opt.mask);
-
-        m_snatUseNatCheck->setChecked(opt.useNat);
-        m_snatMtuSpin->setValue(static_cast<int>(opt.mtu));
-        m_snatTcpTimeoutSpin->setValue(static_cast<int>(opt.natTcpTimeout));
-        m_snatUdpTimeoutSpin->setValue(static_cast<int>(opt.natUdpTimeout));
-        m_snatSaveLogCheck->setChecked(opt.saveLog);
-
-        m_snatUseDhcpCheck->setChecked(opt.useDhcp);
-        m_snatDhcpStartEdit->setText(opt.dhcpLeaseIPStart);
-        m_snatDhcpEndEdit->setText(opt.dhcpLeaseIPEnd);
-        m_snatDhcpMaskEdit->setText(opt.dhcpSubnetMask);
-        m_snatDhcpExpireSpin->setValue(static_cast<int>(opt.dhcpExpireTimeSpan));
-        m_snatDhcpGwEdit->setText(opt.dhcpGatewayAddress);
-        m_snatDhcpDns1Edit->setText(opt.dhcpDnsServerAddress);
-        m_snatDhcpDns2Edit->setText(opt.dhcpDnsServerAddress2);
-        m_snatDhcpDomainEdit->setText(opt.dhcpDomainName);
-        m_snatDhcpRoutesEdit->setText(opt.dhcpPushRoutes); });
-
-    connect(m_client, &SoftEtherRpcClient::secureNatNotSupported,
-            this, [this, snatTab](const QString &profileId, const QString &hub)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        snatTab->setEnabled(false); });
-
-    connect(m_client, &SoftEtherRpcClient::secureNatOperationSucceeded,
-            this, [this](const QString &profileId, const QString &hub, const QString &message)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        m_statusLabel->setText(message);
-        m_client->fetchSecureNatOption(m_profile, m_hubName);
-        m_client->fetchSecureNatStatus(m_profile, m_hubName); });
-
-    connect(m_client, &SoftEtherRpcClient::secureNatStatusChanged,
-            this, [this](const QString &profileId, const QString &hub, bool enabled, const QString &modeSummary)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        m_enableSnatBtn->setEnabled(!enabled);
-        m_disableSnatBtn->setEnabled(enabled);
-
-        if (enabled)
+    connect(m_client, &SoftEtherRpcClient::groupOperationSucceeded, this,
+        [this](const QString &profileId, const QString &hub, const QString &message)
         {
-            const QString detail = modeSummary.isEmpty() ? tr("Active") : modeSummary;
-            m_snatStateLabel->setText(tr("Status: Enabled (%1)").arg(detail));
-        }
-        else
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            m_statusLabel->setText(message);
+            refreshAll();
+        });
+
+    connect(m_client, &SoftEtherRpcClient::hubRadiusReceived, this,
+        [this](const QString &profileId, const QString &hub, const HubRadiusConfig &cfg)
         {
-            m_snatStateLabel->setText(tr("Status: Disabled"));
-        } });
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
 
-    connect(m_client, &SoftEtherRpcClient::hubPropertiesReceived,
-            this, [this](const QString &profileId, const QString &hub, const HubProperties &props)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
+            const bool enabled = !cfg.radiusServerName.isEmpty();
+            m_useRadiusCheck->setChecked(enabled);
+            m_radiusHostEdit->setText(cfg.radiusServerName);
+            m_radiusPortSpin->setValue(static_cast<int>(cfg.radiusPort));
+            m_radiusSecretEdit->setText(cfg.radiusSecret);
+            m_radiusRetrySpin->setValue(static_cast<int>(cfg.radiusRetryInterval));
 
-        m_hubProps = props;
-        m_maxSessionSpin->setValue(static_cast<int>(props.maxSession));
-        m_noEnumCheck->setChecked(props.noEnum);
-        m_changeHubPassCheck->setChecked(false);
-        m_hubPassEdit->clear();
-        m_hubPassConfirmEdit->clear(); });
+            m_radiusHostEdit->setEnabled(enabled);
+            m_radiusPortSpin->setEnabled(enabled);
+            m_radiusSecretEdit->setEnabled(enabled);
+            m_radiusRetrySpin->setEnabled(enabled);
+        });
 
-    connect(m_client, &SoftEtherRpcClient::hubPropertiesSaved,
-            this, [this](const QString &profileId, const QString &hub)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        m_statusLabel->setText(tr("Virtual HUB properties saved."));
-        m_client->fetchHub(m_profile, m_hubName); });
-
-    connect(m_client, &SoftEtherRpcClient::acListReceived,
-            this, [this](const QString &profileId, const QString &hub, const QList<AcListItem> &items)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        m_acList = items;
-        rebuildAcTable();
-        updateButtonStates(); });
-
-    connect(m_client, &SoftEtherRpcClient::acListSaved,
-            this, [this](const QString &profileId, const QString &hub)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        m_statusLabel->setText(tr("Source IP access control list saved."));
-        m_client->fetchAcList(m_profile, m_hubName); });
-
-    connect(m_client, &SoftEtherRpcClient::enumAccessReceived,
-            this, [this](const QString &profileId, const QString &hub, const QList<AccessListItem> &items)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        m_accessList = items;
-        rebuildAccessTable();
-        updateButtonStates(); });
-
-    connect(m_client, &SoftEtherRpcClient::accessListSaved,
-            this, [this](const QString &profileId, const QString &hub)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        m_statusLabel->setText(tr("Packet filter access list saved."));
-        m_client->fetchEnumAccess(m_profile, m_hubName); });
-
-    connect(m_client, &SoftEtherRpcClient::enumLinkReceived,
-            this, [this](const QString &profileId, const QString &hub, const QList<LinkSummary> &links)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
-
-        m_links = links;
-        m_linkTable->setRowCount(links.size());
-        for (int row = 0; row < links.size(); ++row)
+    connect(m_client, &SoftEtherRpcClient::hubRadiusSaved, this,
+        [this](const QString &profileId, const QString &hub)
         {
-            const auto &l = links[row];
-            QString statusStr;
-            if (!l.online)
-                statusStr = tr("Offline");
-            else if (l.connected)
-                statusStr = tr("Online (Connected)");
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            m_statusLabel->setText(tr("RADIUS settings saved."));
+            m_client->fetchHubRadius(m_profile, m_hubName);
+        });
+
+    connect(m_client, &SoftEtherRpcClient::enumHubCaReceived, this,
+        [this](const QString &profileId, const QString &hub, const QList<HubCaSummary> &caList)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            m_caTable->setEnabled(true);
+            m_addCaBtn->setEnabled(true);
+
+            m_caList = caList;
+            m_caTable->setRowCount(caList.size());
+            for (int row = 0; row < caList.size(); ++row)
+            {
+                const auto &ca = caList[row];
+                m_caTable->setItem(row, 0, new QTableWidgetItem(ca.subjectName));
+                m_caTable->setItem(row, 1, new QTableWidgetItem(ca.issuerName));
+                m_caTable->setItem(row, 2, new QTableWidgetItem(ca.expires));
+            }
+            updateButtonStates();
+        });
+
+    connect(m_client, &SoftEtherRpcClient::hubCaOperationSucceeded, this,
+        [this](const QString &profileId, const QString &hub, const QString &message)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            m_statusLabel->setText(message);
+            m_client->fetchEnumHubCa(m_profile, m_hubName);
+        });
+
+    connect(m_client, &SoftEtherRpcClient::hubCaNotSupported, this,
+        [this](const QString &profileId, const QString &hub)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            m_caList.clear();
+            m_caTable->setRowCount(0);
+            m_caTable->setEnabled(false);
+            m_addCaBtn->setEnabled(false);
+            m_deleteCaBtn->setEnabled(false);
+        });
+
+    connect(m_client, &SoftEtherRpcClient::secureNatOptionReceived, this,
+        [this, snatTab, snatScroll](const QString &profileId, const QString &hub, const SecureNatOption &opt)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            snatScroll->setEnabled(true);
+            snatTab->setEnabled(true);
+
+            m_snatMacEdit->setText(opt.macAddress);
+            m_snatIpEdit->setText(opt.ipAddress);
+            m_snatMaskEdit->setText(opt.mask);
+
+            m_snatUseNatCheck->setChecked(opt.useNat);
+            m_snatMtuSpin->setValue(static_cast<int>(opt.mtu));
+            m_snatTcpTimeoutSpin->setValue(static_cast<int>(opt.natTcpTimeout));
+            m_snatUdpTimeoutSpin->setValue(static_cast<int>(opt.natUdpTimeout));
+            m_snatSaveLogCheck->setChecked(opt.saveLog);
+
+            m_snatUseDhcpCheck->setChecked(opt.useDhcp);
+            m_snatDhcpStartEdit->setText(opt.dhcpLeaseIPStart);
+            m_snatDhcpEndEdit->setText(opt.dhcpLeaseIPEnd);
+            m_snatDhcpMaskEdit->setText(opt.dhcpSubnetMask);
+            m_snatDhcpExpireSpin->setValue(static_cast<int>(opt.dhcpExpireTimeSpan));
+            m_snatDhcpGwEdit->setText(opt.dhcpGatewayAddress);
+            m_snatDhcpDns1Edit->setText(opt.dhcpDnsServerAddress);
+            m_snatDhcpDns2Edit->setText(opt.dhcpDnsServerAddress2);
+            m_snatDhcpDomainEdit->setText(opt.dhcpDomainName);
+            m_snatDhcpRoutesEdit->setText(opt.dhcpPushRoutes);
+        });
+
+    connect(m_client, &SoftEtherRpcClient::secureNatNotSupported, this,
+        [this, snatTab](const QString &profileId, const QString &hub)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            snatTab->setEnabled(false);
+        });
+
+    connect(m_client, &SoftEtherRpcClient::secureNatOperationSucceeded, this,
+        [this](const QString &profileId, const QString &hub, const QString &message)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            m_statusLabel->setText(message);
+            m_client->fetchSecureNatOption(m_profile, m_hubName);
+            m_client->fetchSecureNatStatus(m_profile, m_hubName);
+        });
+
+    connect(m_client, &SoftEtherRpcClient::secureNatStatusChanged, this,
+        [this](const QString &profileId, const QString &hub, bool enabled, const QString &modeSummary)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            m_enableSnatBtn->setEnabled(!enabled);
+            m_disableSnatBtn->setEnabled(enabled);
+
+            if (enabled)
+            {
+                const QString detail = modeSummary.isEmpty() ? tr("Active") : modeSummary;
+                m_snatStateLabel->setText(tr("Status: Enabled (%1)").arg(detail));
+            }
             else
-                statusStr = tr("Online (Connecting...)");
-
-            m_linkTable->setItem(row, 0, new QTableWidgetItem(l.accountName));
-            m_linkTable->setItem(row, 1, new QTableWidgetItem(statusStr));
-            m_linkTable->setItem(row, 2, new QTableWidgetItem(l.hostname));
-            m_linkTable->setItem(row, 3, new QTableWidgetItem(l.targetHubName));
-            m_linkTable->setItem(row, 4, new QTableWidgetItem(l.lastError == 0 ? tr("None") : QString::number(l.lastError)));
-        }
-        updateButtonStates(); });
-
-    connect(m_client, &SoftEtherRpcClient::linkDetailReceived,
-            this, [this](const QString &profileId, const QString &hub, const LinkDetail &detail)
             {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
+                m_snatStateLabel->setText(tr("Status: Disabled"));
+            }
+        });
 
-        openLinkEditor(true, detail); });
+    connect(m_client, &SoftEtherRpcClient::hubPropertiesReceived, this,
+        [this](const QString &profileId, const QString &hub, const HubProperties &props)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
 
-    connect(m_client, &SoftEtherRpcClient::linkStatusReceived,
-            this, [this](const QString &profileId, const QString &hub, const QString &accountName, const QString &statusSummary)
+            m_hubProps = props;
+            m_maxSessionSpin->setValue(static_cast<int>(props.maxSession));
+            m_noEnumCheck->setChecked(props.noEnum);
+            m_changeHubPassCheck->setChecked(false);
+            m_hubPassEdit->clear();
+            m_hubPassConfirmEdit->clear();
+        });
+
+    connect(m_client, &SoftEtherRpcClient::hubPropertiesSaved, this,
+        [this](const QString &profileId, const QString &hub)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            m_statusLabel->setText(tr("Virtual HUB properties saved."));
+            m_client->fetchHub(m_profile, m_hubName);
+        });
+
+    connect(m_client, &SoftEtherRpcClient::acListReceived, this,
+        [this](const QString &profileId, const QString &hub, const QList<AcListItem> &items)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            m_acList = items;
+            rebuildAcTable();
+            updateButtonStates();
+        });
+
+    connect(m_client, &SoftEtherRpcClient::acListSaved, this,
+        [this](const QString &profileId, const QString &hub)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            m_statusLabel->setText(tr("Source IP access control list saved."));
+            m_client->fetchAcList(m_profile, m_hubName);
+        });
+
+    connect(m_client, &SoftEtherRpcClient::enumAccessReceived, this,
+        [this](const QString &profileId, const QString &hub, const QList<AccessListItem> &items)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            m_accessList = items;
+            rebuildAccessTable();
+            updateButtonStates();
+        });
+
+    connect(m_client, &SoftEtherRpcClient::accessListSaved, this,
+        [this](const QString &profileId, const QString &hub)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            m_statusLabel->setText(tr("Packet filter access list saved."));
+            m_client->fetchEnumAccess(m_profile, m_hubName);
+        });
+
+    connect(m_client, &SoftEtherRpcClient::enumLinkReceived, this,
+        [this](const QString &profileId, const QString &hub, const QList<LinkSummary> &links)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
+
+            m_links = links;
+            m_linkTable->setRowCount(links.size());
+            for (int row = 0; row < links.size(); ++row)
             {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
+                const auto &l = links[row];
+                QString statusStr;
+                if (!l.online)
+                    statusStr = tr("Offline");
+                else if (l.connected)
+                    statusStr = tr("Online (Connected)");
+                else
+                    statusStr = tr("Online (Connecting...)");
 
-        QMessageBox::information(this, tr("Cascade Status - %1").arg(accountName), statusSummary); });
+                m_linkTable->setItem(row, 0, new QTableWidgetItem(l.accountName));
+                m_linkTable->setItem(row, 1, new QTableWidgetItem(statusStr));
+                m_linkTable->setItem(row, 2, new QTableWidgetItem(l.hostname));
+                m_linkTable->setItem(row, 3, new QTableWidgetItem(l.targetHubName));
+                m_linkTable->setItem(row, 4, new QTableWidgetItem(l.lastError == 0 ? tr("None") : QString::number(l.lastError)));
+            }
+            updateButtonStates();
+        });
 
-    connect(m_client, &SoftEtherRpcClient::linkOperationSucceeded,
-            this, [this](const QString &profileId, const QString &hub, const QString &message)
-            {
-        if (profileId != m_profile.id || hub != m_hubName)
-            return;
+    connect(m_client, &SoftEtherRpcClient::linkDetailReceived, this,
+        [this](const QString &profileId, const QString &hub, const LinkDetail &detail)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
 
-        m_statusLabel->setText(message);
-        m_client->fetchEnumLink(m_profile, m_hubName); });
+            openLinkEditor(true, detail);
+        });
 
-    connect(m_client, &SoftEtherRpcClient::userDetailReceived,
-            this, [this](const QString &profileId, const UserDetail &user)
-            {
-        if (profileId != m_profile.id || user.hubName != m_hubName)
-            return;
+    connect(m_client, &SoftEtherRpcClient::linkStatusReceived, this,
+        [this](const QString &profileId, const QString &hub, const QString &accountName, const QString &statusSummary)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
 
-        openUserEditor(true, user); });
+            QMessageBox::information(this, tr("Cascade Status - %1").arg(accountName), statusSummary);
+        });
 
-    connect(m_client, &SoftEtherRpcClient::groupDetailReceived,
-            this, [this](const QString &profileId, const GroupDetail &group)
-            {
-        if (profileId != m_profile.id || group.hubName != m_hubName)
-            return;
+    connect(m_client, &SoftEtherRpcClient::linkOperationSucceeded, this,
+        [this](const QString &profileId, const QString &hub, const QString &message)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
 
-        openGroupEditor(true, group); });
+            m_statusLabel->setText(message);
+            m_client->fetchEnumLink(m_profile, m_hubName);
+        });
+
+    connect(m_client, &SoftEtherRpcClient::userDetailReceived, this,
+        [this](const QString &profileId, const UserDetail &user)
+        {
+            if (profileId != m_profile.id || user.hubName != m_hubName)
+                return;
+
+            openUserEditor(true, user);
+        });
+
+    connect(m_client, &SoftEtherRpcClient::groupDetailReceived, this,
+        [this](const QString &profileId, const GroupDetail &group)
+        {
+            if (profileId != m_profile.id || group.hubName != m_hubName)
+                return;
+
+            openGroupEditor(true, group);
+        });
 
     connect(m_saveHubLogBtn, &QPushButton::clicked, this, &HubManageDialog::onSaveHubLog);
 
     connect(m_client, &SoftEtherRpcClient::hubLogReceived, this,
-            [this](const QString &pid, const QString &hub, const HubLogConfig &cfg)
+        [this](const QString &pid, const QString &hub, const HubLogConfig &cfg)
+        {
+            if (pid != m_profile.id || hub != m_hubName)
+                return;
+            m_saveSecLogCheck->setChecked(cfg.saveSecurityLog);
+            int sIdx = m_secLogSwitchCombo->findData(static_cast<int>(cfg.securityLogSwitchType));
+            if (sIdx >= 0)
+                m_secLogSwitchCombo->setCurrentIndex(sIdx);
+
+            m_savePktLogCheck->setChecked(cfg.savePacketLog);
+            int pIdx = m_pktLogSwitchCombo->findData(static_cast<int>(cfg.packetLogSwitchType));
+            if (pIdx >= 0)
+                m_pktLogSwitchCombo->setCurrentIndex(pIdx);
+
+            for (int i = 0; i < 8; ++i)
             {
-                if (pid != m_profile.id || hub != m_hubName)
-                    return;
-                m_saveSecLogCheck->setChecked(cfg.saveSecurityLog);
-                int sIdx = m_secLogSwitchCombo->findData(static_cast<int>(cfg.securityLogSwitchType));
-                if (sIdx >= 0)
-                    m_secLogSwitchCombo->setCurrentIndex(sIdx);
-
-                m_savePktLogCheck->setChecked(cfg.savePacketLog);
-                int pIdx = m_pktLogSwitchCombo->findData(static_cast<int>(cfg.packetLogSwitchType));
-                if (pIdx >= 0)
-                    m_pktLogSwitchCombo->setCurrentIndex(pIdx);
-
-                for (int i = 0; i < 8; ++i)
-                {
-                    int cIdx = m_pktLogItemCombos[i]->findData(static_cast<int>(cfg.packetLogConfig[i]));
-                    if (cIdx >= 0)
-                        m_pktLogItemCombos[i]->setCurrentIndex(cIdx);
-                }
-            });
+                int cIdx = m_pktLogItemCombos[i]->findData(static_cast<int>(cfg.packetLogConfig[i]));
+                if (cIdx >= 0)
+                    m_pktLogItemCombos[i]->setCurrentIndex(cIdx);
+            }
+        });
 
     connect(m_client, &SoftEtherRpcClient::hubLogSaved, this,
-            [this](const QString &pid, const QString &hub)
-            {
-                if (pid != m_profile.id || hub != m_hubName)
-                    return;
-                m_statusLabel->setText(tr("Virtual HUB log settings saved."));
-            });
+        [this](const QString &pid, const QString &hub)
+        {
+            if (pid != m_profile.id || hub != m_hubName)
+                return;
+            m_statusLabel->setText(tr("Virtual HUB log settings saved."));
+        });
 
     connect(m_client, &SoftEtherRpcClient::enumMacTableReceived, this,
-            [this](const QString &profileId, const QString &hubName, const QList<MacTableEntry> &entries)
+        [this](const QString &profileId, const QString &hubName, const QList<MacTableEntry> &entries)
+        {
+            if (profileId != m_profile.id || hubName != m_hubName)
+                return;
+            m_macEntries = entries;
+            m_macTable->setRowCount(entries.size());
+            for (int row = 0; row < entries.size(); ++row)
             {
-                if (profileId != m_profile.id || hubName != m_hubName)
-                    return;
-                m_macEntries = entries;
-                m_macTable->setRowCount(entries.size());
-                for (int row = 0; row < entries.size(); ++row)
-                {
-                    const auto &e = entries.at(row);
-                    m_macTable->setItem(row, 0, new QTableWidgetItem(e.sessionName));
-                    m_macTable->setItem(row, 1, new QTableWidgetItem(e.macAddress));
-                    m_macTable->setItem(row, 2, new QTableWidgetItem(e.vlanId == 0 ? QStringLiteral("-") : QString::number(e.vlanId)));
-                    m_macTable->setItem(row, 3, new QTableWidgetItem(e.createdTime));
-                    m_macTable->setItem(row, 4, new QTableWidgetItem(e.updatedTime));
-                }
-                m_macTable->resizeColumnsToContents();
-                updateButtonStates();
-            });
+                const auto &e = entries.at(row);
+                m_macTable->setItem(row, 0, new QTableWidgetItem(e.sessionName));
+                m_macTable->setItem(row, 1, new QTableWidgetItem(e.macAddress));
+                m_macTable->setItem(row, 2, new QTableWidgetItem(e.vlanId == 0 ? QStringLiteral("-") : QString::number(e.vlanId)));
+                m_macTable->setItem(row, 3, new QTableWidgetItem(e.createdTime));
+                m_macTable->setItem(row, 4, new QTableWidgetItem(e.updatedTime));
+            }
+            m_macTable->resizeColumnsToContents();
+            updateButtonStates();
+        });
 
     connect(m_client, &SoftEtherRpcClient::macTableDeleted, this,
-            [this](const QString &profileId, const QString &hubName, quint32)
-            {
-                if (profileId != m_profile.id || hubName != m_hubName)
-                    return;
-                m_statusLabel->setText(tr("MAC table entry deleted."));
-                m_client->fetchEnumMacTable(m_profile, m_hubName);
-            });
+        [this](const QString &profileId, const QString &hubName, quint32)
+        {
+            if (profileId != m_profile.id || hubName != m_hubName)
+                return;
+            m_statusLabel->setText(tr("MAC table entry deleted."));
+            m_client->fetchEnumMacTable(m_profile, m_hubName);
+        });
 
     connect(m_client, &SoftEtherRpcClient::enumIpTableReceived, this,
-            [this](const QString &profileId, const QString &hubName, const QList<IpTableEntry> &entries)
+        [this](const QString &profileId, const QString &hubName, const QList<IpTableEntry> &entries)
+        {
+            if (profileId != m_profile.id || hubName != m_hubName)
+                return;
+            m_ipEntries = entries;
+            m_ipTable->setRowCount(entries.size());
+            for (int row = 0; row < entries.size(); ++row)
             {
-                if (profileId != m_profile.id || hubName != m_hubName)
-                    return;
-                m_ipEntries = entries;
-                m_ipTable->setRowCount(entries.size());
-                for (int row = 0; row < entries.size(); ++row)
-                {
-                    const auto &e = entries.at(row);
-                    m_ipTable->setItem(row, 0, new QTableWidgetItem(e.sessionName));
-                    m_ipTable->setItem(row, 1, new QTableWidgetItem(e.ipAddress));
-                    m_ipTable->setItem(row, 2, new QTableWidgetItem(e.dhcpAllocated ? tr("Yes") : tr("No")));
-                    m_ipTable->setItem(row, 3, new QTableWidgetItem(e.createdTime));
-                    m_ipTable->setItem(row, 4, new QTableWidgetItem(e.updatedTime));
-                }
-                m_ipTable->resizeColumnsToContents();
-                updateButtonStates();
-            });
+                const auto &e = entries.at(row);
+                m_ipTable->setItem(row, 0, new QTableWidgetItem(e.sessionName));
+                m_ipTable->setItem(row, 1, new QTableWidgetItem(e.ipAddress));
+                m_ipTable->setItem(row, 2, new QTableWidgetItem(e.dhcpAllocated ? tr("Yes") : tr("No")));
+                m_ipTable->setItem(row, 3, new QTableWidgetItem(e.createdTime));
+                m_ipTable->setItem(row, 4, new QTableWidgetItem(e.updatedTime));
+            }
+            m_ipTable->resizeColumnsToContents();
+            updateButtonStates();
+        });
 
     connect(m_client, &SoftEtherRpcClient::ipTableDeleted, this,
-            [this](const QString &profileId, const QString &hubName, quint32)
-            {
-                if (profileId != m_profile.id || hubName != m_hubName)
-                    return;
-                m_statusLabel->setText(tr("IP table entry deleted."));
-                m_client->fetchEnumIpTable(m_profile, m_hubName);
-            });
+        [this](const QString &profileId, const QString &hubName, quint32)
+        {
+            if (profileId != m_profile.id || hubName != m_hubName)
+                return;
+            m_statusLabel->setText(tr("IP table entry deleted."));
+            m_client->fetchEnumIpTable(m_profile, m_hubName);
+        });
 
-    connect(m_client, &SoftEtherRpcClient::sessionStatusReceived, this,
-            [this](const QString &profileId, const SessionStatusInfo &st)
-            {
-                if (profileId != m_profile.id || st.hubName != m_hubName)
-                    return;
+    connect(m_client, &SoftEtherRpcClient::sessionStatusReceived,
+        this, &HubManageDialog::showSessionStatus);
 
-                QStringList lines;
-                lines << tr("Session Name: %1").arg(st.name)
-                      << tr("User / Real User: %1 / %2").arg(st.username, st.realUsername)
-                      << tr("Group: %1").arg(st.groupName.isEmpty() ? tr("(None)") : st.groupName)
-                      << tr("Client IP / Host: %1 (%2)").arg(st.clientIp, st.clientHostname)
-                      << tr("Client Product: %1 (Ver %2 Build %3)").arg(st.clientProductName).arg(st.clientProductVer).arg(st.clientProductBuild)
-                      << tr("Cipher / Encrypt / Compress: %1 / %2 / %3")
-                             .arg(st.cipherName.isEmpty() ? QStringLiteral("-") : st.cipherName,
-                                  st.useEncrypt ? tr("Yes") : tr("No"),
-                                  st.useCompress ? tr("Yes") : tr("No"))
-                      << tr("TCP Connections: %1 / %2 (Half: %3)")
-                             .arg(st.currentNumTcp)
-                             .arg(st.maxNumTcp)
-                             .arg(st.halfConnection ? tr("Yes") : tr("No"))
-                      << tr("VLAN ID: %1").arg(st.vlanId == 0 ? tr("None") : QString::number(st.vlanId))
-                      << tr("Session Key: %1").arg(st.sessionKey)
-                      << tr("Connected Since: %1").arg(st.startTime)
-                      << tr("Last Comm: %1").arg(st.lastCommTime)
-                      << QStringLiteral("---")
-                      << tr("Recv Unicast: %1 bytes (%2 packets)").arg(st.recvUnicastBytes).arg(st.recvUnicastCount)
-                      << tr("Recv Broadcast: %1 bytes (%2 packets)").arg(st.recvBroadcastBytes).arg(st.recvBroadcastCount)
-                      << tr("Send Unicast: %1 bytes (%2 packets)").arg(st.sendUnicastBytes).arg(st.sendUnicastCount)
-                      << tr("Send Broadcast: %1 bytes (%2 packets)").arg(st.sendBroadcastBytes).arg(st.sendBroadcastCount);
-
-                QMessageBox::information(this, tr("Session Status - %1").arg(st.name), lines.join(QLatin1Char('\n')));
-            });
-
-    connect(m_client, &SoftEtherRpcClient::hubStatusReceived, this,
-            [this](const QString &profileId, const HubStatusInfo &st)
-            {
-                if (profileId != m_profile.id || st.hubName != m_hubName)
-                    return;
-
-                QStringList lines;
-                lines << tr("Virtual HUB: %1 (%2)").arg(st.hubName, st.online ? tr("Online") : tr("Offline"))
-                      << tr("SecureNAT: %1").arg(st.secureNatEnabled ? tr("Enabled") : tr("Disabled"))
-                      << tr("Sessions: %1 (Client: %2, Bridge: %3)").arg(st.numSessions).arg(st.numSessionsClient).arg(st.numSessionsBridge)
-                      << tr("Users / Groups: %1 / %2").arg(st.numUsers).arg(st.numGroups)
-                      << tr("MAC Tables / IP Tables: %1 / %2").arg(st.numMacTables).arg(st.numIpTables)
-                      << tr("Access Lists: %1").arg(st.numAccessLists)
-                      << tr("Total Logins: %1").arg(st.numLogin)
-                      << tr("Created Time: %1").arg(st.createdTime)
-                      << tr("Last Comm Time: %1").arg(st.lastCommTime)
-                      << tr("Last Login Time: %1").arg(st.lastLoginTime)
-                      << QStringLiteral("---")
-                      << tr("Recv Unicast: %1 bytes").arg(st.recvUnicastBytes)
-                      << tr("Recv Broadcast: %1 bytes").arg(st.recvBroadcastBytes)
-                      << tr("Send Unicast: %1 bytes").arg(st.sendUnicastBytes)
-                      << tr("Send Broadcast: %1 bytes").arg(st.sendBroadcastBytes);
-
-                QMessageBox::information(this, tr("Virtual HUB Status - %1").arg(st.hubName), lines.join(QLatin1Char('\n')));
-            });
+    connect(m_client, &SoftEtherRpcClient::hubStatusReceived,
+        this, &HubManageDialog::showHubStatus);
 
     updateButtonStates();
     refreshAll();
 }
 
-// ============================================================================
-// Common State & Refresh Slots
-// ============================================================================
+// --- Common State & Refresh Slots ---
 
 void HubManageDialog::refreshAll()
 {
@@ -1728,9 +1725,7 @@ void HubManageDialog::updateButtonStates()
         m_sessionDetailBtn->setEnabled(m_sessionTable->currentRow() >= 0);
 }
 
-// ============================================================================
-// Users Tab Slots & Editor
-// ============================================================================
+// --- Users Tab Slots & Editor ---
 
 void HubManageDialog::onCreateUser()
 {
@@ -1875,136 +1870,140 @@ void HubManageDialog::openUserEditor(bool isEdit, const UserDetail &existing)
     authStack->addWidget(userCertPage);
 
     QByteArray loadedCertDer = existing.userCertDer;
-    connect(loadCertBtn, &QPushButton::clicked, &dlg, [&]()
+    connect(loadCertBtn, &QPushButton::clicked, &dlg,
+        [&]()
+        {
+            const QString path = QFileDialog::getOpenFileName(
+                &dlg,
+                tr("Select Client X.509 Certificate"),
+                QString(),
+                tr("Certificate Files (*.crt *.cer *.pem *.der);;All Files (*)"));
+            if (path.isEmpty())
+                return;
+
+            QFile f(path);
+            if (!f.open(QIODevice::ReadOnly))
             {
-        const QString path = QFileDialog::getOpenFileName(
-            &dlg,
-            tr("Select Client X.509 Certificate"),
-            QString(),
-            tr("Certificate Files (*.crt *.cer *.pem *.der);;All Files (*)"));
-        if (path.isEmpty())
-            return;
+                QMessageBox::critical(&dlg, tr("File Error"), tr("Failed to open file: %1").arg(f.errorString()));
+                return;
+            }
 
-        QFile f(path);
-        if (!f.open(QIODevice::ReadOnly))
-        {
-            QMessageBox::critical(&dlg, tr("File Error"), tr("Failed to open file: %1").arg(f.errorString()));
-            return;
-        }
+            const QByteArray raw = f.readAll();
+            QSslCertificate cert(raw, QSsl::Pem);
+            if (cert.isNull())
+                cert = QSslCertificate(raw, QSsl::Der);
 
-        const QByteArray raw = f.readAll();
-        QSslCertificate cert(raw, QSsl::Pem);
-        if (cert.isNull())
-            cert = QSslCertificate(raw, QSsl::Der);
-
-        if (cert.isNull())
-        {
-            QMessageBox::warning(&dlg, tr("Invalid Certificate"),
-                                 tr("Could not parse the selected file as a valid X.509 certificate."));
-            return;
-        }
-
-        loadedCertDer = cert.toDer();
-        const QString cn = cert.subjectInfo(QSslCertificate::CommonName).join(", ");
-        certInfoLabel->setText(tr("Loaded: CN=%1 (Expires: %2)")
-                                   .arg(cn.isEmpty() ? tr("(None)") : cn,
-                                        cert.expiryDate().toString(Qt::ISODate))); });
-
-    connect(createCertBtn, &QPushButton::clicked, &dlg, [&]()
+            if (cert.isNull())
             {
-        QDialog genDlg(&dlg);
-        genDlg.setWindowTitle(tr("Create New User Certificate"));
-        genDlg.resize(420, 220);
+                QMessageBox::warning(&dlg, tr("Invalid Certificate"),
+                                     tr("Could not parse the selected file as a valid X.509 certificate."));
+                return;
+            }
 
-        auto *gLayout = new QVBoxLayout(&genDlg);
-        auto *gForm = new QFormLayout();
+            loadedCertDer = cert.toDer();
+            const QString cn = cert.subjectInfo(QSslCertificate::CommonName).join(", ");
+            certInfoLabel->setText(tr("Loaded: CN=%1 (Expires: %2)")
+                                       .arg(cn.isEmpty() ? tr("(None)") : cn,
+                                            cert.expiryDate().toString(Qt::ISODate)));
+        });
 
-        auto *cnEdit = new QLineEdit(nameEdit->text().trimmed());
-        auto *orgEdit = new QLineEdit();
-        orgEdit->setPlaceholderText(tr("Optional"));
-        auto *daysSpin = new QSpinBox();
-        daysSpin->setRange(1, 36500);
-        daysSpin->setValue(3650);
-        daysSpin->setSuffix(tr(" days"));
-        auto *p12PassEdit = new QLineEdit();
-        p12PassEdit->setEchoMode(QLineEdit::Password);
-        p12PassEdit->setPlaceholderText(tr("Optional password for .p12 file"));
-
-        gForm->addRow(tr("Common Name (CN):"), cnEdit);
-        gForm->addRow(tr("Organization (O):"), orgEdit);
-        gForm->addRow(tr("Validity Period:"), daysSpin);
-        gForm->addRow(tr("PKCS#12 Password:"), p12PassEdit);
-        gLayout->addLayout(gForm);
-
-        auto *gBtns = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-        connect(gBtns, &QDialogButtonBox::accepted, &genDlg, &QDialog::accept);
-        connect(gBtns, &QDialogButtonBox::rejected, &genDlg, &QDialog::reject);
-        gLayout->addWidget(gBtns);
-
-        if (genDlg.exec() != QDialog::Accepted)
-            return;
-
-        const QString cn = cnEdit->text().trimmed();
-        if (cn.isEmpty())
+    connect(createCertBtn, &QPushButton::clicked, &dlg,
+        [&]()
         {
-            QMessageBox::warning(&genDlg, tr("Input Error"), tr("Common Name (CN) is required."));
-            return;
-        }
+            QDialog genDlg(&dlg);
+            genDlg.setWindowTitle(tr("Create New User Certificate"));
+            genDlg.resize(420, 220);
 
-        const auto generated = generateClientCertificate(cn, orgEdit->text().trimmed(),
-                                                         daysSpin->value(), p12PassEdit->text());
-        if (!generated.ok)
-        {
-            QMessageBox::critical(&genDlg, tr("Certificate Generation Error"), generated.errorString);
-            return;
-        }
+            auto *gLayout = new QVBoxLayout(&genDlg);
+            auto *gForm = new QFormLayout();
 
-        const QString defaultBase = QString("%1_client").arg(cn);
-        QString selectedFilter;
-        const QString savePath = QFileDialog::getSaveFileName(
-            &genDlg,
-            tr("Save Client Certificate & Private Key for Client Device"),
-            defaultBase + ".p12",
-            tr("PKCS#12 Bundle (*.p12);;PEM Certificate + Key (*.crt)"),
-            &selectedFilter);
+            auto *cnEdit = new QLineEdit(nameEdit->text().trimmed());
+            auto *orgEdit = new QLineEdit();
+            orgEdit->setPlaceholderText(tr("Optional"));
+            auto *daysSpin = new QSpinBox();
+            daysSpin->setRange(1, 36500);
+            daysSpin->setValue(3650);
+            daysSpin->setSuffix(tr(" days"));
+            auto *p12PassEdit = new QLineEdit();
+            p12PassEdit->setEchoMode(QLineEdit::Password);
+            p12PassEdit->setPlaceholderText(tr("Optional password for .p12 file"));
 
-        if (!savePath.isEmpty())
-        {
-            if (savePath.endsWith(".p12", Qt::CaseInsensitive) || selectedFilter.contains("*.p12"))
+            gForm->addRow(tr("Common Name (CN):"), cnEdit);
+            gForm->addRow(tr("Organization (O):"), orgEdit);
+            gForm->addRow(tr("Validity Period:"), daysSpin);
+            gForm->addRow(tr("PKCS#12 Password:"), p12PassEdit);
+            gLayout->addLayout(gForm);
+
+            auto *gBtns = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+            connect(gBtns, &QDialogButtonBox::accepted, &genDlg, &QDialog::accept);
+            connect(gBtns, &QDialogButtonBox::rejected, &genDlg, &QDialog::reject);
+            gLayout->addWidget(gBtns);
+
+            if (genDlg.exec() != QDialog::Accepted)
+                return;
+
+            const QString cn = cnEdit->text().trimmed();
+            if (cn.isEmpty())
             {
-                QFile f(savePath);
-                if (f.open(QIODevice::WriteOnly))
+                QMessageBox::warning(&genDlg, tr("Input Error"), tr("Common Name (CN) is required."));
+                return;
+            }
+
+            const auto generated = generateClientCertificate(cn, orgEdit->text().trimmed(),
+                                                             daysSpin->value(), p12PassEdit->text());
+            if (!generated.ok)
+            {
+                QMessageBox::critical(&genDlg, tr("Certificate Generation Error"), generated.errorString);
+                return;
+            }
+
+            const QString defaultBase = QString("%1_client").arg(cn);
+            QString selectedFilter;
+            const QString savePath = QFileDialog::getSaveFileName(
+                &genDlg,
+                tr("Save Client Certificate & Private Key for Client Device"),
+                defaultBase + ".p12",
+                tr("PKCS#12 Bundle (*.p12);;PEM Certificate + Key (*.crt)"),
+                &selectedFilter);
+
+            if (!savePath.isEmpty())
+            {
+                if (savePath.endsWith(".p12", Qt::CaseInsensitive) || selectedFilter.contains("*.p12"))
                 {
-                    f.write(generated.pkcs12Der);
-                    f.close();
+                    QFile f(savePath);
+                    if (f.open(QIODevice::WriteOnly))
+                    {
+                        f.write(generated.pkcs12Der);
+                        f.close();
+                    }
+                }
+                else
+                {
+                    QString crtPath = savePath;
+                    if (!crtPath.endsWith(".crt", Qt::CaseInsensitive) && !crtPath.endsWith(".pem", Qt::CaseInsensitive))
+                        crtPath += ".crt";
+                    const QString keyPath = crtPath.left(crtPath.lastIndexOf('.')) + ".key";
+
+                    QFile fc(crtPath);
+                    if (fc.open(QIODevice::WriteOnly))
+                    {
+                        fc.write(generated.certPem);
+                        fc.close();
+                    }
+                    QFile fk(keyPath);
+                    if (fk.open(QIODevice::WriteOnly))
+                    {
+                        fk.write(generated.keyPem);
+                        fk.close();
+                    }
                 }
             }
-            else
-            {
-                QString crtPath = savePath;
-                if (!crtPath.endsWith(".crt", Qt::CaseInsensitive) && !crtPath.endsWith(".pem", Qt::CaseInsensitive))
-                    crtPath += ".crt";
-                const QString keyPath = crtPath.left(crtPath.lastIndexOf('.')) + ".key";
 
-                QFile fc(crtPath);
-                if (fc.open(QIODevice::WriteOnly))
-                {
-                    fc.write(generated.certPem);
-                    fc.close();
-                }
-                QFile fk(keyPath);
-                if (fk.open(QIODevice::WriteOnly))
-                {
-                    fk.write(generated.keyPem);
-                    fk.close();
-                }
-            }
-        }
-
-        loadedCertDer = generated.certDer;
-        const QSslCertificate parsed(loadedCertDer, QSsl::Der);
-        certInfoLabel->setText(tr("Generated & Ready: CN=%1 (Expires: %2)")
-                                   .arg(cn, parsed.expiryDate().toString(Qt::ISODate))); });
+            loadedCertDer = generated.certDer;
+            const QSslCertificate parsed(loadedCertDer, QSsl::Der);
+            certInfoLabel->setText(tr("Generated & Ready: CN=%1 (Expires: %2)")
+                                       .arg(cn, parsed.expiryDate().toString(Qt::ISODate)));
+        });
 
     // Page 2: Root Certificate CN restriction (authType == 3)
     auto *rootCertPage = new QWidget();
@@ -2113,9 +2112,7 @@ void HubManageDialog::openUserEditor(bool isEdit, const UserDetail &existing)
     m_client->saveUserFull(m_profile, isEdit, req);
 }
 
-// ============================================================================
-// Groups Tab Slots & Editor
-// ============================================================================
+// --- Groups Tab Slots & Editor ---
 
 void HubManageDialog::onCreateGroup()
 {
@@ -2207,9 +2204,7 @@ void HubManageDialog::openGroupEditor(bool isEdit, const GroupDetail &existing)
     m_client->saveGroupFull(m_profile, isEdit, out);
 }
 
-// ============================================================================
-// Sessions Tab Slots
-// ============================================================================
+// --- Sessions Tab Slots ---
 
 void HubManageDialog::onDisconnectSession()
 {
@@ -2226,9 +2221,48 @@ void HubManageDialog::onDisconnectSession()
     }
 }
 
-// ============================================================================
-// Auth Settings Tab Slots (RADIUS & Trusted Root CA)
-// ============================================================================
+void HubManageDialog::onShowSessionStatus()
+{
+    const int row = m_sessionTable->currentRow();
+    if (row < 0)
+        return;
+    const QString sessionName = m_sessionTable->item(row, 0)->text();
+    m_client->fetchSessionStatus(m_profile, m_hubName, sessionName);
+}
+
+void HubManageDialog::showSessionStatus(const QString &profileId, const SessionStatusInfo &st)
+{
+    if (profileId != m_profile.id || st.hubName != m_hubName)
+        return;
+
+    QStringList lines;
+    lines << tr("Session Name: %1").arg(st.name)
+          << tr("User / Real User: %1 / %2").arg(st.username, st.realUsername)
+          << tr("Group: %1").arg(st.groupName.isEmpty() ? tr("(None)") : st.groupName)
+          << tr("Client IP / Host: %1 (%2)").arg(st.clientIp, st.clientHostname)
+          << tr("Client Product: %1 (Ver %2 Build %3)").arg(st.clientProductName).arg(st.clientProductVer).arg(st.clientProductBuild)
+          << tr("Cipher / Encrypt / Compress: %1 / %2 / %3")
+                 .arg(st.cipherName.isEmpty() ? QStringLiteral("-") : st.cipherName,
+                      st.useEncrypt ? tr("Yes") : tr("No"),
+                      st.useCompress ? tr("Yes") : tr("No"))
+          << tr("TCP Connections: %1 / %2 (Half: %3)")
+                 .arg(st.currentNumTcp)
+                 .arg(st.maxNumTcp)
+                 .arg(st.halfConnection ? tr("Yes") : tr("No"))
+          << tr("VLAN ID: %1").arg(st.vlanId == 0 ? tr("None") : QString::number(st.vlanId))
+          << tr("Session Key: %1").arg(st.sessionKey)
+          << tr("Connected Since: %1").arg(st.startTime)
+          << tr("Last Comm: %1").arg(st.lastCommTime)
+          << QStringLiteral("---")
+          << tr("Recv Unicast: %1 bytes (%2 packets)").arg(st.recvUnicastBytes).arg(st.recvUnicastCount)
+          << tr("Recv Broadcast: %1 bytes (%2 packets)").arg(st.recvBroadcastBytes).arg(st.recvBroadcastCount)
+          << tr("Send Unicast: %1 bytes (%2 packets)").arg(st.sendUnicastBytes).arg(st.sendUnicastCount)
+          << tr("Send Broadcast: %1 bytes (%2 packets)").arg(st.sendBroadcastBytes).arg(st.sendBroadcastCount);
+
+    QMessageBox::information(this, tr("Session Status - %1").arg(st.name), lines.join(QLatin1Char('\n')));
+}
+
+// --- Auth Settings Tab Slots (RADIUS & Trusted Root CA) ---
 
 void HubManageDialog::onSaveRadius()
 {
@@ -2304,9 +2338,7 @@ void HubManageDialog::onDeleteHubCa()
     }
 }
 
-// ============================================================================
-// SecureNAT Tab Slots
-// ============================================================================
+// --- SecureNAT Tab Slots ---
 
 void HubManageDialog::onEnableSecureNat()
 {
@@ -2365,9 +2397,109 @@ void HubManageDialog::onSaveSecureNatOption()
     m_client->saveSecureNatOption(m_profile, m_hubName, opt);
 }
 
-// ============================================================================
-// Virtual HUB Properties Tab Slots
-// ============================================================================
+void HubManageDialog::onShowSecureNatTables()
+{
+    auto *dlg = new QDialog(this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose);
+    dlg->setWindowTitle(tr("SecureNAT Tables - %1").arg(m_hubName));
+    dlg->resize(760, 460);
+
+    auto *layout = new QVBoxLayout(dlg);
+    auto *tabs = new QTabWidget(dlg);
+
+    // NAT Table
+    auto *natTable = new QTableWidget(0, 7, tabs);
+    natTable->setHorizontalHeaderLabels({tr("ID"), tr("Protocol"), tr("Source"), tr("Destination"),
+                                         tr("Send / Recv (Bytes)"), tr("Created"), tr("Last Comm")});
+    natTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    natTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    tabs->addTab(natTable, tr("Virtual NAT Sessions"));
+
+    // DHCP Table
+    auto *dhcpTable = new QTableWidget(0, 5, tabs);
+    dhcpTable->setHorizontalHeaderLabels({tr("ID"), tr("IP Address"), tr("MAC Address"), tr("Hostname"), tr("Expires")});
+    dhcpTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    dhcpTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    tabs->addTab(dhcpTable, tr("Virtual DHCP Leases"));
+
+    layout->addWidget(tabs);
+
+    auto *btnRow = new QHBoxLayout();
+    auto *refreshBtn = new QPushButton(tr("Refresh"), dlg);
+    auto *closeBtn = new QPushButton(tr("Close"), dlg);
+    btnRow->addWidget(refreshBtn);
+    btnRow->addStretch();
+    btnRow->addWidget(closeBtn);
+    layout->addLayout(btnRow);
+
+    auto protoName = [](quint32 p) -> QString
+    {
+        switch (p)
+        {
+        case 0:
+            return QStringLiteral("TCP");
+        case 1:
+            return QStringLiteral("UDP");
+        case 2:
+            return QStringLiteral("ICMP");
+        case 3:
+            return QStringLiteral("IP");
+        default:
+            return QString::number(p);
+        }
+    };
+
+    connect(m_client, &SoftEtherRpcClient::enumNatReceived, dlg,
+        [this, natTable, protoName](const QString &profileId, const QString &hubName, const QList<NatTableEntry> &entries)
+        {
+            if (profileId != m_profile.id || hubName != m_hubName)
+                return;
+            natTable->setRowCount(entries.size());
+            for (int r = 0; r < entries.size(); ++r)
+            {
+                const auto &e = entries.at(r);
+                natTable->setItem(r, 0, new QTableWidgetItem(QString::number(e.id)));
+                natTable->setItem(r, 1, new QTableWidgetItem(protoName(e.protocol)));
+                natTable->setItem(r, 2, new QTableWidgetItem(QStringLiteral("%1:%2").arg(e.srcHost).arg(e.srcPort)));
+                natTable->setItem(r, 3, new QTableWidgetItem(QStringLiteral("%1:%2").arg(e.destHost).arg(e.destPort)));
+                natTable->setItem(r, 4, new QTableWidgetItem(QStringLiteral("%1 / %2").arg(e.sendSize).arg(e.recvSize)));
+                natTable->setItem(r, 5, new QTableWidgetItem(e.createdTime));
+                natTable->setItem(r, 6, new QTableWidgetItem(e.lastCommTime));
+            }
+            natTable->resizeColumnsToContents();
+        });
+
+    connect(m_client, &SoftEtherRpcClient::enumDhcpReceived, dlg,
+        [this, dhcpTable](const QString &profileId, const QString &hubName, const QList<DhcpLeaseEntry> &entries)
+        {
+            if (profileId != m_profile.id || hubName != m_hubName)
+                return;
+            dhcpTable->setRowCount(entries.size());
+            for (int r = 0; r < entries.size(); ++r)
+            {
+                const auto &e = entries.at(r);
+                dhcpTable->setItem(r, 0, new QTableWidgetItem(QString::number(e.id)));
+                dhcpTable->setItem(r, 1, new QTableWidgetItem(e.ipAddress));
+                dhcpTable->setItem(r, 2, new QTableWidgetItem(e.macAddress));
+                dhcpTable->setItem(r, 3, new QTableWidgetItem(e.hostname));
+                dhcpTable->setItem(r, 4, new QTableWidgetItem(e.expireTime));
+            }
+            dhcpTable->resizeColumnsToContents();
+        });
+
+    auto fetchBoth = [this]()
+    {
+        m_client->fetchEnumNat(m_profile, m_hubName);
+        m_client->fetchEnumDhcp(m_profile, m_hubName);
+    };
+    connect(refreshBtn, &QPushButton::clicked, dlg, fetchBoth);
+    connect(closeBtn, &QPushButton::clicked, dlg, &QDialog::accept);
+
+    fetchBoth();
+    dlg->exec();
+}
+
+// --- Virtual HUB Properties Tab Slots ---
 
 void HubManageDialog::onSaveHubProperties()
 {
@@ -2397,9 +2529,37 @@ void HubManageDialog::onSaveHubProperties()
     m_client->saveHub(m_profile, props);
 }
 
-// ============================================================================
-// Source IP Access Control List (ACList) Tab Slots
-// ============================================================================
+void HubManageDialog::onShowHubStatus()
+{
+    m_client->fetchHubStatus(m_profile, m_hubName);
+}
+
+void HubManageDialog::showHubStatus(const QString &profileId, const HubStatusInfo &st)
+{
+    if (profileId != m_profile.id || st.hubName != m_hubName)
+        return;
+
+    QStringList lines;
+    lines << tr("Virtual HUB: %1 (%2)").arg(st.hubName, st.online ? tr("Online") : tr("Offline"))
+          << tr("SecureNAT: %1").arg(st.secureNatEnabled ? tr("Enabled") : tr("Disabled"))
+          << tr("Sessions: %1 (Client: %2, Bridge: %3)").arg(st.numSessions).arg(st.numSessionsClient).arg(st.numSessionsBridge)
+          << tr("Users / Groups: %1 / %2").arg(st.numUsers).arg(st.numGroups)
+          << tr("MAC Tables / IP Tables: %1 / %2").arg(st.numMacTables).arg(st.numIpTables)
+          << tr("Access Lists: %1").arg(st.numAccessLists)
+          << tr("Total Logins: %1").arg(st.numLogin)
+          << tr("Created Time: %1").arg(st.createdTime)
+          << tr("Last Comm Time: %1").arg(st.lastCommTime)
+          << tr("Last Login Time: %1").arg(st.lastLoginTime)
+          << QStringLiteral("---")
+          << tr("Recv Unicast: %1 bytes").arg(st.recvUnicastBytes)
+          << tr("Recv Broadcast: %1 bytes").arg(st.recvBroadcastBytes)
+          << tr("Send Unicast: %1 bytes").arg(st.sendUnicastBytes)
+          << tr("Send Broadcast: %1 bytes").arg(st.sendBroadcastBytes);
+
+    QMessageBox::information(this, tr("Virtual HUB Status - %1").arg(st.hubName), lines.join(QLatin1Char('\n')));
+}
+
+// --- Source IP Access Control List (ACList) Tab Slots ---
 
 void HubManageDialog::rebuildAcTable()
 {
@@ -2544,9 +2704,7 @@ void HubManageDialog::openAcItemEditor(bool isEdit)
     updateButtonStates();
 }
 
-// ============================================================================
-// Packet Filtering (Access List) Tab Slots & Editor
-// ============================================================================
+// --- Packet Filtering (Access List) Tab Slots & Editor ---
 
 namespace
 {
@@ -2933,9 +3091,7 @@ void HubManageDialog::openAccessItemEditor(bool isEdit)
     updateButtonStates();
 }
 
-// ============================================================================
-// Cascade Connections (Links) Tab Slots & Editor
-// ============================================================================
+// --- Cascade Connections (Links) Tab Slots & Editor ---
 
 void HubManageDialog::onCreateLink()
 {
@@ -3050,38 +3206,42 @@ void HubManageDialog::openLinkEditor(bool isEdit, const LinkDetail &initial)
     QByteArray certDer = initial.clientCertDer;
     QByteArray keyDer = initial.clientKeyDer;
 
-    connect(loadCertBtn, &QPushButton::clicked, &dlg, [&]()
-            {
-        const QString p = QFileDialog::getOpenFileName(&dlg, tr("Select Client Certificate"), QString(),
-                                                       tr("Certificates (*.crt *.cer *.pem *.der);;All Files (*)"));
-        if (p.isEmpty())
-            return;
-        QFile f(p);
-        if (f.open(QIODevice::ReadOnly))
+    connect(loadCertBtn, &QPushButton::clicked, &dlg,
+        [&]()
         {
-            const QByteArray raw = f.readAll();
-            QSslCertificate c(raw, QSsl::Pem);
-            if (c.isNull())
-                c = QSslCertificate(raw, QSsl::Der);
-            if (!c.isNull())
+            const QString p = QFileDialog::getOpenFileName(&dlg, tr("Select Client Certificate"), QString(),
+                                                           tr("Certificates (*.crt *.cer *.pem *.der);;All Files (*)"));
+            if (p.isEmpty())
+                return;
+            QFile f(p);
+            if (f.open(QIODevice::ReadOnly))
             {
-                certDer = c.toDer();
-                certStatusLabel->setText(tr("Cert ready (Key: %1)").arg(keyDer.isEmpty() ? tr("Missing") : tr("Ready")));
+                const QByteArray raw = f.readAll();
+                QSslCertificate c(raw, QSsl::Pem);
+                if (c.isNull())
+                    c = QSslCertificate(raw, QSsl::Der);
+                if (!c.isNull())
+                {
+                    certDer = c.toDer();
+                    certStatusLabel->setText(tr("Cert ready (Key: %1)").arg(keyDer.isEmpty() ? tr("Missing") : tr("Ready")));
+                }
             }
-        } });
+        });
 
-    connect(loadKeyBtn, &QPushButton::clicked, &dlg, [&]()
-            {
-        const QString p = QFileDialog::getOpenFileName(&dlg, tr("Select Private Key"), QString(),
-                                                       tr("Private Keys (*.key *.pem *.der);;All Files (*)"));
-        if (p.isEmpty())
-            return;
-        QFile f(p);
-        if (f.open(QIODevice::ReadOnly))
+    connect(loadKeyBtn, &QPushButton::clicked, &dlg,
+        [&]()
         {
-            keyDer = f.readAll();
-            certStatusLabel->setText(tr("Key ready (Cert: %1)").arg(certDer.isEmpty() ? tr("Missing") : tr("Ready")));
-        } });
+            const QString p = QFileDialog::getOpenFileName(&dlg, tr("Select Private Key"), QString(),
+                                                           tr("Private Keys (*.key *.pem *.der);;All Files (*)"));
+            if (p.isEmpty())
+                return;
+            QFile f(p);
+            if (f.open(QIODevice::ReadOnly))
+            {
+                keyDer = f.readAll();
+                certStatusLabel->setText(tr("Key ready (Cert: %1)").arg(certDer.isEmpty() ? tr("Missing") : tr("Ready")));
+            }
+        });
 
     auto *onlineCheck = new QCheckBox(tr("Start Cascade Connection immediately (Online)"));
     onlineCheck->setChecked(initial.online);
@@ -3239,6 +3399,8 @@ void HubManageDialog::openLinkEditor(bool isEdit, const LinkDetail &initial)
     m_client->saveLink(m_profile, isEdit, out);
 }
 
+// --- Log Settings Tab Slots ---
+
 void HubManageDialog::onSaveHubLog()
 {
     HubLogConfig cfg;
@@ -3253,6 +3415,8 @@ void HubManageDialog::onSaveHubLog()
     }
     m_client->saveHubLog(m_profile, cfg);
 }
+
+// --- MAC & IP Table Slots ---
 
 void HubManageDialog::onDeleteMacTable()
 {
@@ -3312,125 +3476,7 @@ void HubManageDialog::onDeleteIpTable()
     }
 }
 
-void HubManageDialog::onShowSessionStatus()
-{
-    const int row = m_sessionTable->currentRow();
-    if (row < 0)
-        return;
-    const QString sessionName = m_sessionTable->item(row, 0)->text();
-    m_client->fetchSessionStatus(m_profile, m_hubName, sessionName);
-}
-
-void HubManageDialog::onShowHubStatus()
-{
-    m_client->fetchHubStatus(m_profile, m_hubName);
-}
-
-void HubManageDialog::onShowSecureNatTables()
-{
-    auto *dlg = new QDialog(this);
-    dlg->setAttribute(Qt::WA_DeleteOnClose);
-    dlg->setWindowTitle(tr("SecureNAT Tables - %1").arg(m_hubName));
-    dlg->resize(760, 460);
-
-    auto *layout = new QVBoxLayout(dlg);
-    auto *tabs = new QTabWidget(dlg);
-
-    // NAT Table
-    auto *natTable = new QTableWidget(0, 7, tabs);
-    natTable->setHorizontalHeaderLabels({tr("ID"), tr("Protocol"), tr("Source"), tr("Destination"),
-                                         tr("Send / Recv (Bytes)"), tr("Created"), tr("Last Comm")});
-    natTable->setSelectionBehavior(QAbstractItemView::SelectRows);
-    natTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    tabs->addTab(natTable, tr("Virtual NAT Sessions"));
-
-    // DHCP Table
-    auto *dhcpTable = new QTableWidget(0, 5, tabs);
-    dhcpTable->setHorizontalHeaderLabels({tr("ID"), tr("IP Address"), tr("MAC Address"), tr("Hostname"), tr("Expires")});
-    dhcpTable->setSelectionBehavior(QAbstractItemView::SelectRows);
-    dhcpTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    tabs->addTab(dhcpTable, tr("Virtual DHCP Leases"));
-
-    layout->addWidget(tabs);
-
-    auto *btnRow = new QHBoxLayout();
-    auto *refreshBtn = new QPushButton(tr("Refresh"), dlg);
-    auto *closeBtn = new QPushButton(tr("Close"), dlg);
-    btnRow->addWidget(refreshBtn);
-    btnRow->addStretch();
-    btnRow->addWidget(closeBtn);
-    layout->addLayout(btnRow);
-
-    auto protoName = [](quint32 p) -> QString
-    {
-        switch (p)
-        {
-        case 0:
-            return QStringLiteral("TCP");
-        case 1:
-            return QStringLiteral("UDP");
-        case 2:
-            return QStringLiteral("ICMP");
-        case 3:
-            return QStringLiteral("IP");
-        default:
-            return QString::number(p);
-        }
-    };
-
-    connect(m_client, &SoftEtherRpcClient::enumNatReceived, dlg,
-            [this, natTable, protoName](const QString &profileId, const QString &hubName, const QList<NatTableEntry> &entries)
-            {
-                if (profileId != m_profile.id || hubName != m_hubName)
-                    return;
-                natTable->setRowCount(entries.size());
-                for (int r = 0; r < entries.size(); ++r)
-                {
-                    const auto &e = entries.at(r);
-                    natTable->setItem(r, 0, new QTableWidgetItem(QString::number(e.id)));
-                    natTable->setItem(r, 1, new QTableWidgetItem(protoName(e.protocol)));
-                    natTable->setItem(r, 2, new QTableWidgetItem(QStringLiteral("%1:%2").arg(e.srcHost).arg(e.srcPort)));
-                    natTable->setItem(r, 3, new QTableWidgetItem(QStringLiteral("%1:%2").arg(e.destHost).arg(e.destPort)));
-                    natTable->setItem(r, 4, new QTableWidgetItem(QStringLiteral("%1 / %2").arg(e.sendSize).arg(e.recvSize)));
-                    natTable->setItem(r, 5, new QTableWidgetItem(e.createdTime));
-                    natTable->setItem(r, 6, new QTableWidgetItem(e.lastCommTime));
-                }
-                natTable->resizeColumnsToContents();
-            });
-
-    connect(m_client, &SoftEtherRpcClient::enumDhcpReceived, dlg,
-            [this, dhcpTable](const QString &profileId, const QString &hubName, const QList<DhcpLeaseEntry> &entries)
-            {
-                if (profileId != m_profile.id || hubName != m_hubName)
-                    return;
-                dhcpTable->setRowCount(entries.size());
-                for (int r = 0; r < entries.size(); ++r)
-                {
-                    const auto &e = entries.at(r);
-                    dhcpTable->setItem(r, 0, new QTableWidgetItem(QString::number(e.id)));
-                    dhcpTable->setItem(r, 1, new QTableWidgetItem(e.ipAddress));
-                    dhcpTable->setItem(r, 2, new QTableWidgetItem(e.macAddress));
-                    dhcpTable->setItem(r, 3, new QTableWidgetItem(e.hostname));
-                    dhcpTable->setItem(r, 4, new QTableWidgetItem(e.expireTime));
-                }
-                dhcpTable->resizeColumnsToContents();
-            });
-
-    auto fetchBoth = [this]()
-    {
-        m_client->fetchEnumNat(m_profile, m_hubName);
-        m_client->fetchEnumDhcp(m_profile, m_hubName);
-    };
-    connect(refreshBtn, &QPushButton::clicked, dlg, fetchBoth);
-    connect(closeBtn, &QPushButton::clicked, dlg, &QDialog::accept);
-
-    fetchBoth();
-    dlg->exec();
-}
-
-// ============================================================================
-// Virtual HUB Extended & Admin Options Dialog
-// ============================================================================
+// --- Virtual HUB Extended & Admin Options Dialog ---
 
 void HubManageDialog::onEditHubExtOptions()
 {
@@ -3521,18 +3567,20 @@ void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
 
     table->resizeRowsToContents();
 
-    connect(filterEdit, &QLineEdit::textChanged, dlg, [table](const QString &text)
+    connect(filterEdit, &QLineEdit::textChanged, dlg,
+        [table](const QString &text)
+        {
+            const QString q = text.trimmed();
+            for (int row = 0; row < table->rowCount(); ++row)
             {
-                const QString q = text.trimmed();
-                for (int row = 0; row < table->rowCount(); ++row)
-                {
-                    const QString name = table->item(row, 0) ? table->item(row, 0)->text() : QString();
-                    const QString desc = table->item(row, 2) ? table->item(row, 2)->text() : QString();
-                    const bool match = q.isEmpty() ||
-                                       name.contains(q, Qt::CaseInsensitive) ||
-                                       desc.contains(q, Qt::CaseInsensitive);
-                    table->setRowHidden(row, !match);
-                } });
+                const QString name = table->item(row, 0) ? table->item(row, 0)->text() : QString();
+                const QString desc = table->item(row, 2) ? table->item(row, 2)->text() : QString();
+                const bool match = q.isEmpty() ||
+                                   name.contains(q, Qt::CaseInsensitive) ||
+                                   desc.contains(q, Qt::CaseInsensitive);
+                table->setRowHidden(row, !match);
+            }
+        });
 
     auto onOptionsLoaded = [this, statusLbl, saveBtn, itemsPtr, populateTable](
                                const QString &profileId,
@@ -3552,56 +3600,58 @@ void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
     {
         connect(m_client, &SoftEtherRpcClient::hubAdminOptionsReceived, dlg, onOptionsLoaded);
         connect(m_client, &SoftEtherRpcClient::hubAdminOptionsSaved, dlg,
-                [this, dlg](const QString &profileId, const QString &hub)
-                {
-                    if (profileId != m_profile.id || hub != m_hubName)
-                        return;
-                    m_statusLabel->setText(tr("Virtual HUB Admin Options saved."));
-                    dlg->accept();
-                });
+            [this, dlg](const QString &profileId, const QString &hub)
+            {
+                if (profileId != m_profile.id || hub != m_hubName)
+                    return;
+                m_statusLabel->setText(tr("Virtual HUB Admin Options saved."));
+                dlg->accept();
+            });
     }
     else
     {
         connect(m_client, &SoftEtherRpcClient::hubExtOptionsReceived, dlg, onOptionsLoaded);
         connect(m_client, &SoftEtherRpcClient::hubExtOptionsSaved, dlg,
-                [this, dlg](const QString &profileId, const QString &hub)
-                {
-                    if (profileId != m_profile.id || hub != m_hubName)
-                        return;
-                    m_statusLabel->setText(tr("Virtual HUB Extended Options saved."));
-                    dlg->accept();
-                });
+            [this, dlg](const QString &profileId, const QString &hub)
+            {
+                if (profileId != m_profile.id || hub != m_hubName)
+                    return;
+                m_statusLabel->setText(tr("Virtual HUB Extended Options saved."));
+                dlg->accept();
+            });
     }
 
-    connect(saveBtn, &QPushButton::clicked, dlg, [this, dlg, table, itemsPtr, statusLbl, saveBtn, isAdminOptions]()
+    connect(saveBtn, &QPushButton::clicked, dlg,
+        [this, dlg, table, itemsPtr, statusLbl, saveBtn, isAdminOptions]()
+        {
+            QList<HubAdminOptionItem> updated = *itemsPtr;
+            for (int row = 0; row < updated.size(); ++row)
             {
-                QList<HubAdminOptionItem> updated = *itemsPtr;
-                for (int row = 0; row < updated.size(); ++row)
+                if (auto *valEdit = qobject_cast<QLineEdit *>(table->cellWidget(row, 1)))
                 {
-                    if (auto *valEdit = qobject_cast<QLineEdit *>(table->cellWidget(row, 1)))
+                    bool ok = false;
+                    const quint32 val = valEdit->text().trimmed().toUInt(&ok);
+                    if (!ok)
                     {
-                        bool ok = false;
-                        const quint32 val = valEdit->text().trimmed().toUInt(&ok);
-                        if (!ok)
-                        {
-                            QMessageBox::warning(dlg, tr("Invalid Value"),
-                                                 tr("Option \"%1\" requires an unsigned integer (0 to 4294967295).")
-                                                     .arg(updated[row].name));
-                            table->setRowHidden(row, false);
-                            table->selectRow(row);
-                            valEdit->setFocus();
-                            return;
-                        }
-                        updated[row].value = val;
+                        QMessageBox::warning(dlg, tr("Invalid Value"),
+                                             tr("Option \"%1\" requires an unsigned integer (0 to 4294967295).")
+                                                 .arg(updated[row].name));
+                        table->setRowHidden(row, false);
+                        table->selectRow(row);
+                        valEdit->setFocus();
+                        return;
                     }
+                    updated[row].value = val;
                 }
+            }
 
-                saveBtn->setEnabled(false);
-                statusLbl->setText(tr("Saving options..."));
-                if (isAdminOptions)
-                    m_client->saveHubAdminOptions(m_profile, m_hubName, updated);
-                else
-                    m_client->saveHubExtOptions(m_profile, m_hubName, updated); });
+            saveBtn->setEnabled(false);
+            statusLbl->setText(tr("Saving options..."));
+            if (isAdminOptions)
+                m_client->saveHubAdminOptions(m_profile, m_hubName, updated);
+            else
+                m_client->saveHubExtOptions(m_profile, m_hubName, updated);
+        });
 
     connect(cancelBtn, &QPushButton::clicked, dlg, &QDialog::reject);
 
@@ -3613,9 +3663,7 @@ void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
     dlg->exec();
 }
 
-// ============================================================================
-// Virtual HUB Login Message Dialog
-// ============================================================================
+// --- Virtual HUB Login Message Dialog ---
 
 void HubManageDialog::onEditHubMsg()
 {
@@ -3655,40 +3703,42 @@ void HubManageDialog::onEditHubMsg()
     layout->addLayout(bottomRow);
 
     connect(m_client, &SoftEtherRpcClient::hubMsgReceived, dlg,
-            [this, msgEdit, clearBtn, saveBtn, statusLbl](const QString &profileId,
-                                                          const QString &hub,
-                                                          const QString &message)
-            {
-                if (profileId != m_profile.id || hub != m_hubName)
-                    return;
+        [this, msgEdit, clearBtn, saveBtn, statusLbl](const QString &profileId,
+                                                      const QString &hub,
+                                                      const QString &message)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
 
-                msgEdit->setPlainText(message);
-                msgEdit->setEnabled(true);
-                clearBtn->setEnabled(true);
-                saveBtn->setEnabled(true);
-                statusLbl->setText(message.isEmpty() ? tr("No login message configured.")
-                                                     : tr("Loaded (%1 characters).").arg(message.size()));
-            });
+            msgEdit->setPlainText(message);
+            msgEdit->setEnabled(true);
+            clearBtn->setEnabled(true);
+            saveBtn->setEnabled(true);
+            statusLbl->setText(message.isEmpty() ? tr("No login message configured.")
+                                                 : tr("Loaded (%1 characters).").arg(message.size()));
+        });
 
     connect(m_client, &SoftEtherRpcClient::hubMsgSaved, dlg,
-            [this, dlg](const QString &profileId, const QString &hub)
-            {
-                if (profileId != m_profile.id || hub != m_hubName)
-                    return;
+        [this, dlg](const QString &profileId, const QString &hub)
+        {
+            if (profileId != m_profile.id || hub != m_hubName)
+                return;
 
-                m_statusLabel->setText(tr("Virtual HUB login message saved."));
-                dlg->accept();
-            });
+            m_statusLabel->setText(tr("Virtual HUB login message saved."));
+            dlg->accept();
+        });
 
     connect(clearBtn, &QPushButton::clicked, msgEdit, &QPlainTextEdit::clear);
 
-    connect(saveBtn, &QPushButton::clicked, dlg, [this, msgEdit, clearBtn, saveBtn, statusLbl]()
-            {
-                msgEdit->setEnabled(false);
-                clearBtn->setEnabled(false);
-                saveBtn->setEnabled(false);
-                statusLbl->setText(tr("Saving message..."));
-                m_client->saveHubMsg(m_profile, m_hubName, msgEdit->toPlainText()); });
+    connect(saveBtn, &QPushButton::clicked, dlg,
+        [this, msgEdit, clearBtn, saveBtn, statusLbl]()
+        {
+            msgEdit->setEnabled(false);
+            clearBtn->setEnabled(false);
+            saveBtn->setEnabled(false);
+            statusLbl->setText(tr("Saving message..."));
+            m_client->saveHubMsg(m_profile, m_hubName, msgEdit->toPlainText());
+        });
 
     connect(cancelBtn, &QPushButton::clicked, dlg, &QDialog::reject);
 

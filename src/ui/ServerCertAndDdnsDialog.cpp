@@ -3,16 +3,21 @@
 
 #include "ServerCertAndDdnsDialog.h"
 
+#include <QByteArray>
 #include <QCryptographicHash>
 #include <QFile>
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
+#include <QIODevice>
 #include <QInputDialog>
 #include <QMessageBox>
+#include <QString>
+#include <QStringList>
 #include <QTabWidget>
 #include <QVBoxLayout>
+#include <QWidget>
 
 namespace
 {
@@ -29,9 +34,7 @@ namespace
     }
 } // namespace
 
-// ============================================================================
-// Constructor & UI Initialization
-// ============================================================================
+// --- Constructor & UI Initialization ---
 
 ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
                                                  const ServerProfile &profile,
@@ -100,7 +103,8 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
     m_ddnsNewHostEdit->setPlaceholderText(tr("New hostname"));
     m_ddnsSuffixLabel = new QLabel(".softether.net");
     m_changeHostBtn = new QPushButton(tr("Change Hostname"));
-    connect(m_changeHostBtn, &QPushButton::clicked, this, &ServerCertAndDdnsDialog::onChangeDDnsHostname);
+    connect(m_changeHostBtn, &QPushButton::clicked,
+        this, &ServerCertAndDdnsDialog::onChangeDDnsHostname);
 
     ddnsChangeLayout->addWidget(m_ddnsNewHostEdit, 1);
     ddnsChangeLayout->addWidget(m_ddnsSuffixLabel);
@@ -139,7 +143,8 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
     auto *azureBtnRow = new QHBoxLayout();
     m_azureApplyBtn = new QPushButton(tr("Apply"));
     m_azureApplyBtn->setEnabled(false);
-    connect(m_azureApplyBtn, &QPushButton::clicked, this, &ServerCertAndDdnsDialog::onApplyAzureSettings);
+    connect(m_azureApplyBtn, &QPushButton::clicked,
+        this, &ServerCertAndDdnsDialog::onApplyAzureSettings);
     azureBtnRow->addWidget(m_azureApplyBtn);
     azureBtnRow->addStretch();
     azureForm->addRow(QString(), azureBtnRow);
@@ -160,142 +165,150 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
     mainLayout->addLayout(bottomRow);
 
     // RPC signal connections
-    connect(m_client, &SoftEtherRpcClient::serverCertReceived,
-            this, [this](const QString &profileId, const ServerCertInfo &info)
-            {
-        if (profileId != m_profile.id)
-            return;
-
-        m_currentCert = QSslCertificate(info.certDer, QSsl::Der);
-        if (m_currentCert.isNull())
+    connect(m_client, &SoftEtherRpcClient::serverCertReceived, this,
+        [this](const QString &profileId, const ServerCertInfo &info)
         {
-            // Fallback if server returned PEM
-            m_currentCert = QSslCertificate(info.certDer, QSsl::Pem);
-        }
+            if (profileId != m_profile.id)
+                return;
 
-        if (m_currentCert.isNull())
+            m_currentCert = QSslCertificate(info.certDer, QSsl::Der);
+            if (m_currentCert.isNull())
+            {
+                // Fallback if server returned PEM
+                m_currentCert = QSslCertificate(info.certDer, QSsl::Pem);
+            }
+
+            if (m_currentCert.isNull())
+            {
+                m_certDetailLabel->setText(tr("Failed to parse server certificate."));
+                m_exportCertBtn->setEnabled(false);
+                return;
+            }
+
+            const QString subjectCn = m_currentCert.subjectInfo(QSslCertificate::CommonName).join(", ");
+            const QString issuerCn  = m_currentCert.issuerInfo(QSslCertificate::CommonName).join(", ");
+            const QString validFrom = m_currentCert.effectiveDate().toString(Qt::ISODate);
+            const QString validTo   = m_currentCert.expiryDate().toString(Qt::ISODate);
+            const QString fp        = formatCertSha256(m_currentCert);
+
+            m_certDetailLabel->setText(tr(
+                "<b>Subject (CN):</b> %1<br>"
+                "<b>Issuer (CN):</b> %2<br>"
+                "<b>Valid From:</b> %3<br>"
+                "<b>Valid Until:</b> %4<br>"
+                "<b>SHA-256 Fingerprint:</b><br><code>%5</code>")
+                .arg(subjectCn.isEmpty() ? tr("(None)") : subjectCn.toHtmlEscaped(),
+                     issuerCn.isEmpty() ? tr("(None)") : issuerCn.toHtmlEscaped(),
+                     validFrom.toHtmlEscaped(),
+                     validTo.toHtmlEscaped(),
+                     fp.toHtmlEscaped()));
+            m_exportCertBtn->setEnabled(true);
+        });
+
+    connect(m_client, &SoftEtherRpcClient::serverCertUpdated, this,
+        [this](const QString &profileId, const QString &message)
         {
-            m_certDetailLabel->setText(tr("Failed to parse server certificate."));
-            m_exportCertBtn->setEnabled(false);
-            return;
-        }
+            if (profileId != m_profile.id)
+                return;
 
-        const QString subjectCn = m_currentCert.subjectInfo(QSslCertificate::CommonName).join(", ");
-        const QString issuerCn  = m_currentCert.issuerInfo(QSslCertificate::CommonName).join(", ");
-        const QString validFrom = m_currentCert.effectiveDate().toString(Qt::ISODate);
-        const QString validTo   = m_currentCert.expiryDate().toString(Qt::ISODate);
-        const QString fp        = formatCertSha256(m_currentCert);
+            m_statusLabel->setText(message);
+            m_client->fetchServerCert(m_profile);
+        });
 
-        m_certDetailLabel->setText(tr(
-            "<b>Subject (CN):</b> %1<br>"
-            "<b>Issuer (CN):</b> %2<br>"
-            "<b>Valid From:</b> %3<br>"
-            "<b>Valid Until:</b> %4<br>"
-            "<b>SHA-256 Fingerprint:</b><br><code>%5</code>")
-            .arg(subjectCn.isEmpty() ? tr("(None)") : subjectCn.toHtmlEscaped(),
-                 issuerCn.isEmpty() ? tr("(None)") : issuerCn.toHtmlEscaped(),
-                 validFrom.toHtmlEscaped(),
-                 validTo.toHtmlEscaped(),
-                 fp.toHtmlEscaped()));
-        m_exportCertBtn->setEnabled(true); });
-
-    connect(m_client, &SoftEtherRpcClient::serverCertUpdated,
-            this, [this](const QString &profileId, const QString &message)
-            {
-        if (profileId != m_profile.id)
-            return;
-
-        m_statusLabel->setText(message);
-        m_client->fetchServerCert(m_profile); });
-
-    connect(m_client, &SoftEtherRpcClient::ddnsStatusReceived,
-            this, [this](const QString &profileId, const DDnsStatusInfo &st)
-            {
-        if (profileId != m_profile.id)
-            return;
-
-        m_ddnsFqdnLabel->setText(QString("<b>%1</b>").arg(st.currentFqdn.toHtmlEscaped()));
-        m_ddnsNewHostEdit->setText(st.currentHostName);
-        if (!st.dnsSuffix.isEmpty())
-            m_ddnsSuffixLabel->setText(st.dnsSuffix.startsWith('.') ? st.dnsSuffix : "." + st.dnsSuffix);
-        if (!st.currentHostName.isEmpty())
-            m_azureHostLabel->setText(QString("<b>%1.vpnazure.net</b>").arg(st.currentHostName.toHtmlEscaped()));
-
-        const QString v4Text = st.currentIPv4.isEmpty()
-                                   ? st.errStrIPv4
-                                   : QString("%1 (%2)").arg(st.currentIPv4, st.errStrIPv4);
-        const QString v6Text = st.currentIPv6.isEmpty()
-                                   ? st.errStrIPv6
-                                   : QString("%1 (%2)").arg(st.currentIPv6, st.errStrIPv6);
-
-        m_ddnsIpv4Label->setText(v4Text);
-        m_ddnsIpv6Label->setText(v6Text);
-        m_statusLabel->setText(tr("Certificate and DDNS information loaded.")); });
-
-    connect(m_client, &SoftEtherRpcClient::ddnsHostnameChanged,
-            this, [this](const QString &profileId, const QString &message)
-            {
-        if (profileId != m_profile.id)
-            return;
-
-        m_statusLabel->setText(message);
-        m_client->fetchDDnsStatus(m_profile); });
-
-    connect(m_client, &SoftEtherRpcClient::ddnsNotSupported,
-            this, [this](const QString &profileId)
-            {
-        if (profileId != m_profile.id)
-            return;
-
-        m_ddnsFqdnLabel->setText(tr("<i>Disabled on server</i>"));
-        m_ddnsIpv4Label->setText("-");
-        m_ddnsIpv6Label->setText("-");
-        m_ddnsNewHostEdit->clear();
-        m_ddnsNewHostEdit->setEnabled(false);
-        m_changeHostBtn->setEnabled(false);
-        m_statusLabel->setText(tr("Certificate loaded (DDNS client is disabled on this server).")); });
-
-    connect(m_client, &SoftEtherRpcClient::azureStatusReceived,
-            this, [this](const QString &profileId, const AzureStatusInfo &st)
-            {
-        if (profileId != m_profile.id)
-            return;
-
-        m_azureEnableCheck->setChecked(st.isEnabled);
-        m_azureEnableCheck->setEnabled(true);
-        m_azureApplyBtn->setEnabled(true);
-
-        if (!st.isEnabled)
+    connect(m_client, &SoftEtherRpcClient::ddnsStatusReceived, this,
+        [this](const QString &profileId, const DDnsStatusInfo &st)
         {
-            m_azureConnStatusLabel->setText(tr("Disabled"));
-        }
-        else
+            if (profileId != m_profile.id)
+                return;
+
+            m_ddnsFqdnLabel->setText(QString("<b>%1</b>").arg(st.currentFqdn.toHtmlEscaped()));
+            m_ddnsNewHostEdit->setText(st.currentHostName);
+            if (!st.dnsSuffix.isEmpty())
+                m_ddnsSuffixLabel->setText(st.dnsSuffix.startsWith('.') ? st.dnsSuffix : "." + st.dnsSuffix);
+            if (!st.currentHostName.isEmpty())
+                m_azureHostLabel->setText(QString("<b>%1.vpnazure.net</b>").arg(st.currentHostName.toHtmlEscaped()));
+
+            const QString v4Text = st.currentIPv4.isEmpty()
+                                       ? st.errStrIPv4
+                                       : QString("%1 (%2)").arg(st.currentIPv4, st.errStrIPv4);
+            const QString v6Text = st.currentIPv6.isEmpty()
+                                       ? st.errStrIPv6
+                                       : QString("%1 (%2)").arg(st.currentIPv6, st.errStrIPv6);
+
+            m_ddnsIpv4Label->setText(v4Text);
+            m_ddnsIpv6Label->setText(v6Text);
+            m_statusLabel->setText(tr("Certificate and DDNS information loaded."));
+        });
+
+    connect(m_client, &SoftEtherRpcClient::ddnsHostnameChanged, this,
+        [this](const QString &profileId, const QString &message)
         {
-            m_azureConnStatusLabel->setText(st.isConnected
-                                                ? tr("<b>Connected to VPN Azure Cloud</b>")
-                                                : tr("Connecting / Disconnected"));
-        } });
+            if (profileId != m_profile.id)
+                return;
 
-    connect(m_client, &SoftEtherRpcClient::azureStatusSaved,
-            this, [this](const QString &profileId, bool enabled)
+            m_statusLabel->setText(message);
+            m_client->fetchDDnsStatus(m_profile);
+        });
+
+    connect(m_client, &SoftEtherRpcClient::ddnsNotSupported, this,
+        [this](const QString &profileId)
+        {
+            if (profileId != m_profile.id)
+                return;
+
+            m_ddnsFqdnLabel->setText(tr("<i>Disabled on server</i>"));
+            m_ddnsIpv4Label->setText("-");
+            m_ddnsIpv6Label->setText("-");
+            m_ddnsNewHostEdit->clear();
+            m_ddnsNewHostEdit->setEnabled(false);
+            m_changeHostBtn->setEnabled(false);
+            m_statusLabel->setText(tr("Certificate loaded (DDNS client is disabled on this server)."));
+        });
+
+    connect(m_client, &SoftEtherRpcClient::azureStatusReceived, this,
+        [this](const QString &profileId, const AzureStatusInfo &st)
+        {
+            if (profileId != m_profile.id)
+                return;
+
+            m_azureEnableCheck->setChecked(st.isEnabled);
+            m_azureEnableCheck->setEnabled(true);
+            m_azureApplyBtn->setEnabled(true);
+
+            if (!st.isEnabled)
             {
-        if (profileId != m_profile.id)
-            return;
-
-        m_statusLabel->setText(enabled ? tr("VPN Azure enabled.") : tr("VPN Azure disabled."));
-        m_client->fetchAzureStatus(m_profile); });
-
-    connect(m_client, &SoftEtherRpcClient::azureNotSupported,
-            this, [this](const QString &profileId)
+                m_azureConnStatusLabel->setText(tr("Disabled"));
+            }
+            else
             {
-        if (profileId != m_profile.id)
-            return;
+                m_azureConnStatusLabel->setText(st.isConnected
+                                                    ? tr("<b>Connected to VPN Azure Cloud</b>")
+                                                    : tr("Connecting / Disconnected"));
+            }
+        });
 
-        m_azureEnableCheck->setChecked(false);
-        m_azureEnableCheck->setEnabled(false);
-        m_azureApplyBtn->setEnabled(false);
-        m_azureConnStatusLabel->setText(tr("<i>Not supported on this server OS (Windows only)</i>"));
-        m_azureHostLabel->setText("-"); });
+    connect(m_client, &SoftEtherRpcClient::azureStatusSaved, this,
+        [this](const QString &profileId, bool enabled)
+        {
+            if (profileId != m_profile.id)
+                return;
+
+            m_statusLabel->setText(enabled ? tr("VPN Azure enabled.") : tr("VPN Azure disabled."));
+            m_client->fetchAzureStatus(m_profile);
+        });
+
+    connect(m_client, &SoftEtherRpcClient::azureNotSupported, this,
+        [this](const QString &profileId)
+        {
+            if (profileId != m_profile.id)
+                return;
+
+            m_azureEnableCheck->setChecked(false);
+            m_azureEnableCheck->setEnabled(false);
+            m_azureApplyBtn->setEnabled(false);
+            m_azureConnStatusLabel->setText(tr("<i>Not supported on this server OS (Windows only)</i>"));
+            m_azureHostLabel->setText("-");
+        });
 
     m_statusLabel->setText(tr("Loading..."));
     m_client->fetchServerCert(m_profile);
@@ -303,9 +316,7 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
     m_client->fetchAzureStatus(m_profile);
 }
 
-// ============================================================================
-// Server Certificate Slots
-// ============================================================================
+// --- Server Certificate Slots ---
 
 void ServerCertAndDdnsDialog::onExportCert()
 {
@@ -396,9 +407,7 @@ void ServerCertAndDdnsDialog::onRegenerateCert()
     m_client->regenerateServerCert(m_profile, cn);
 }
 
-// ============================================================================
-// Dynamic DNS Slots
-// ============================================================================
+// --- Dynamic DNS Slots ---
 
 void ServerCertAndDdnsDialog::onChangeDDnsHostname()
 {
@@ -413,9 +422,7 @@ void ServerCertAndDdnsDialog::onChangeDDnsHostname()
     m_client->changeDDnsHostname(m_profile, newHost);
 }
 
-// ============================================================================
-// VPN Azure Slots
-// ============================================================================
+// --- VPN Azure Slots ---
 
 void ServerCertAndDdnsDialog::onApplyAzureSettings()
 {

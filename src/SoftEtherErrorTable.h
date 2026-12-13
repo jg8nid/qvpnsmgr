@@ -1,15 +1,22 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
+
 #pragma once
+
+#include <iterator>
 
 #include <QCoreApplication>
 #include <QString>
-#include <iterator>
 
-struct SoftEtherErrorEntry {
+// SoftEther VPN RPC/client error code descriptor for lupdate extraction and lookup.
+struct SoftEtherErrorEntry
+{
     int code;
     const char *name;
     const char *message;
 };
 
+// Error table ordered by SoftEther error code (0..148).
 static const SoftEtherErrorEntry kSoftEtherErrorTable[] = {
     { 0, "ERR_NO_ERROR", QT_TRANSLATE_NOOP("SoftEtherError", "No error.") },
     { 1, "ERR_CONNECT_FAILED", QT_TRANSLATE_NOOP("SoftEtherError", "Connection to the server failed. Check network connection and make sure that address and port number of destination server are correct.") },
@@ -162,18 +169,27 @@ static const SoftEtherErrorEntry kSoftEtherErrorTable[] = {
     { 148, "ERR_SUSPENDING", QT_TRANSLATE_NOOP("SoftEtherError", "The VPN connection was disconnected because the system is being suspended.") },
 };
 
-inline QString translateSoftEtherError(int code, const QString &fallbackMsg = QString()) {
+// Return translated error message for `code`, falling back to `fallbackMsg` or a generic code label.
+inline QString translateSoftEtherError(int code, const QString &fallbackMsg = QString())
+{
     constexpr int count = static_cast<int>(std::size(kSoftEtherErrorTable));
-    if (code >= 0 && code < count && kSoftEtherErrorTable[code].code == code) {
+    if (code >= 0 && code < count && kSoftEtherErrorTable[code].code == code)
+    {
         return QCoreApplication::translate("SoftEtherError", kSoftEtherErrorTable[code].message);
     }
-    for (const auto &entry : kSoftEtherErrorTable) {
-        if (entry.code == code) {
+
+    for (const auto &entry : kSoftEtherErrorTable)
+    {
+        if (entry.code == code)
+        {
             return QCoreApplication::translate("SoftEtherError", entry.message);
         }
     }
-    if (!fallbackMsg.isEmpty()) {
+
+    if (!fallbackMsg.isEmpty())
+    {
         return fallbackMsg;
     }
+
     return QCoreApplication::translate("SoftEtherError", "Unknown error (Code: %1)").arg(code);
 }

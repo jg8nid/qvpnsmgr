@@ -3,26 +3,32 @@
 
 #include "ConfigFileDialog.h"
 
+#include <QByteArray>
 #include <QDate>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGroupBox>
 #include <QHBoxLayout>
+#include <QIODevice>
 #include <QMessageBox>
+#include <QString>
 #include <QVBoxLayout>
+#include <QWidget>
 
 ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
                                    const ServerProfile &profile,
                                    QWidget *parent)
-    : QDialog(parent), m_client(client), m_profile(profile)
+    : QDialog(parent)
+    , m_client(client)
+    , m_profile(profile)
 {
     setWindowTitle(tr("Configuration File (vpn_server.config) - %1").arg(m_profile.name));
     resize(560, 320);
 
     auto *mainLayout = new QVBoxLayout(this);
 
-    // Download section
+    // --- Download Section ---
     auto *dlBox = new QGroupBox(tr("Download Configuration File (Backup / Edit)"));
     auto *dlLayout = new QVBoxLayout(dlBox);
     auto *dlDesc = new QLabel(
@@ -39,7 +45,7 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
     dlLayout->addLayout(dlBtnRow);
     mainLayout->addWidget(dlBox);
 
-    // Upload section
+    // --- Upload Section ---
     auto *ulBox = new QGroupBox(tr("Upload Configuration File (Restore / Apply)"));
     auto *ulLayout = new QVBoxLayout(ulBox);
     auto *ulDesc = new QLabel(
@@ -59,7 +65,7 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
 
     mainLayout->addStretch();
 
-    // Bottom status & close
+    // --- Footer & Signal Wiring ---
     auto *bottomRow = new QHBoxLayout();
     m_statusLabel = new QLabel();
     bottomRow->addWidget(m_statusLabel, 1);
@@ -68,84 +74,93 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
     bottomRow->addWidget(closeBtn);
     mainLayout->addLayout(bottomRow);
 
-    // RPC signal connections
-    connect(m_client, &SoftEtherRpcClient::configFileReceived,
-            this, [this](const QString &profileId, const QString &fileName, const QByteArray &fileData)
+    connect(m_client, &SoftEtherRpcClient::configFileReceived, this,
+        [this](const QString &profileId, const QString &fileName, const QByteArray &fileData)
+        {
+            if (profileId != m_profile.id)
             {
-        if (profileId != m_profile.id)
-            return;
+                return;
+            }
 
-        m_downloadBtn->setEnabled(true);
-
-        if (fileData.isEmpty())
-        {
-            QMessageBox::warning(this, tr("Error"), tr("Server returned empty configuration data."));
-            return;
-        }
-
-        const QString baseName = fileName.isEmpty()
-                                     ? QStringLiteral("vpn_server.config")
-                                     : QFileInfo(fileName).fileName();
-        const QString defaultName = QString("%1_%2_%3")
-                                        .arg(m_profile.host,
-                                             QDate::currentDate().toString("yyyyMMdd"),
-                                             baseName);
-
-        const QString savePath = QFileDialog::getSaveFileName(
-            this,
-            tr("Save Server Configuration File"),
-            defaultName,
-            tr("SoftEther Config (*.config);;All Files (*)"));
-
-        if (savePath.isEmpty())
-        {
-            m_statusLabel->setText(tr("Download canceled."));
-            return;
-        }
-
-        QFile f(savePath);
-        if (f.open(QIODevice::WriteOnly))
-        {
-            f.write(fileData);
-            f.close();
-            m_statusLabel->setText(tr("Saved configuration file (%1 bytes) to %2")
-                                       .arg(fileData.size())
-                                       .arg(savePath));
-        }
-        else
-        {
-            QMessageBox::critical(this, tr("File Error"), tr("Failed to write file: %1").arg(f.errorString()));
-        } });
-
-    connect(m_client, &SoftEtherRpcClient::configFileUploaded,
-            this, [this](const QString &profileId)
-            {
-        if (profileId != m_profile.id)
-            return;
-
-        m_uploadBtn->setEnabled(true);
-        m_statusLabel->setText(tr("Configuration uploaded. Server is reloading settings..."));
-        QMessageBox::information(
-            this,
-            tr("Configuration Uploaded"),
-            tr("The configuration file has been uploaded and applied.\n"
-               "If you changed the admin password, listening ports, or certificates, "
-               "please update your connection profile accordingly.")); });
-
-    connect(m_client, &SoftEtherRpcClient::rpcError,
-            this, [this](const QString &profileId, const QString &method, const QString &)
-            {
-        if (profileId != m_profile.id)
-            return;
-
-        if (method == QLatin1String("GetConfig") || method == QLatin1String("SetConfig"))
-        {
             m_downloadBtn->setEnabled(true);
+
+            if (fileData.isEmpty())
+            {
+                QMessageBox::warning(this, tr("Error"), tr("Server returned empty configuration data."));
+                return;
+            }
+
+            const QString baseName = fileName.isEmpty()
+                                         ? QStringLiteral("vpn_server.config")
+                                         : QFileInfo(fileName).fileName();
+            const QString defaultName = QString("%1_%2_%3")
+                                            .arg(m_profile.host,
+                                                 QDate::currentDate().toString("yyyyMMdd"),
+                                                 baseName);
+
+            const QString savePath = QFileDialog::getSaveFileName(
+                this,
+                tr("Save Server Configuration File"),
+                defaultName,
+                tr("SoftEther Config (*.config);;All Files (*)"));
+
+            if (savePath.isEmpty())
+            {
+                m_statusLabel->setText(tr("Download canceled."));
+                return;
+            }
+
+            QFile f(savePath);
+            if (f.open(QIODevice::WriteOnly))
+            {
+                f.write(fileData);
+                f.close();
+                m_statusLabel->setText(tr("Saved configuration file (%1 bytes) to %2")
+                                           .arg(fileData.size())
+                                           .arg(savePath));
+            }
+            else
+            {
+                QMessageBox::critical(this, tr("File Error"), tr("Failed to write file: %1").arg(f.errorString()));
+            }
+        });
+
+    connect(m_client, &SoftEtherRpcClient::configFileUploaded, this,
+        [this](const QString &profileId)
+        {
+            if (profileId != m_profile.id)
+            {
+                return;
+            }
+
             m_uploadBtn->setEnabled(true);
-            m_statusLabel->setText(tr("Operation failed."));
-        } });
+            m_statusLabel->setText(tr("Configuration uploaded. Server is reloading settings..."));
+            QMessageBox::information(
+                this,
+                tr("Configuration Uploaded"),
+                tr("The configuration file has been uploaded and applied.\n"
+                   "If you changed the admin password, listening ports, or certificates, "
+                   "please update your connection profile accordingly."));
+        });
+
+    connect(m_client, &SoftEtherRpcClient::rpcError, this,
+        [this](const QString &profileId, const QString &method, const QString &)
+        {
+            if (profileId != m_profile.id)
+            {
+                return;
+            }
+
+            if (method == QLatin1String("GetConfig") || method == QLatin1String("SetConfig"))
+            {
+                m_downloadBtn->setEnabled(true);
+                m_uploadBtn->setEnabled(true);
+                m_statusLabel->setText(tr("Operation failed."));
+            }
+        });
 }
 
+// Requests the current server configuration file for local saving.
 void ConfigFileDialog::onDownloadConfig()
 {
     m_downloadBtn->setEnabled(false);
@@ -153,6 +168,7 @@ void ConfigFileDialog::onDownloadConfig()
     m_client->fetchConfig(m_profile);
 }
 
+// Validates a local configuration file and uploads it to overwrite the server config.
 void ConfigFileDialog::onUploadConfig()
 {
     const QString filePath = QFileDialog::getOpenFileName(
@@ -162,7 +178,9 @@ void ConfigFileDialog::onUploadConfig()
         tr("SoftEther Config (*.config);;All Files (*)"));
 
     if (filePath.isEmpty())
+    {
         return;
+    }
 
     QFile f(filePath);
     if (!f.open(QIODevice::ReadOnly))
@@ -174,7 +192,7 @@ void ConfigFileDialog::onUploadConfig()
     const QByteArray data = f.readAll();
     f.close();
 
-    // Basic structural sanity check before uploading to the server
+    // Ensure the payload contains SoftEther's root block marker before uploading
     if (data.isEmpty() || !data.contains("declare root"))
     {
         QMessageBox::warning(
@@ -193,8 +211,7 @@ void ConfigFileDialog::onUploadConfig()
                 .arg(QFileInfo(filePath).fileName())
                 .arg(data.size()),
             QMessageBox::Yes | QMessageBox::No,
-            QMessageBox::No) != QMessageBox::Yes)
-    {
+            QMessageBox::No) != QMessageBox::Yes) {
         return;
     }
 

@@ -3,14 +3,14 @@
 
 #pragma once
 
+#include "core/ServerProfile.h"
+#include "core/SoftEtherRpcClient.h"
+
 #include <QDialog>
 #include <QLabel>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QTableWidget>
-
-#include "core/ServerProfile.h"
-#include "core/SoftEtherRpcClient.h"
 
 class LogViewerDialog : public QDialog
 {
@@ -27,6 +27,7 @@ private slots:
     void onSaveLogToFile();
 
 private:
+    void handleLogFileChunk(const QString &profileId, const QString &filePath, quint32 offset, const QByteArray &data);
     void startDownload(bool saveAfterDownload);
 
     SoftEtherRpcClient *m_client = nullptr;
@@ -40,7 +41,7 @@ private:
     QPushButton *m_saveBtn = nullptr;
     QLabel *m_statusLabel = nullptr;
 
-    // Chunked download state
+    // --- Chunked Download State ---
     QString m_activeFilePath;
     QString m_activeServerName;
     quint32 m_expectedSize = 0;

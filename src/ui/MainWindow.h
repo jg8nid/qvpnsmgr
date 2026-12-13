@@ -3,17 +3,20 @@
 
 #pragma once
 
+#include "core/ServerProfile.h"
+#include "core/SoftEtherRpcClient.h"
+
+#include <optional>
+
 #include <QAction>
 #include <QHash>
 #include <QLabel>
+#include <QList>
 #include <QListWidget>
 #include <QMainWindow>
 #include <QPushButton>
+#include <QString>
 #include <QTableWidget>
-#include <optional>
-
-#include "core/ServerProfile.h"
-#include "core/SoftEtherRpcClient.h"
 
 // Runtime connection state and cached server metadata per profile.
 struct ServerSessionState
@@ -32,7 +35,7 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
 
 private slots:
-    // Profile & connection management
+    // --- Profile & Connection Management ---
     void onAddProfile();
     void onEditProfile();
     void onDeleteProfile();
@@ -41,14 +44,14 @@ private slots:
     void onDisconnectSelected();
     void onRefresh();
 
-    // Virtual HUB operations
+    // --- Virtual HUB Operations ---
     void onCreateHub();
     void onToggleHubOnline();
     void onDeleteHub();
     void onManageHub();
     void onExportHubVpnFile();
 
-    // Server-level administration dialogs
+    // --- Server-level Administration Dialogs ---
     void onChangeServerPassword();
     void onLocalBridgeSettings();
     void onProtocolSettings();
@@ -62,45 +65,46 @@ private slots:
     void onLogViewer();
 
 private:
+    void showServerStatus(const QString &profileId, const ServerStatusInfo &st);
     void reloadProfileList();
-    void renderSelectedServerView();
     int currentProfileIndex() const;
     const ServerProfile *currentProfile() const;
     ServerProfile *findProfileById(const QString &profileId);
     QString selectedHubName() const;
     bool selectedHubIsOnline() const;
+    void renderSelectedServerView();
     void updateActionStates();
 
-    // Core client & state
+    // --- Core Client & State ---
     SoftEtherRpcClient *m_client = nullptr;
     QList<ServerProfile> m_profiles;
     QHash<QString, ServerSessionState> m_sessions;
 
-    // Toolbar actions
+    // --- Toolbar Actions ---
     QAction *m_connectAction = nullptr;
     QAction *m_disconnectAction = nullptr;
     QAction *m_refreshAction = nullptr;
 
-    // Profile list & server overview widgets
+    // --- Profile List & server Overview Widgets ---
     QListWidget *m_profileList = nullptr;
     QLabel *m_serverSummaryLabel = nullptr;
     QTableWidget *m_hubTable = nullptr;
 
-    // Virtual HUB action buttons
+    // --- Virtual HUB action Buttons ---
     QPushButton *m_createHubBtn = nullptr;
     QPushButton *m_toggleOnlineBtn = nullptr;
     QPushButton *m_deleteHubBtn = nullptr;
     QPushButton *m_manageHubBtn = nullptr;
     QPushButton *m_exportVpnBtn = nullptr;
 
-    // Server-level administration buttons
+    // --- Server-level Administration Buttons ---
     QPushButton *m_changePwBtn = nullptr;
     QPushButton *m_localBridgeBtn = nullptr;
     QPushButton *m_protocolBtn = nullptr;
     QPushButton *m_certDdnsBtn = nullptr;
     QPushButton *m_configFileBtn = nullptr;
 
-    // Layer 3 Switch and Clustering / Syslog dialogs
+    // --- Layer 3 Switch and Clustering / Syslog Dialogs ---
     QPushButton *m_l3SwitchBtn = nullptr;
     QPushButton *m_clusterSyslogBtn = nullptr;
 

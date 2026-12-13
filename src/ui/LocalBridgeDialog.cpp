@@ -3,12 +3,16 @@
 
 #include "LocalBridgeDialog.h"
 
+#include <QAbstractItemView>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QList>
 #include <QMessageBox>
+#include <QString>
 #include <QVBoxLayout>
+#include <QWidget>
 
 LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
                                      const ServerProfile &profile,
@@ -39,7 +43,8 @@ LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
     m_bridgeTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_bridgeTable->setSelectionMode(QAbstractItemView::SingleSelection);
     m_bridgeTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    connect(m_bridgeTable, &QTableWidget::itemSelectionChanged, this, &LocalBridgeDialog::updateControlStates);
+    connect(m_bridgeTable, &QTableWidget::itemSelectionChanged,
+        this, &LocalBridgeDialog::updateControlStates);
     mainLayout->addWidget(m_bridgeTable);
 
     auto *tableBtnRow = new QHBoxLayout();
@@ -95,64 +100,65 @@ LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
     mainLayout->addLayout(bottomRow);
 
     // RPC signal connections
-    connect(m_client, &SoftEtherRpcClient::enumLocalBridgeReceived,
-            this, [this](const QString &profileId, const QList<LocalBridgeInfo> &bridges)
-            {
-        if (profileId != m_profile.id)
-            return;
-
-        m_bridgeTable->setRowCount(bridges.size());
-        for (int row = 0; row < bridges.size(); ++row)
+    connect(m_client, &SoftEtherRpcClient::enumLocalBridgeReceived, this,
+        [this](const QString &profileId, const QList<LocalBridgeInfo> &bridges)
         {
-            const auto &b = bridges[row];
-            const QString typeStr = b.tapMode ? tr("Linux tap Device") : tr("Ethernet Bridge");
-            QString statusStr = tr("Offline");
-            if (b.online && b.active)
-                statusStr = tr("Operating");
-            else if (b.online)
-                statusStr = tr("Error / Inactive");
+            if (profileId != m_profile.id)
+                return;
 
-            m_bridgeTable->setItem(row, 0, new QTableWidgetItem(b.hubName));
-            m_bridgeTable->setItem(row, 1, new QTableWidgetItem(b.deviceName));
-            m_bridgeTable->setItem(row, 2, new QTableWidgetItem(typeStr));
-            m_bridgeTable->setItem(row, 3, new QTableWidgetItem(statusStr));
-        }
-        updateControlStates();
-        m_statusLabel->setText(tr("Loaded %1 local bridge(s).").arg(bridges.size())); });
-
-    connect(m_client, &SoftEtherRpcClient::enumEthernetReceived,
-            this, [this](const QString &profileId, const QList<EthernetDevice> &devices)
+            m_bridgeTable->setRowCount(bridges.size());
+            for (int row = 0; row < bridges.size(); ++row)
             {
-        if (profileId != m_profile.id)
-            return;
+                const auto &b = bridges[row];
+                const QString typeStr = b.tapMode ? tr("Linux tap Device") : tr("Ethernet Bridge");
+                QString statusStr = tr("Offline");
+                if (b.online && b.active)
+                    statusStr = tr("Operating");
+                else if (b.online)
+                    statusStr = tr("Error / Inactive");
 
-        m_nicCombo->clear();
-        for (const auto &d : devices)
+                m_bridgeTable->setItem(row, 0, new QTableWidgetItem(b.hubName));
+                m_bridgeTable->setItem(row, 1, new QTableWidgetItem(b.deviceName));
+                m_bridgeTable->setItem(row, 2, new QTableWidgetItem(typeStr));
+                m_bridgeTable->setItem(row, 3, new QTableWidgetItem(statusStr));
+            }
+            updateControlStates();
+            m_statusLabel->setText(tr("Loaded %1 local bridge(s).").arg(bridges.size()));
+        });
+
+    connect(m_client, &SoftEtherRpcClient::enumEthernetReceived, this,
+        [this](const QString &profileId, const QList<EthernetDevice> &devices)
         {
-            const QString label = (!d.networkConnectionName.isEmpty() && d.networkConnectionName != d.deviceName)
-                                      ? QString("%1 (%2)").arg(d.deviceName, d.networkConnectionName)
-                                      : d.deviceName;
-            m_nicCombo->addItem(label, d.deviceName);
-        }
-        updateControlStates(); });
+            if (profileId != m_profile.id)
+                return;
 
-    connect(m_client, &SoftEtherRpcClient::localBridgeOperationSucceeded,
-            this, [this](const QString &profileId, const QString &message)
+            m_nicCombo->clear();
+            for (const auto &d : devices)
             {
-        if (profileId != m_profile.id)
-            return;
+                const QString label = (!d.networkConnectionName.isEmpty() && d.networkConnectionName != d.deviceName)
+                                          ? QString("%1 (%2)").arg(d.deviceName, d.networkConnectionName)
+                                          : d.deviceName;
+                m_nicCombo->addItem(label, d.deviceName);
+            }
+            updateControlStates();
+        });
 
-        m_statusLabel->setText(message);
-        m_tapEdit->clear();
-        m_client->fetchEnumLocalBridge(m_profile); });
+    connect(m_client, &SoftEtherRpcClient::localBridgeOperationSucceeded, this,
+        [this](const QString &profileId, const QString &message)
+        {
+            if (profileId != m_profile.id)
+                return;
+
+            m_statusLabel->setText(message);
+            m_tapEdit->clear();
+            m_client->fetchEnumLocalBridge(m_profile);
+        });
 
     updateControlStates();
     refreshAll();
 }
 
-// ============================================================================
-// Slots
-// ============================================================================
+// --- Slots ---
 
 void LocalBridgeDialog::refreshAll()
 {
