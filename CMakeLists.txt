@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(qvpnsmgr
-    VERSION 0.6.1
+    VERSION 0.7.0
     LANGUAGES CXX
 )
 
@@ -76,6 +76,10 @@ qt_add_executable(qvpnsmgr
     src/ui/ProtocolSettingsDialog.cpp
     src/ui/ServerCertAndDdnsDialog.h
     src/ui/ServerCertAndDdnsDialog.cpp
+)
+
+set_property(SOURCE src/main.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+    QVPNSMGR_VERSION="${PROJECT_VERSION}"
 )
 
 qt_add_resources(qvpnsmgr "icons"

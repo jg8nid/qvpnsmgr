@@ -5,8 +5,8 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>Apache-2.0</project_license>
   <name>qvpnsmgr</name>
-  <summary>Manage SoftEther VPN servers and virtual hubs</summary>
-  <summary xml:lang="ja">SoftEther VPN サーバーと仮想 HUB を管理</summary>
+  <summary>Manage SoftEther VPN servers</summary>
+  <summary xml:lang="ja">SoftEther VPN サーバー管理</summary>
   <description>
     <p>
       qvpnsmgr lets you manage multiple SoftEther VPN servers from your desktop.
@@ -32,6 +32,7 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.7.0" date="2026-12-13"/>
     <release version="0.6.1" date="2026-12-13"/>
     <release version="0.6.0" date="2026-12-13"/>
     <release version="0.5.0" date="2026-12-13"/>
