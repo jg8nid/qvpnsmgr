@@ -4,12 +4,12 @@
 
 It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin API** over HTTP/HTTPS, providing a native desktop management experience on Linux, macOS, and Windows with **complete administrative feature parity** alongside the Windows-only *SoftEther VPN Server Manager* (`vpnsmgr`)—leaving no core server or Virtual HUB management functions unimplemented.
 
-> **Current Version:** `0.6.0`<br>
+> **Current Version:** `0.6.1`<br>
 > **License:** Apache License 2.0
 
 ---
 
-## ✨ Features (v0.6.0)
+## ✨ Features (v0.6.1)
 
 `qvpnsmgr` implements the full administrative surface of SoftEther VPN Server's JSON-RPC Admin API, covering every server-wide and Virtual HUB configuration workflow without unimplemented placeholders.
 
@@ -61,15 +61,59 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 
 ## 🌐 Internationalization (i18n)
 
-`qvpnsmgr` is designed from the ground up with full Qt Linguist internationalization support:
+**You can add or update a language without rebuilding qvpnsmgr.** At startup, qvpnsmgr discovers external Qt translation files named `qvpnsmgr_<locale>.qm`, such as `qvpnsmgr_es.qm` (Spanish) or `qvpnsmgr_pt_BR.qm` (Brazilian Portuguese).
 
-* English is the source language. The Japanese, German and French catalogs are empty templates in this release.
-* The build generates external `.qm` files under `build/translations`. Installation places them under `share/qvpnsmgr/translations` by default.
-* Language preferences take effect after restart.
-* **Adding a New Language**:
-  1. Register the language in `I18N_TRANSLATED_LANGUAGES` and its catalog in `TS_FILES` in `CMakeLists.txt`.
-  2. Update translation strings using `lupdate` (`cmake --build build --target update_translations`) and translate them with **Qt Linguist**.
-  3. Rebuild the project to compile the catalogs with `lrelease`.
+English is the source language and the fallback for untranslated text. In v0.6.1, the Japanese, German and French catalogs are empty templates, so these languages may appear in the menu while the interface still displays English.
+
+### Install and select a language
+
+1. Copy the `.qm` file to one of the directories below. Create the directory if needed.
+2. Start or restart qvpnsmgr so it discovers the file.
+3. Choose the language under **Settings → Language** and restart qvpnsmgr to apply your choice. Select **System Default** to follow your operating system's locale.
+
+qvpnsmgr uses the first matching catalog in the following search order.
+
+| Location | Example |
+| --- | --- |
+| Current user's application data, under `translations/` | `~/.local/share/qvpnsmgr/translations/` on Linux by default |
+| System application data, under `translations/` | `/usr/local/share/qvpnsmgr/translations/` or `/usr/share/qvpnsmgr/translations/` on Linux |
+| `translations/` beside the executable | `build/translations/` when running `./build/qvpnsmgr` |
+
+Qt determines the application data directories through `QStandardPaths::AppDataLocation`. On Linux, you can test a translation for your account without administrator privileges. For example, run these commands from the directory containing `qvpnsmgr_es.qm`.
+
+```bash
+dest="${XDG_DATA_HOME:-$HOME/.local/share}/qvpnsmgr/translations"
+mkdir -p "$dest"
+cp qvpnsmgr_es.qm "$dest/"
+```
+
+### Create or update a translation
+
+Use the Qt 6 Linguist tools from the repository root. If the commands are missing from your `PATH`, use the tools in your Qt 6 installation's `bin` directory (for example, `/usr/lib/qt6/bin/` on Debian).
+
+1. Extract the English strings into an editable `.ts` catalog. Replace `es` in both the language code and filename with your target locale. Run the same command again to refresh an existing catalog.
+
+   ```bash
+   lupdate src -source-language en -target-language es -ts translations/qvpnsmgr_es.ts
+   ```
+
+   To refresh all catalogs registered in CMake, including RPC error messages and Virtual HUB option descriptions, run the following commands instead.
+
+   ```bash
+   cmake -S . -B build
+   cmake --build build --target update_translations
+   ```
+
+2. Open `translations/qvpnsmgr_es.ts` in **Qt Linguist**. Translate the strings, preserve placeholders such as `%1` and `%2`, mark completed entries as finished, and save the file.
+3. Compile the catalog into a `.qm` file, then follow the installation steps above.
+
+   ```bash
+   lrelease translations/qvpnsmgr_es.ts -qm qvpnsmgr_es.qm
+   ```
+
+### Contribute a translation
+
+Submit the editable `.ts` file in a pull request. For a new language, also add its locale to `I18N_TRANSLATED_LANGUAGES` and its `.ts` path to `TS_FILES` in `CMakeLists.txt`. This lets the standard build generate the `.qm` file in `build/translations/` and install it under `<prefix>/share/qvpnsmgr/translations/` by default. Leave generated `.qm` files out of the pull request.
 
 ---
 

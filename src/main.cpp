@@ -65,7 +65,7 @@ int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
     app.setApplicationName("qvpnsmgr");
-    app.setApplicationVersion("0.6.0");
+    app.setApplicationVersion("0.6.1");
 
     const QLocale targetLocale = resolveTargetLocale();
 

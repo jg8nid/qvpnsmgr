@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(qvpnsmgr
-    VERSION 0.6.0
+    VERSION 0.6.1
     LANGUAGES CXX
 )
 
@@ -43,6 +43,10 @@ qt_add_translations(qvpnsmgr
 # Application target and sources
 qt_add_executable(qvpnsmgr
     src/main.cpp
+
+    # Include translation tables in the source list scanned by lupdate.
+    src/SoftEtherErrorTable.h
+    src/SoftEtherHubOptionTable.h
 
     # Core layer
     src/core/ServerProfile.h
