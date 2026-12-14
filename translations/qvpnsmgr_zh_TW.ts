@@ -6826,4 +6826,15 @@ RX: %5 B | TX: %6 B</source>
         <translation>已刪除靜態路由條目。</translation>
     </message>
 </context>
+<context>
+    <name>PasswordEdit</name>
+    <message>
+        <source>Show password</source>
+        <translation>顯示密碼</translation>
+    </message>
+    <message>
+        <source>Hide password</source>
+        <translation>隱藏密碼</translation>
+    </message>
+</context>
 </TS>

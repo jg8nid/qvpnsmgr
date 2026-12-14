@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "MainWindow.h"
+#include "PasswordEdit.h"
 #include "RpcStatus.h"
 #include "core/PasswordStore.h"
 #include "ClusterAndSyslogDialog.h"
@@ -34,7 +35,7 @@
 #include <QHeaderView>
 #include <QIODevice>
 #include <QIcon>
-#include <QInputDialog>
+#include <QLabel>
 #include <QKeySequence>
 #include <QLineEdit>
 #include <QList>
@@ -966,7 +967,21 @@ void MainWindow::onConnectSelected()
                 label += "\n" + tr("Migration failed. The old plaintext password remains in the settings.");
             else if (mode == PasswordMode::Keychain)
                 label += "\n" + tr("Could not read the saved password.");
-            password = QInputDialog::getText(this, tr("Connect"), label, QLineEdit::Password, {}, &ok);
+            QDialog prompt(this);
+            prompt.setWindowTitle(tr("Connect"));
+            auto *layout = new QVBoxLayout(&prompt);
+            auto *message = new QLabel(label);
+            message->setTextFormat(Qt::PlainText);
+            layout->addWidget(message);
+            auto *edit = new PasswordEdit();
+            layout->addWidget(edit);
+            auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+            layout->addWidget(buttons);
+            connect(buttons, &QDialogButtonBox::accepted, &prompt, &QDialog::accept);
+            connect(buttons, &QDialogButtonBox::rejected, &prompt, &QDialog::reject);
+            ok = prompt.exec() == QDialog::Accepted;
+            if (ok)
+                password = edit->text();
         }
 
         m_passwordJobs.remove(id);
@@ -1061,8 +1076,7 @@ void MainWindow::onCreateHub()
     auto *hubNameEdit = new QLineEdit();
     hubNameEdit->setPlaceholderText(tr("e.g. VPN-HUB1"));
 
-    auto *hubPwEdit = new QLineEdit();
-    hubPwEdit->setEchoMode(QLineEdit::Password);
+    auto *hubPwEdit = new PasswordEdit();
     hubPwEdit->setPlaceholderText(tr("Leave blank for no HUB password"));
 
     auto *maxSessionSpin = new QSpinBox();
@@ -1285,10 +1299,8 @@ void MainWindow::editServerPassword(QString id, bool required)
     }
     auto *form = new QFormLayout();
 
-    auto *pw1 = new QLineEdit();
-    pw1->setEchoMode(QLineEdit::Password);
-    auto *pw2 = new QLineEdit();
-    pw2->setEchoMode(QLineEdit::Password);
+    auto *pw1 = new PasswordEdit();
+    auto *pw2 = new PasswordEdit();
 
     form->addRow(tr("New Password:"), pw1);
     form->addRow(tr("Confirm Password:"), pw2);

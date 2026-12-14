@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "ProfileDialog.h"
+#include "PasswordEdit.h"
 #include "core/PasswordStore.h"
 
 #include <QApplication>
@@ -52,8 +53,7 @@ ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
                                     profile.passwordMode == PasswordMode::None))
         m_passwordMode->setCurrentIndex(m_passwordMode->findData(int(profile.passwordMode)));
 
-    m_passwordEdit = new QLineEdit();
-    m_passwordEdit->setEchoMode(QLineEdit::Password);
+    m_passwordEdit = new PasswordEdit();
     const auto updatePasswordField = [this] {
         m_passwordEdit->setEnabled(m_passwordMode->currentData().toInt() == int(PasswordMode::Keychain));
     };

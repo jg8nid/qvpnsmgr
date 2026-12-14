@@ -6826,4 +6826,15 @@ Réception : %5 o · Envoi : %6 o</translation>
         <translation>Route statique supprimée.</translation>
     </message>
 </context>
+<context>
+    <name>PasswordEdit</name>
+    <message>
+        <source>Show password</source>
+        <translation>Afficher le mot de passe</translation>
+    </message>
+    <message>
+        <source>Hide password</source>
+        <translation>Masquer le mot de passe</translation>
+    </message>
+</context>
 </TS>

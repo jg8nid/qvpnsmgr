@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "ProtocolSettingsDialog.h"
+#include "PasswordEdit.h"
 #include "RpcStatus.h"
 
 #include <QAbstractItemView>
@@ -166,7 +167,7 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
     m_l2tpRawCheck = new QCheckBox(tr("Enable Raw L2TP without Encryption"));
     m_etherIpCheck = new QCheckBox(tr("Enable EtherIP / L2TPv3 over IPsec"));
 
-    m_ipsecSecretEdit = new QLineEdit();
+    m_ipsecSecretEdit = new PasswordEdit();
     m_ipsecSecretEdit->setPlaceholderText(tr("Pre-Shared Key (PSK), e.g. vpn"));
 
     m_defaultHubCombo = new QComboBox();

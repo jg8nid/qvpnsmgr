@@ -6818,4 +6818,15 @@ Alınan: %5 B · Gönderilen: %6 B</translation>
         <translation>Statik rota kaydı silindi.</translation>
     </message>
 </context>
+<context>
+    <name>PasswordEdit</name>
+    <message>
+        <source>Show password</source>
+        <translation>Parolayı göster</translation>
+    </message>
+    <message>
+        <source>Hide password</source>
+        <translation>Parolayı gizle</translation>
+    </message>
+</context>
 </TS>

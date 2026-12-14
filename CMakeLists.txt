@@ -84,6 +84,7 @@ qt_add_executable(qvpnsmgr
     src/ui/RpcStatus.h
     src/ui/MainWindow.h
     src/ui/MainWindow.cpp
+    src/ui/PasswordEdit.h
     src/ui/ProfileDialog.h
     src/ui/ProfileDialog.cpp
     src/ui/ProtocolSettingsDialog.h

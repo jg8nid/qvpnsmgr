@@ -6818,4 +6818,15 @@ Empfangen: %5 B · Gesendet: %6 B</translation>
         <translation>Statische Route gelöscht.</translation>
     </message>
 </context>
+<context>
+    <name>PasswordEdit</name>
+    <message>
+        <source>Show password</source>
+        <translation>Passwort anzeigen</translation>
+    </message>
+    <message>
+        <source>Hide password</source>
+        <translation>Passwort ausblenden</translation>
+    </message>
+</context>
 </TS>

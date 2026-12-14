@@ -6816,4 +6816,15 @@ RX: %5 B | TX: %6 B</source>
         <translation>静的経路を削除しました。</translation>
     </message>
 </context>
+<context>
+    <name>PasswordEdit</name>
+    <message>
+        <source>Show password</source>
+        <translation>パスワードを表示</translation>
+    </message>
+    <message>
+        <source>Hide password</source>
+        <translation>パスワードを隠す</translation>
+    </message>
+</context>
 </TS>

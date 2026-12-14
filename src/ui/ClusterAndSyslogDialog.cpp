@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "ClusterAndSyslogDialog.h"
+#include "PasswordEdit.h"
 #include "RpcStatus.h"
 
 #include <QAbstractItemView>
@@ -76,8 +77,7 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
     m_ctrlPortSpin->setValue(443);
     paramForm->addRow(tr("Controller TCP Port:"), m_ctrlPortSpin);
 
-    m_memberPassEdit = new QLineEdit(this);
-    m_memberPassEdit->setEchoMode(QLineEdit::Password);
+    m_memberPassEdit = new PasswordEdit(this);
     m_memberPassEdit->setPlaceholderText(tr("Shared cluster password (required when switching to Controller/Member)"));
     paramForm->addRow(tr("Cluster Shared Password:"), m_memberPassEdit);
 

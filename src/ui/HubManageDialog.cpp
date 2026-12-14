@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "HubManageDialog.h"
+#include "PasswordEdit.h"
 #include "RpcStatus.h"
 #include "CrlDialog.h"
 #include "SoftEtherHubOptionTable.h"
@@ -722,8 +723,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     m_radiusPortSpin = new QSpinBox();
     m_radiusPortSpin->setRange(1, 65535);
     m_radiusPortSpin->setValue(1812);
-    m_radiusSecretEdit = new QLineEdit();
-    m_radiusSecretEdit->setEchoMode(QLineEdit::Password);
+    m_radiusSecretEdit = new PasswordEdit();
     m_radiusSecretEdit->setPlaceholderText(tr("RADIUS Shared Secret"));
     m_radiusRetrySpin = new QSpinBox();
     m_radiusRetrySpin->setRange(100, 10000);
@@ -993,11 +993,9 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     hubPassLayout->addWidget(m_changeHubPassCheck);
 
     auto *hubPassForm = new QFormLayout();
-    m_hubPassEdit = new QLineEdit();
-    m_hubPassEdit->setEchoMode(QLineEdit::Password);
+    m_hubPassEdit = new PasswordEdit();
     m_hubPassEdit->setEnabled(false);
-    m_hubPassConfirmEdit = new QLineEdit();
-    m_hubPassConfirmEdit->setEchoMode(QLineEdit::Password);
+    m_hubPassConfirmEdit = new PasswordEdit();
     m_hubPassConfirmEdit->setEnabled(false);
 
     hubPassForm->addRow(tr("New Password:"), m_hubPassEdit);
@@ -1921,8 +1919,7 @@ void HubManageDialog::openUserEditor(bool isEdit, const UserDetail &existing)
     // Page 0: Password (authType == 1)
     auto *pwPage = new QWidget();
     auto *pwForm = new QFormLayout(pwPage);
-    auto *pwEdit = new QLineEdit();
-    pwEdit->setEchoMode(QLineEdit::Password);
+    auto *pwEdit = new PasswordEdit();
     pwEdit->setPlaceholderText(isEdit ? tr("(Leave blank to keep existing password)") : tr("Enter password"));
     pwForm->addRow(tr("Password:"), pwEdit);
     authStack->addWidget(pwPage);
@@ -1999,8 +1996,7 @@ void HubManageDialog::openUserEditor(bool isEdit, const UserDetail &existing)
             daysSpin->setRange(1, 36500);
             daysSpin->setValue(3650);
             daysSpin->setSuffix(tr(" days"));
-            auto *p12PassEdit = new QLineEdit();
-            p12PassEdit->setEchoMode(QLineEdit::Password);
+            auto *p12PassEdit = new PasswordEdit();
             p12PassEdit->setPlaceholderText(tr("Optional password for .p12 file"));
 
             gForm->addRow(tr("Common Name (CN):"), cnEdit);
@@ -3279,8 +3275,7 @@ void HubManageDialog::openLinkEditor(bool isEdit, const LinkDetail &initial)
         authCombo->setCurrentIndex(aIdx);
 
     auto *userEdit = new QLineEdit(initial.username);
-    auto *passEdit = new QLineEdit();
-    passEdit->setEchoMode(QLineEdit::Password);
+    auto *passEdit = new PasswordEdit();
     passEdit->setPlaceholderText(isEdit ? tr("(Leave blank to keep existing password)") : tr("Enter password"));
 
     auto *certRow = new QHBoxLayout();
@@ -3406,8 +3401,8 @@ void HubManageDialog::openLinkEditor(bool isEdit, const LinkDetail &initial)
     proxyPortSpin->setRange(1, 65535);
     proxyPortSpin->setValue(static_cast<int>(initial.proxyPort > 0 ? initial.proxyPort : 8080));
     auto *proxyUserEdit = new QLineEdit(initial.proxyUsername);
-    auto *proxyPassEdit = new QLineEdit(initial.proxyPassword);
-    proxyPassEdit->setEchoMode(QLineEdit::Password);
+    auto *proxyPassEdit = new PasswordEdit();
+    proxyPassEdit->setText(initial.proxyPassword);
 
     auto syncProxyFields = [&]()
     {
