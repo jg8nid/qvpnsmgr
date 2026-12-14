@@ -252,11 +252,11 @@ void SoftEtherRpcClient::callRpc(const ServerProfile &profile,
             const bool isMismatch = !profile.trustedCertSha256.isEmpty();
             if (m_certVerifyCallback && m_certVerifyCallback(profile, peerCert, currentFp, isMismatch))
             {
-                emit trustedFingerprintUpdated(profile.id, currentFp);
                 reply->ignoreSslErrors();
             }
         });
 
+    // Persist the fingerprint once, after the TLS handshake succeeds.
     connect(reply, &QNetworkReply::encrypted, this,
         [this, reply, profile]()
         {
@@ -264,12 +264,8 @@ void SoftEtherRpcClient::callRpc(const ServerProfile &profile,
             if (peerCert.isNull())
                 return;
 
-            const QString sha256 = QString::fromLatin1(
-                QCryptographicHash::hash(peerCert.toDer(), QCryptographicHash::Sha256)
-                    .toHex(':')
-                    .toUpper());
-
-            if (profile.trustedCertSha256 != sha256)
+            const QString sha256 = formatSha256(peerCert);
+            if (profile.trustedCertSha256.compare(sha256, Qt::CaseInsensitive) != 0)
                 emit trustedFingerprintUpdated(profile.id, sha256);
         });
 

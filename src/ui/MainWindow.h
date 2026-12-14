@@ -22,6 +22,7 @@
 struct ServerSessionState
 {
     bool connected = false;
+    bool certificateRejected = false;
     std::optional<ServerInfo> serverInfo;
     QList<HubSummary> hubs;
 };
@@ -78,6 +79,7 @@ private:
     // --- Core Client & State ---
     SoftEtherRpcClient *m_client = nullptr;
     QList<ServerProfile> m_profiles;
+    // An entry exists from the start of a connection attempt until failure or disconnect.
     QHash<QString, ServerSessionState> m_sessions;
 
     // --- Toolbar Actions ---

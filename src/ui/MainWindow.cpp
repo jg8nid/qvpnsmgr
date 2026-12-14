@@ -215,7 +215,7 @@ MainWindow::MainWindow(QWidget *parent)
             QMenu menu(this);
             if (!isConn)
             {
-                menu.addAction(tr("Connect"), this, &MainWindow::onConnectSelected);
+                menu.addAction(m_connectAction);
             }
             else
             {
@@ -353,6 +353,9 @@ MainWindow::MainWindow(QWidget *parent)
             const auto res = QMessageBox::warning(this, title, msg,
                                                   QMessageBox::Yes | QMessageBox::No,
                                                   isMismatch ? QMessageBox::No : QMessageBox::Yes);
+            auto session = m_sessions.find(profile.id);
+            if (res != QMessageBox::Yes && session != m_sessions.end() && !session->connected)
+                session->certificateRejected = true;
             return res == QMessageBox::Yes;
         });
 
@@ -395,9 +398,19 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_client, &SoftEtherRpcClient::serverInfoReceived, this,
         [this](const QString &profileId, const ServerInfo &info)
         {
-            auto &session      = m_sessions[profileId];
-            session.connected  = true;
-            session.serverInfo = info;
+            auto session = m_sessions.find(profileId);
+            if (session == m_sessions.end())
+                return;
+
+            // On initial connection, wait for certificate verification before starting
+            // another request. The profile now contains the accepted fingerprint.
+            if (!session->connected)
+            {
+                if (const auto *p = findProfileById(profileId))
+                    m_client->fetchEnumHub(*p);
+            }
+            session->connected  = true;
+            session->serverInfo = info;
 
             reloadProfileList();
             if (const auto *cur = currentProfile(); cur && cur->id == profileId)
@@ -411,9 +424,10 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_client, &SoftEtherRpcClient::enumHubReceived, this,
         [this](const QString &profileId, const QList<HubSummary> &hubs)
         {
-            auto &session     = m_sessions[profileId];
-            session.connected = true;
-            session.hubs      = hubs;
+            auto session = m_sessions.find(profileId);
+            if (session == m_sessions.end() || !session->connected)
+                return;
+            session->hubs = hubs;
 
             reloadProfileList();
             if (const auto *cur = currentProfile(); cur && cur->id == profileId)
@@ -427,12 +441,17 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_client, &SoftEtherRpcClient::rpcError, this,
         [this](const QString &profileId, const QString &method, const QString &err)
         {
-            // If initial connection failed before establishing session, keep it marked disconnected
-            if (!m_sessions.value(profileId).serverInfo.has_value())
+            if (!m_sessions.value(profileId).connected)
             {
-                m_sessions.remove(profileId);
+                const auto failed = m_sessions.take(profileId);
                 reloadProfileList();
                 updateActionStates();
+                // Declining the certificate already explains the handshake failure.
+                if (failed.certificateRejected)
+                {
+                    statusBar()->clearMessage();
+                    return;
+                }
             }
             statusBar()->showMessage(tr("Communication error occurred."), 5000);
             QMessageBox::critical(this, tr("RPC Error (%1)").arg(method), err);
@@ -593,7 +612,7 @@ void MainWindow::updateActionStates()
     const bool hubMode = hasSelection && !p->hubName.isEmpty();
     const bool hasHubSelected = !selectedHubName().isEmpty();
 
-    m_connectAction->setEnabled(hasSelection && !connected);
+    m_connectAction->setEnabled(hasSelection && !m_sessions.contains(p->id));
     m_disconnectAction->setEnabled(connected);
     m_refreshAction->setEnabled(connected);
 
@@ -678,10 +697,17 @@ void MainWindow::onConnectSelected()
     const auto *p = currentProfile();
     if (!p)
         return;
+    if (m_sessions.contains(p->id))
+    {
+        if (m_sessions.value(p->id).connected)
+            onRefresh();
+        return;
+    }
 
+    m_sessions.insert(p->id, ServerSessionState{});
+    updateActionStates();
     statusBar()->showMessage(tr("Connecting to %1...").arg(p->name));
     m_client->fetchServerInfo(*p);
-    m_client->fetchEnumHub(*p);
 }
 
 void MainWindow::onDisconnectSelected()
