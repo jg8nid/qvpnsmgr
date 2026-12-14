@@ -32,7 +32,7 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 * **Server X.509 Certificate, Dynamic DNS (DDNS) & VPN Azure**:
   * Inspect subject/issuer CN, validity dates, and SHA-256 fingerprint; export `.crt` files, import custom certificate/private key pairs, or regenerate self-signed certificates (`GetServerCert`, `SetServerCert`, `RegenerateServerCert`).
   * View assigned SoftEther DDNS FQDN, IPv4/IPv6 global status, and change the DDNS hostname (`GetDDnsClientStatus`, `ChangeDDnsClientHostname`).
-  * Manage VPN Azure Cloud Service relay settings and status on supported server editions (`GetAzureStatus`, `SetAzureStatus`).
+  * Enable or disable VPN Azure and check the relay connection on standalone VPN Servers with Dynamic DNS enabled, including Linux servers (`GetAzureStatus`, `SetAzureStatus`).
 * **Virtual Layer 3 Switches**: Create, delete, start, and stop Virtual L3 Switches, and manage virtual IP interfaces and static routing tables across multiple Virtual HUBs (`EnumL3Switch`, `AddL3Switch`, `DelL3Switch`, `StartL3Switch`, `StopL3Switch`, `EnumL3If`, `AddL3If`, `DelL3If`, `EnumL3Table`, `AddL3Table`, `DelL3Table`).
 * **VPN Clustering (Farm) Management**: Switch server cluster roles (Standalone / Cluster Controller / Cluster Member) and monitor cluster members and connection statuses (`GetFarmSetting`, `SetFarmSetting`, `GetFarmInfo`, `EnumFarmMember`, `GetFarmConnectionStatus`).
 * **Log Viewer & Syslog Forwarding**: Inspect and download server/security/packet log files directly (`EnumLogFile`, `ReadLogFile`) and configure server-wide Syslog forwarding (`GetSysLog`, `SetSysLog`).
@@ -175,6 +175,7 @@ sudo cmake --install build
    * Enter a specific Virtual HUB name to connect in **Virtual HUB Admin Mode**.
 3. **Verify Server Certificate**:
    On first connection to a server using a self-signed certificate, review the displayed SHA-256 fingerprint and click **Yes** to trust and pin it to your local profile.
+4. **Configure VPN Azure (optional)**. In Server Admin Mode, open **Cert, DDNS & VPN Azure...** and select **VPN Azure**. Toggle **Enable VPN Azure Cloud Service** and click **Apply**. Use **Refresh Status** to check the relay connection. The **Dynamic DNS** tab controls the hostname used for `<hostname>.vpnazure.net`.
 
 ---
 

@@ -244,7 +244,7 @@ MainWindow::MainWindow(QWidget *parent)
     auto *serverBtnLayout = new QGridLayout();
     m_localBridgeBtn = new QPushButton(tr("Local Bridge Settings..."));
     m_protocolBtn = new QPushButton(tr("VPN Protocol Settings..."));
-    m_certDdnsBtn = new QPushButton(tr("Cert && DDNS..."));
+    m_certDdnsBtn = new QPushButton(tr("Cert, DDNS && VPN Azure..."));
     m_configFileBtn = new QPushButton(tr("Config File..."));
     m_l3SwitchBtn = new QPushButton(tr("Layer 3 Switches..."));
     m_clusterSyslogBtn = new QPushButton(tr("Cluster / Syslog..."));

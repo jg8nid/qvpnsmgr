@@ -2707,7 +2707,7 @@ void SoftEtherRpcClient::fetchAzureStatus(const ServerProfile &profile)
         },
         [this, profileId](int code, const QString &) -> bool
         {
-            if (code == 33) // ERR_NOT_SUPPORTED (Linux / non-Windows VPN Server)
+            if (code == 33) // ERR_NOT_SUPPORTED for this server configuration
             {
                 emit azureNotSupported(profileId);
                 return true;

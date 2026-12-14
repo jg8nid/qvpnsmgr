@@ -13,7 +13,7 @@
 #include <QPushButton>
 #include <QSslCertificate>
 
-// Dialog for managing the server's TLS certificate and Dynamic DNS (DDNS) hostname.
+// Dialog for managing the server's TLS certificate, Dynamic DNS and VPN Azure.
 class ServerCertAndDdnsDialog : public QDialog
 {
     Q_OBJECT
@@ -36,6 +36,10 @@ private slots:
     void onApplyAzureSettings();
 
 private:
+    void refreshAzureStatus();
+    void showAzureUnavailable(const QString &message);
+    void updateAzureHostname();
+
     SoftEtherRpcClient *m_client = nullptr;
     ServerProfile m_profile;
     QSslCertificate m_currentCert;
@@ -60,4 +64,7 @@ private:
     QLabel *m_azureConnStatusLabel = nullptr;
     QLabel *m_azureHostLabel = nullptr;
     QPushButton *m_azureApplyBtn = nullptr;
+    QPushButton *m_azureRefreshBtn = nullptr;
+    bool m_azureEnabled = false;
+    QString m_ddnsHostName;
 };
