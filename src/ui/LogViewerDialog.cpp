@@ -39,7 +39,7 @@ LogViewerDialog::LogViewerDialog(SoftEtherRpcClient *client,
     m_fileTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_fileTable->setSelectionMode(QAbstractItemView::SingleSelection);
     m_fileTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    m_fileTable->horizontalHeader()->setStretchLastSection(true);
+    m_fileTable->horizontalHeader()->setSectionResizeMode(3, QHeaderView::Stretch);
     splitter->addWidget(m_fileTable);
 
     m_logPreview = new QPlainTextEdit(splitter);
@@ -100,7 +100,8 @@ LogViewerDialog::LogViewerDialog(SoftEtherRpcClient *client,
                 m_fileTable->setItem(r, 2, new QTableWidgetItem(QString::number(f.fileSize)));
                 m_fileTable->setItem(r, 3, new QTableWidgetItem(f.updatedTime));
             }
-            m_fileTable->resizeColumnsToContents();
+            for (int column = 0; column < 3; ++column)
+                m_fileTable->resizeColumnToContents(column);
             m_statusLabel->setText(tr("Found %1 log file(s).").arg(files.size()));
         });
 
