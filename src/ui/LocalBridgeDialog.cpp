@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "LocalBridgeDialog.h"
+#include "RpcStatus.h"
 
 #include <QAbstractItemView>
 #include <QFormLayout>
@@ -154,6 +155,8 @@ LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
             m_client->fetchEnumLocalBridge(m_profile);
         });
 
+    watchRpcStatus(m_client, m_profile.id, m_statusLabel,
+        {"EnumLocalBridge", "EnumEthernet", "AddLocalBridge", "DeleteLocalBridge"});
     updateControlStates();
     refreshAll();
 }

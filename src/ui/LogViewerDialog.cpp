@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "LogViewerDialog.h"
+#include "RpcStatus.h"
 
 #include <QAbstractItemView>
 #include <QByteArray>
@@ -106,6 +107,19 @@ LogViewerDialog::LogViewerDialog(SoftEtherRpcClient *client,
     connect(m_client, &SoftEtherRpcClient::logFileChunkReceived,
         this, &LogViewerDialog::handleLogFileChunk);
 
+    connect(m_client, &SoftEtherRpcClient::rpcError, this, [this](const RpcFailure &failure) {
+        if (failure.profileId != m_profile.id)
+            return;
+        if (failure.method == "ReadLogFile")
+        {
+            m_activeFilePath.clear();
+            m_downloadBuffer.clear();
+            m_saveAfterDownload = false;
+        }
+        else if (failure.method != "EnumLogFile")
+            return;
+        m_statusLabel->setText(rpcFailureSummary(failure));
+    });
     onRefreshList();
 }
 

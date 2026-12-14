@@ -4,7 +4,7 @@
 
 It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin API** over HTTP/HTTPS, providing a native desktop management experience on Linux, macOS, and Windows with **complete administrative feature parity** alongside the Windows-only *SoftEther VPN Server Manager* (`vpnsmgr`)—leaving no core server or Virtual HUB management functions unimplemented.
 
-> **Current Version:** `0.7.4`<br>
+> **Current Version:** `1.0.0-rc.1`<br>
 > **License:** Apache License 2.0
 
 ---
@@ -20,6 +20,7 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 * **Language settings**: Open **Language** on the main toolbar and restart the application after choosing a language.
 
 ### Server-Wide Administration
+* **Server capabilities** — qvpnsmgr queries `GetCaps` once per connection. For SoftEther 4.44, a disabled `b_suppport_push_route` flag also indicates restrictions on external and certificate authentication, source IP access control, full packet logging and Syslog. Custom builds may differ. Missing capability information leaves the corresponding controls available. Reconnect to refresh the capability information.
 * **Server Overview & Detailed Statistics**: View product edition, version/build info, cluster mode, hostname, host OS details, and real-time server-wide traffic/resource statistics (`GetServerInfo`, `GetServerStatus`).
 * **Administrator Password**: Change the server-level administrator password and update the system keychain for profiles using saved credentials (`SetServerPassword`).
 * **Local Bridge Management**: Create and delete local bridges between Virtual HUBs and physical/virtual NICs or Linux `tap` devices (`EnumLocalBridge`, `AddLocalBridge`, `DeleteLocalBridge`, `EnumEthernet`).
@@ -52,6 +53,7 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 * **Active Session Monitoring & Inspection**: Inspect active client/bridge sessions, view detailed session diagnostics (cipher suite, client product/version, TCP connection count, unicast/broadcast traffic counters), and forcefully disconnect sessions (`EnumSession`, `GetSessionStatus`, `DeleteSession`).
 * **MAC & IP Address Tables**: Inspect learned MAC address tables and tracked IP address tables, and delete individual entries (`EnumMacTable`, `DeleteMacTable`, `EnumIpTable`, `DeleteIpTable`).
 * **Authentication & CA Management**: Configure external RADIUS servers and manage trusted Root Certification Authorities (`.cer` / `.crt` / `.pem`) (`GetHubRadius`, `SetHubRadius`, `EnumCa`, `AddCa`, `DeleteCa`).
+* **Certificate revocation** — Open **Auth Settings → Certificate Revocation List (CRL)** in a Virtual HUB to add, edit or delete rules. Enter subject fields, serial number or fingerprints manually, or load one PEM or DER certificate. A rule rejects certificates matching all its populated fields. Leave unused fields blank.
 * **SecureNAT Configuration & Runtime Tables**: Enable or disable SecureNAT, configure Virtual Host IP/MAC, Virtual NAT, and Virtual DHCP Server parameters (including static push routes), and inspect active Virtual NAT sessions and Virtual DHCP leases (`GetSecureNatOption`, `SetSecureNatOption`, `EnableSecureNat`, `DisableSecureNat`, `GetSecureNatStatus`, `EnumNat`, `EnumDhcp`).
 * **Packet Filtering (Access Lists)**: Manage IPv4/IPv6 packet filtering rules, network latency/packet-loss simulation, and HTTP redirection (`EnumAccess`, `SetAccessList`).
 * **Cascade Connections**: Create, edit, toggle Online/Offline, and monitor Site-to-Site VPN links between Virtual HUBs (`EnumLink`, `CreateLink`, `GetLink`, `SetLink`, `DeleteLink`, `SetLinkOnline`, `SetLinkOffline`, `GetLinkStatus`).
@@ -63,11 +65,11 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 
 **You can add or update a language without rebuilding qvpnsmgr.** At startup, qvpnsmgr discovers external Qt translation files named `qvpnsmgr_<locale>.qm`, such as `qvpnsmgr_es.qm` (Spanish) or `qvpnsmgr_pt_BR.qm` (Brazilian Portuguese).
 
-English is the source language and the fallback for untranslated text. The Japanese catalog covers the main toolbar and language selection. The German and French catalogs are empty templates.
+English is the source language and the fallback for untranslated text. The **Language** menu lists the translation catalogs found at startup.
 
 ### Install and select a language
 
-1. Copy the `.qm` file to one of the directories below. Create the directory if needed.
+1. If the language is already listed, skip to step 3. Otherwise, copy its `.qm` file to one of the directories below. Create the directory if needed.
 2. Start or restart qvpnsmgr so it discovers the file.
 3. Open **Language** at the right end of the main toolbar and select a language. Choose **System Default** to follow your operating system's locale. Restart qvpnsmgr to apply your choice.
 
@@ -181,7 +183,8 @@ sudo cmake --install build
    * Enter a specific Virtual HUB name to connect in **Virtual HUB Admin Mode**.
 3. **Verify Server Certificate**:
    On first connection, qvpnsmgr saves a valid, trusted certificate's fingerprint automatically. For a self-signed or unverified certificate, verify the fingerprint before selecting **Yes**. If the certificate changes later, compare the saved and presented fingerprints and confirm the replacement with the server administrator. Selecting **No** stops the connection and keeps the previous fingerprint.
-4. **Configure VPN Azure (optional)**. In Server Admin Mode, open **Cert, DDNS & VPN Azure...** and select **VPN Azure**. Toggle **Enable VPN Azure Cloud Service** and click **Apply**. Use **Refresh Status** to check the relay connection. The **Dynamic DNS** tab controls the hostname used for `<hostname>.vpnazure.net`.
+4. **Set the administrator password if prompted**. In server administration mode, qvpnsmgr requires a password when the server accepts an empty one. Canceling disconnects you. A server with no password may accept any supplied password, so after successful authentication with a nonempty password, qvpnsmgr checks once whether an empty password also works. This may produce an authentication failure in the server log. Virtual HUB administration skips this check.
+5. **Configure VPN Azure (optional)**. In Server Admin Mode, open **Cert, DDNS & VPN Azure...** and select **VPN Azure**. Toggle **Enable VPN Azure Cloud Service** and click **Apply**. Use **Refresh Status** to check the relay connection. The **Dynamic DNS** tab controls the hostname used for `<hostname>.vpnazure.net`.
 
 ---
 

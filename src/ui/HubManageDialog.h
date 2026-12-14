@@ -24,6 +24,7 @@ public:
     explicit HubManageDialog(SoftEtherRpcClient *client,
                              const ServerProfile &profile,
                              const QString &hubName,
+                             const ServerCapabilities &caps,
                              QWidget *parent = nullptr);
 
 private slots:
@@ -112,11 +113,14 @@ private:
     void rebuildAccessTable();
     void openAccessItemEditor(bool isEdit);
     void openLinkEditor(bool isEdit, const LinkDetail &initial);
+    void watchEditorErrors(QDialog *dialog, const QString &operation,
+                           QLabel *status, const QList<QWidget *> &controls);
     void openHubOptionsDialog(bool isAdminOptions);
 
     SoftEtherRpcClient *m_client = nullptr;
     ServerProfile m_profile;
     QString m_hubName;
+    ServerCapabilities m_caps;
     QList<AccessListItem> m_accessList;
     QList<LinkSummary> m_links;
 

@@ -66,6 +66,16 @@ struct SecurityPolicy
 
 // --- Server & Virtual HUB Structures ---
 
+// Runtime hints only. Missing capabilities leave the operation available.
+struct ServerCapabilities
+{
+    bool enterpriseRestricted = false;
+    bool pushRoutesUnavailable = false;
+    bool radiusUnavailable = false;
+    bool sourceAclUnavailable = false;
+    bool syslogUnavailable = false;
+};
+
 struct ServerInfo
 {
     QString serverProductName;
@@ -318,6 +328,18 @@ struct HubRadiusConfig
     quint32 radiusPort = 1812;
     QString radiusSecret;
     quint32 radiusRetryInterval = 500; // Milliseconds
+};
+
+struct CrlSummary
+{
+    quint32 key;
+    QString description;
+};
+
+struct CrlEntry
+{
+    QString commonName, organization, unit, country, state, locality;
+    QByteArray serial, md5, sha1;
 };
 
 struct HubCaSummary

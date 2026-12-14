@@ -4,16 +4,19 @@
 #include "ProfileDialog.h"
 #include "core/PasswordStore.h"
 
+#include <QApplication>
 #include <QCheckBox>
+#include <QClipboard>
 #include <QDialogButtonBox>
 #include <QFile>
 #include <QFileDialog>
+#include <QFontDatabase>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QIODevice>
 #include <QMessageBox>
 #include <QPushButton>
-#include <QSizePolicy>
+#include <QShortcut>
 #include <QString>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -22,7 +25,6 @@ ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
     : QDialog(parent), m_profile(profile)
 {
     setWindowTitle(profile.name.isEmpty() ? tr("New Connection Setting") : tr("Edit Connection Setting"));
-    resize(460, 270);
 
     auto *mainLayout = new QVBoxLayout(this);
     auto *form = new QFormLayout();
@@ -61,22 +63,41 @@ ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
     m_hubEdit = new QLineEdit(m_profile.hubName);
     m_hubEdit->setPlaceholderText(tr("Leave blank for Server Admin Mode"));
 
-    // Display stored TOFU SHA-256 certificate fingerprint and allow resetting it
-    m_fingerprintLabel = new QLabel(
-        m_profile.trustedCertSha256.isEmpty()
-            ? tr("(Not registered - will prompt on first connection)")
-            : m_profile.trustedCertSha256);
-    m_fingerprintLabel->setWordWrap(true);
-    m_fingerprintLabel->setStyleSheet("font-family: monospace; font-size: 11px;");
-    m_fingerprintLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::MinimumExpanding);
+    const auto &fingerprint = m_profile.trustedCertSha256;
+    m_fingerprintLabel = new QLabel();
+    m_fingerprintLabel->setTextFormat(Qt::PlainText);
+    m_fingerprintLabel->setSizePolicy(QSizePolicy::MinimumExpanding, QSizePolicy::Minimum);
+    m_fingerprintLabel->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    if (fingerprint.isEmpty())
+    {
+        m_fingerprintLabel->setText(tr("(Not registered - will prompt on first connection)"));
+    }
+    else
+    {
+        // Keep the stored value intact. Only split the display at the middle colon.
+        QString display = fingerprint;
+        if (display.size() == 32 * 3 - 1 && display.at(16 * 3 - 1) == ':')
+            display[16 * 3 - 1] = '\n';
+        QFont fixed = font();
+        fixed.setFamilies(QFontDatabase::systemFont(QFontDatabase::FixedFont).families());
+        m_fingerprintLabel->setFont(fixed);
+        m_fingerprintLabel->setText(display);
+    }
 
+    auto *copyFpBtn = new QPushButton(QShortcut::tr("Copy"));
+    copyFpBtn->setEnabled(!fingerprint.isEmpty());
+    connect(copyFpBtn, &QPushButton::clicked, this, [this] {
+        QApplication::clipboard()->setText(m_profile.trustedCertSha256);
+    });
     auto *clearFpBtn = new QPushButton(tr("Clear Trusted Certificate"));
-    clearFpBtn->setEnabled(!m_profile.trustedCertSha256.isEmpty());
+    clearFpBtn->setEnabled(!fingerprint.isEmpty());
     connect(clearFpBtn, &QPushButton::clicked, this,
-        [this, clearFpBtn]()
+        [this, clearFpBtn, copyFpBtn]()
         {
             m_profile.trustedCertSha256.clear();
+            m_fingerprintLabel->setFont(font());
             m_fingerprintLabel->setText(tr("(Cleared - will prompt on next connection)"));
+            copyFpBtn->setEnabled(false);
             clearFpBtn->setEnabled(false);
         });
 
@@ -86,8 +107,13 @@ ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
     form->addRow(tr("Password storage:"), m_passwordMode);
     form->addRow(tr("Admin Password:"), m_passwordEdit);
     form->addRow(tr("Virtual HUB Name:"), m_hubEdit);
-    form->addRow(tr("Certificate SHA-256:"), m_fingerprintLabel);
-    form->addRow(QString(), clearFpBtn);
+    form->addRow(new QLabel(tr("Certificate SHA-256:")));
+    form->addRow(m_fingerprintLabel);
+    auto *fingerprintActions = new QHBoxLayout();
+    fingerprintActions->addWidget(copyFpBtn);
+    fingerprintActions->addWidget(clearFpBtn);
+    fingerprintActions->addStretch();
+    form->addRow(fingerprintActions);
 
     mainLayout->addLayout(form);
 
@@ -118,6 +144,7 @@ ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
     vpnFileRow->addStretch();
     mainLayout->addLayout(vpnFileRow);
     mainLayout->addWidget(buttons);
+    resize(sizeHint().expandedTo(QSize(460, 0)));
 }
 
 ServerProfile ProfileDialog::profile() const

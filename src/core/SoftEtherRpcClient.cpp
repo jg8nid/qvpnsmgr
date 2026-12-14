@@ -218,11 +218,47 @@ QString SoftEtherRpcClient::formatSha256(const QSslCertificate &cert)
     return parts.join(':');
 }
 
+// Only these method/code pairs represent a normal UI state. In particular,
+// permission errors and unsupported writes must not be reported as success.
+bool SoftEtherRpcClient::handleExpectedError(const RpcFailure &failure, const QString &account)
+{
+    constexpr int notSupported = 33;
+    constexpr int natNotRunning = 80;
+    constexpr int linkOffline = 61;
+    const auto &method = failure.method;
+    const auto &id = failure.profileId;
+    if (method == "GetLinkStatus" && failure.code == linkOffline)
+    {
+        emit linkStatusReceived(id, failure.hub, account,
+                                tr("Offline (Cascade connection is currently stopped)."));
+        return true;
+    }
+    if (method == "GetSecureNatStatus" && failure.code == natNotRunning)
+    {
+        emit secureNatStatusChanged(id, failure.hub, false, {});
+        return true;
+    }
+    if (failure.code != notSupported)
+        return false;
+
+    if (method == "GetDDnsClientStatus")
+        emit ddnsNotSupported(id);
+    else if (method == "GetSecureNATOption" || method == "GetSecureNatStatus")
+        emit secureNatNotSupported(id, failure.hub);
+    else if (method == "EnumCa")
+        emit hubCaNotSupported(id, failure.hub);
+    else if (method == "GetAzureStatus" || method == "SetAzureStatus")
+        emit azureNotSupported(id);
+    else
+        return false;
+    return true;
+}
+
 void SoftEtherRpcClient::callRpc(const ServerProfile &profile,
                                  const QString &method,
                                  const QJsonObject &params,
                                  std::function<void(const QJsonObject &result)> onSuccess,
-                                 std::function<bool(int code, const QString &message)> onError)
+                                 std::function<void()> onUnauthorized)
 {
     QUrl url;
     url.setScheme("https");
@@ -231,8 +267,11 @@ void SoftEtherRpcClient::callRpc(const ServerProfile &profile,
     url.setPath("/api");
 
     QNetworkRequest req(url);
+    req.setTransferTimeout(method == "GetCaps" ? 5000 : 60000);
     req.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-    req.setRawHeader("X-VPNADMIN-PASSWORD", profile.adminPassword.toUtf8());
+    // A null QByteArray removes the header. SoftEther requires it even when empty.
+    req.setRawHeader("X-VPNADMIN-PASSWORD", profile.adminPassword.isEmpty()
+                     ? QByteArray("") : profile.adminPassword.toUtf8());
 
     if (!profile.hubName.isEmpty())
     {
@@ -307,53 +346,100 @@ void SoftEtherRpcClient::callRpc(const ServerProfile &profile,
                 reply->abort();
         });
 
+    QString hub = params.value("HubName_Ex_str").toString();
+    if (hub.isEmpty())
+        hub = params.value("RpcHubName_str").toString();
+    if (hub.isEmpty())
+        hub = params.value("HubName_str").toString();
+    const QString account = params.value("AccountName_utf").toString();
     connect(reply, &QNetworkReply::finished, this,
-        [this, reply, profileId, connection, method, onSuccess, onError]()
+        [this, reply, profileId, connection, method, hub, account, onSuccess, onUnauthorized]()
         {
             reply->deleteLater();
             if (m_connections.value(profileId) != connection)
                 return;
+
+            if (onUnauthorized && reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 401)
+            {
+                onUnauthorized();
+                return;
+            }
+            RpcFailure failure{profileId, method, hub, {}, std::nullopt};
             if (reply->error() != QNetworkReply::NoError)
             {
-                emit rpcError(profileId, method, tr("HTTP/Network Error: %1").arg(reply->errorString()));
+                failure.message = tr("HTTP/Network Error: %1").arg(reply->errorString());
+                emit rpcError(failure);
                 return;
             }
 
-            const QByteArray raw = reply->readAll();
-            QJsonParseError parseErr;
-            const QJsonDocument doc = QJsonDocument::fromJson(raw, &parseErr);
-            if (parseErr.error != QJsonParseError::NoError || !doc.isObject())
+            QJsonParseError parseError;
+            const auto doc = QJsonDocument::fromJson(reply->readAll(), &parseError);
+            const auto root = doc.object();
+            const auto error = root.value("error").toObject();
+            const auto result = root.value("result");
+            if (parseError.error != QJsonParseError::NoError)
+                failure.message = tr("JSON Parse Error: %1").arg(parseError.errorString());
+            else if (error.value("code").isDouble())
             {
-                emit rpcError(profileId, method, tr("JSON Parse Error: %1").arg(parseErr.errorString()));
-                return;
+                const int code = error.value("code").toInt();
+                failure.code = code;
+                if (handleExpectedError(failure, account))
+                    return;
+                const auto text = translateSoftEtherError(code, error.value("message").toString());
+                failure.message = tr("RPC Error (%1): %2").arg(code).arg(text);
             }
-
-            const QJsonObject root = doc.object();
-            if (root.contains("error") && root["error"].isObject())
+            else if (!root.contains("error") && result.isObject())
             {
-                const QJsonObject errObj = root["error"].toObject();
-                const int code           = errObj["code"].toInt();
-                const QString msg        = errObj["message"].toString();
-                if (onError && onError(code, msg))
-                {
-                    return; // Handled silently by caller
-                }
-                const QString translatedMsg = translateSoftEtherError(code, msg);
-                emit rpcError(profileId, method, tr("RPC Error (%1): %2").arg(code).arg(translatedMsg));
+                onSuccess(result.toObject());
                 return;
             }
+            else
+                failure.message = tr("Invalid JSON-RPC response.");
 
-            onSuccess(root["result"].toObject());
+            emit rpcError(failure);
         });
 }
 
 // --- Server Information & Virtual HUB Management ---
 
-void SoftEtherRpcClient::fetchServerInfo(const ServerProfile &profile)
+void SoftEtherRpcClient::fetchCapabilities(const ServerProfile &profile, quint32 version)
+{
+    callRpc(profile, "GetCaps", {}, [this, id = profile.id, version](const QJsonObject &result) {
+        QHash<QString, bool> flags;
+        const auto list = result.value("CapsList").toArray();
+        for (const auto &item : list)
+        {
+            const auto object = item.toObject();
+            const auto name = object.value("CapsName_str").toString();
+            const int value = object.value("CapsValue_u32").toInt(-1);
+            if (!name.isEmpty() && (value == 0 || value == 1))
+                flags.insert(name, value == 1);
+        }
+        // OutRpcCapsList also publishes individual caps_<name> integers.
+        const auto unavailable = [&](const QString &name) {
+            const int value = result.value("caps_" + name + "_u32").toInt(-1);
+            return flags.contains(name) ? !flags.value(name) : value == 0;
+        };
+
+        ServerCapabilities caps;
+        // SoftEther 4.44 uses the same restriction switch for all six features.
+        // The three p's in "suppport" are part of the wire format.
+        const bool noPush = unavailable("b_suppport_push_route");
+        caps.enterpriseRestricted = version == 444 && noPush;
+        caps.pushRoutesUnavailable = noPush || unavailable("b_suppport_push_route_config");
+        caps.radiusUnavailable = caps.enterpriseRestricted || unavailable("b_support_radius");
+        caps.sourceAclUnavailable = caps.enterpriseRestricted || unavailable("b_support_ac");
+        caps.syslogUnavailable = caps.enterpriseRestricted || unavailable("b_support_syslog");
+        emit capabilitiesReceived(id, caps);
+    });
+}
+
+void SoftEtherRpcClient::fetchServerInfo(const ServerProfile &profile, bool initialConnection)
 {
     const QString profileId = profile.id;
+    const bool checkPassword = initialConnection && profile.hubName.isEmpty();
     callRpc(profile, "GetServerInfo", QJsonObject{},
-        [this, profileId](const QJsonObject &res)
+        [this, profileId, profile, checkPassword](const QJsonObject &res)
         {
             ServerInfo info;
             info.serverProductName     = res["ServerProductName_str"].toString();
@@ -366,7 +452,24 @@ void SoftEtherRpcClient::fetchServerInfo(const ServerProfile &profile)
             info.osSystemName          = res["OsSystemName_str"].toString();
             info.osProductName         = res["OsProductName_str"].toString();
             info.osVersion             = res["OsVersion_str"].toString();
-            emit serverInfoReceived(profileId, info);
+            if (!checkPassword)
+            {
+                emit serverInfoReceived(profileId, info);
+                return;
+            }
+            if (profile.adminPassword.isEmpty())
+            {
+                emit serverPasswordRequired(profileId);
+                return;
+            }
+
+            // An unconfigured server accepts any password. Only check after
+            // successful authentication, and only an HTTP 401 confirms protection.
+            ServerProfile empty = profile;
+            empty.adminPassword.clear();
+            callRpc(empty, "GetServerInfo", {},
+                [this, profileId](const QJsonObject &) { emit serverPasswordRequired(profileId); },
+                [this, profileId, info] { emit serverInfoReceived(profileId, info); });
         });
 }
 
@@ -1077,15 +1180,6 @@ void SoftEtherRpcClient::fetchDDnsStatus(const ServerProfile &profile)
             st.errStrIPv4 = res["ErrStr_IPv4_utf"].toString();
             st.errStrIPv6 = res["ErrStr_IPv6_utf"].toString();
             emit ddnsStatusReceived(profileId, st);
-        },
-        [this, profileId](int code, const QString &) -> bool
-        {
-            if (code == 33) // ERR_NOT_SUPPORTED (DDNS disabled on server)
-            {
-                emit ddnsNotSupported(profileId);
-                return true;
-            }
-            return false;
         });
 }
 
@@ -1197,15 +1291,6 @@ void SoftEtherRpcClient::fetchEnumHubCa(const ServerProfile &profile, const QStr
                 list.append(ca);
             }
             emit enumHubCaReceived(profileId, hubName, list);
-        },
-        [this, profileId, hubName](int code, const QString &) -> bool
-        {
-            if (code == 33) // ERR_NOT_SUPPORTED (e.g. cluster member)
-            {
-                emit hubCaNotSupported(profileId, hubName);
-                return true;
-            }
-            return false;
         });
 }
 
@@ -1295,15 +1380,6 @@ void SoftEtherRpcClient::fetchSecureNatOption(const ServerProfile &profile, cons
             opt.applyDhcpPushRoutes = res["ApplyDhcpPushRoutes_bool"].toBool();
 
             emit secureNatOptionReceived(profileId, hubName, opt);
-        },
-        [this, profileId, hubName](int code, const QString &) -> bool
-        {
-            if (code == 38 || code == 33) // ERR_INVALID_PARAMETER / ERR_NOT_SUPPORTED
-            {
-                emit secureNatNotSupported(profileId, hubName);
-                return true;
-            }
-            return false;
         });
 }
 
@@ -1313,7 +1389,7 @@ void SoftEtherRpcClient::fetchSecureNatStatus(const ServerProfile &profile, cons
     QJsonObject params;
     params["HubName_str"] = hubName;
 
-    // Query GetHubStatus first because GetSecureNatStatus succeeds even when SecureNAT is disabled.
+    // Avoid querying runtime counters when SecureNAT is disabled.
     callRpc(
         profile,
         "GetHubStatus",
@@ -1347,17 +1423,7 @@ void SoftEtherRpcClient::fetchSecureNatStatus(const ServerProfile &profile, cons
                                                 .arg(res["NumTcpSessions_u32"].toInteger())
                                                 .arg(res["NumUdpSessions_u32"].toInteger());
                     emit secureNatStatusChanged(profileId, hubName, true, summary);
-                },
-                [this, profileId, hubName](int, const QString &) -> bool
-                {
-                    emit secureNatStatusChanged(profileId, hubName, true, tr("Active"));
-                    return true;
                 });
-        },
-        [this, profileId, hubName](int, const QString &) -> bool
-        {
-            emit secureNatStatusChanged(profileId, hubName, false, QString());
-            return true;
         });
 }
 
@@ -1393,8 +1459,9 @@ void SoftEtherRpcClient::saveSecureNatOption(const ServerProfile &profile,
     params["DhcpDnsServerAddress_ip"] = opt.dhcpDnsServerAddress;
     params["DhcpDnsServerAddress2_ip"] = opt.dhcpDnsServerAddress2;
     params["DhcpDomainName_str"] = opt.dhcpDomainName;
-    params["DhcpPushRoutes_str"] = opt.dhcpPushRoutes;
-    params["ApplyDhcpPushRoutes_bool"] = true;
+    if (opt.applyDhcpPushRoutes)
+        params["DhcpPushRoutes_str"] = opt.dhcpPushRoutes;
+    params["ApplyDhcpPushRoutes_bool"] = opt.applyDhcpPushRoutes;
 
     callRpc(profile, "SetSecureNATOption", params,
         [this, profileId, hubName](const QJsonObject &)
@@ -1884,16 +1951,6 @@ void SoftEtherRpcClient::fetchLinkStatus(const ServerProfile &profile,
                 summary = tr("Online (Connecting / Retrying... Session Status: %1)").arg(st);
             }
             emit linkStatusReceived(profileId, hubName, accountName, summary);
-        },
-        [this, profileId, hubName, accountName](int code, const QString &) -> bool
-        {
-            if (code == 61) // ERR_LINK_IS_OFFLINE
-            {
-                emit linkStatusReceived(profileId, hubName, accountName,
-                                        tr("Offline (Cascade connection is currently stopped)."));
-                return true;
-            }
-            return false;
         });
 }
 
@@ -2743,15 +2800,6 @@ void SoftEtherRpcClient::fetchAzureStatus(const ServerProfile &profile)
             st.isEnabled = res.value(QStringLiteral("IsEnabled_bool")).toBool();
             st.isConnected = res.value(QStringLiteral("IsConnected_bool")).toBool();
             emit azureStatusReceived(profileId, st);
-        },
-        [this, profileId](int code, const QString &) -> bool
-        {
-            if (code == 33) // ERR_NOT_SUPPORTED for this server configuration
-            {
-                emit azureNotSupported(profileId);
-                return true;
-            }
-            return false;
         });
 }
 
@@ -2768,14 +2816,71 @@ void SoftEtherRpcClient::saveAzureStatus(const ServerProfile &profile, bool enab
         [this, profileId, enabled](const QJsonObject &)
         {
             emit azureStatusSaved(profileId, enabled);
-        },
-        [this, profileId](int code, const QString &) -> bool
-        {
-            if (code == 33) // ERR_NOT_SUPPORTED
-            {
-                emit azureNotSupported(profileId);
-                return true;
-            }
-            return false;
         });
+}
+
+// --- Virtual HUB certificate revocation rules ---
+
+void SoftEtherRpcClient::fetchCrlList(const ServerProfile &profile, const QString &hub)
+{
+    callRpc(profile, "EnumCrl", {{"HubName_str", hub}}, [this, id = profile.id, hub](const QJsonObject &res) {
+        QList<CrlSummary> entries;
+        const auto list = res["CRLList"].toArray();
+        for (const auto &item : list)
+        {
+            const auto obj = item.toObject();
+            entries.append(CrlSummary{quint32(obj["Key_u32"].toInteger()), obj["CrlInfo_utf"].toString()});
+        }
+        emit crlListReceived(id, hub, entries);
+    });
+}
+
+void SoftEtherRpcClient::fetchCrl(const ServerProfile &profile, const QString &hub, quint32 key)
+{
+    callRpc(profile, "GetCrl", {{"HubName_str", hub}, {"Key_u32", qint64(key)}},
+        [this, id = profile.id, hub, key](const QJsonObject &res) {
+            CrlEntry entry;
+            entry.commonName = res["CommonName_utf"].toString();
+            entry.organization = res["Organization_utf"].toString();
+            entry.unit = res["Unit_utf"].toString();
+            entry.country = res["Country_utf"].toString();
+            entry.state = res["State_utf"].toString();
+            entry.locality = res["Local_utf"].toString();
+            entry.serial = QByteArray::fromBase64(res["Serial_bin"].toString().toLatin1());
+            entry.md5 = QByteArray::fromBase64(res["DigestMD5_bin"].toString().toLatin1());
+            entry.sha1 = QByteArray::fromBase64(res["DigestSHA1_bin"].toString().toLatin1());
+            emit crlReceived(id, hub, key, entry);
+        });
+}
+
+void SoftEtherRpcClient::saveCrl(const ServerProfile &profile, const QString &hub,
+                                 const CrlEntry &entry, std::optional<quint32> key)
+{
+    QJsonObject params{{"HubName_str", hub}};
+    if (key)
+        params["Key_u32"] = qint64(*key);
+
+    // Omit unset conditions. An empty binary value is not a match criterion.
+    const auto add = [&params](const QString &name, const QString &value) {
+        if (!value.isEmpty())
+            params[name] = value;
+    };
+    add("CommonName_utf", entry.commonName);
+    add("Organization_utf", entry.organization);
+    add("Unit_utf", entry.unit);
+    add("Country_utf", entry.country);
+    add("State_utf", entry.state);
+    add("Local_utf", entry.locality);
+    add("Serial_bin", QString::fromLatin1(entry.serial.toBase64()));
+    add("DigestMD5_bin", QString::fromLatin1(entry.md5.toBase64()));
+    add("DigestSHA1_bin", QString::fromLatin1(entry.sha1.toBase64()));
+
+    callRpc(profile, key ? "SetCrl" : "AddCrl", params,
+        [this, id = profile.id, hub](const QJsonObject &) { emit crlChanged(id, hub); });
+}
+
+void SoftEtherRpcClient::deleteCrl(const ServerProfile &profile, const QString &hub, quint32 key)
+{
+    callRpc(profile, "DelCrl", {{"HubName_str", hub}, {"Key_u32", qint64(key)}},
+        [this, id = profile.id, hub](const QJsonObject &) { emit crlChanged(id, hub); });
 }

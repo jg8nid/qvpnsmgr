@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "MainWindow.h"
+#include "RpcStatus.h"
 #include "core/PasswordStore.h"
 #include "ClusterAndSyslogDialog.h"
 #include "ConfigFileDialog.h"
@@ -44,6 +45,7 @@
 #include <QPixmap>
 #include <QPlainTextEdit>
 #include <QRegularExpression>
+#include <QResizeEvent>
 #include <QSet>
 #include <QSettings>
 #include <QSizePolicy>
@@ -383,6 +385,9 @@ MainWindow::MainWindow(QWidget *parent)
             }
         });
 
+    connect(m_client, &SoftEtherRpcClient::serverPasswordRequired, this,
+        [this](const QString &id) { editServerPassword(id, true); });
+
     connect(m_client, &SoftEtherRpcClient::serverPasswordChanged, this,
         &MainWindow::passwordChanged);
 
@@ -408,7 +413,10 @@ MainWindow::MainWindow(QWidget *parent)
             if (!session->connected)
             {
                 if (const auto *p = findProfileById(profileId))
+                {
+                    m_client->fetchCapabilities(*p, info.serverVerInt);
                     m_client->fetchEnumHub(*p);
+                }
             }
             session->connected  = true;
             session->serverInfo = info;
@@ -420,6 +428,16 @@ MainWindow::MainWindow(QWidget *parent)
                 statusBar()->showMessage(tr("Server information retrieved."), 3000);
             }
             updateActionStates();
+        });
+
+    connect(m_client, &SoftEtherRpcClient::capabilitiesReceived, this,
+        [this](const QString &id, const ServerCapabilities &caps) {
+            auto session = m_sessions.find(id);
+            if (session != m_sessions.end() && session->connected)
+            {
+                session->capabilities = caps;
+                updateActionStates();
+            }
         });
 
     connect(m_client, &SoftEtherRpcClient::enumHubReceived, this,
@@ -440,14 +458,14 @@ MainWindow::MainWindow(QWidget *parent)
         });
 
     connect(m_client, &SoftEtherRpcClient::rpcError, this,
-        [this](const QString &profileId, const QString &method, const QString &err)
+        [this](const RpcFailure &failure)
         {
-            const auto session = m_sessions.value(profileId);
+            const auto session = m_sessions.value(failure.profileId);
             if (!session.connected || session.certificateRejected)
             {
-                m_client->closeConnection(profileId);
-                m_sessions.remove(profileId);
-                if (auto *p = findProfileById(profileId))
+                m_client->closeConnection(failure.profileId);
+                m_sessions.remove(failure.profileId);
+                if (auto *p = findProfileById(failure.profileId))
                     p->adminPassword.clear();
                 reloadProfileList();
                 renderSelectedServerView();
@@ -459,8 +477,15 @@ MainWindow::MainWindow(QWidget *parent)
                     return;
                 }
             }
-            statusBar()->showMessage(tr("Communication error occurred."), 5000);
-            QMessageBox::critical(this, tr("RPC Error (%1)").arg(method), err);
+            else if (failure.method == "GetCaps")
+            {
+                // Optional probe. A missing API must not block otherwise valid RPCs.
+                m_sessions[failure.profileId].capabilities = ServerCapabilities{};
+                updateActionStates();
+                statusBar()->showMessage(tr("Server capabilities unavailable. Restrictions will be checked on use."), 5000);
+                return;
+            }
+            showRpcFailure(failure);
         });
 
     connect(m_client, &SoftEtherRpcClient::serverStatusReceived,
@@ -473,6 +498,36 @@ MainWindow::MainWindow(QWidget *parent)
         m_profileList->setCurrentRow(0);
     }
     updateActionStates();
+}
+
+// Keep one non-blocking notification for concurrent failures. In particular,
+// a HUB refresh can fail many requests before the first alert is dismissed.
+void MainWindow::showRpcFailure(const RpcFailure &failure)
+{
+    const auto *profile = findProfileById(failure.profileId);
+    QString target = profile ? profile->name : failure.profileId;
+    if (!failure.hub.isEmpty())
+        target += " / " + failure.hub;
+    const QString detail = tr("%1 — %2\n%3").arg(target, failure.method, failure.message);
+    statusBar()->showMessage(rpcFailureSummary(failure), 5000);
+
+    if (!m_errorBox || !m_errorBox->isVisible())
+    {
+        m_errorDetails = {detail};
+        m_errorBox = new QMessageBox(QMessageBox::Critical, tr("Request failed"), {},
+                                      QMessageBox::Ok, this);
+        m_errorBox->setAttribute(Qt::WA_DeleteOnClose);
+        m_errorBox->setTextFormat(Qt::PlainText);
+        m_errorBox->setText(detail);
+        m_errorBox->setWindowModality(Qt::ApplicationModal);
+        m_errorBox->show();
+    }
+    else if (!m_errorDetails.contains(detail))
+    {
+        m_errorDetails.append(detail);
+        m_errorBox->setInformativeText(tr("%1 requests failed. See details.").arg(m_errorDetails.size()));
+        m_errorBox->setDetailedText(m_errorDetails.join("\n\n"));
+    }
 }
 
 void MainWindow::showAbout()
@@ -692,7 +747,8 @@ void MainWindow::updateActionStates()
     m_disconnectAction->setEnabled(connected);
     m_refreshAction->setEnabled(connected);
 
-    m_manageHubBtn->setEnabled(connected && hasHubSelected);
+    const bool capsReady = connected && m_sessions.value(p->id).capabilities.has_value();
+    m_manageHubBtn->setEnabled(capsReady && hasHubSelected);
     m_createHubBtn->setEnabled(connected && !hubMode);
     m_toggleOnlineBtn->setEnabled(connected && hasHubSelected);
     m_exportVpnBtn->setEnabled(connected && hasHubSelected);
@@ -705,7 +761,7 @@ void MainWindow::updateActionStates()
     m_configFileBtn->setEnabled(connected && !hubMode);
 
     m_l3SwitchBtn->setEnabled(connected && !hubMode);
-    m_clusterSyslogBtn->setEnabled(connected && !hubMode);
+    m_clusterSyslogBtn->setEnabled(capsReady && !hubMode);
     m_serverStatusBtn->setEnabled(connected);
     m_logViewerBtn->setEnabled(connected && !hubMode);
 }
@@ -737,7 +793,9 @@ void MainWindow::passwordChanged(const QString &id, const QString &password)
     p->passwordMode = password.isEmpty() ? PasswordMode::None : PasswordMode::Prompt;
     ProfileStore::saveAll(m_profiles);
     m_client->fetchServerInfo(*p);
-    m_client->fetchEnumHub(*p);
+    // During setup the initial serverInfoReceived handler loads the HUBs.
+    if (m_sessions.value(id).connected)
+        m_client->fetchEnumHub(*p);
 
     if (!password.isEmpty() && previous != PasswordMode::Prompt && PasswordStore::supported())
     {
@@ -922,7 +980,7 @@ void MainWindow::onConnectSelected()
         m_sessions.insert(id, ServerSessionState{});
         updateActionStates();
         statusBar()->showMessage(tr("Connecting to %1...").arg(name));
-        m_client->fetchServerInfo(*profile);
+        m_client->fetchServerInfo(*profile, true);
     };
 
     if (mode == PasswordMode::Keychain)
@@ -1084,7 +1142,10 @@ void MainWindow::onManageHub()
     if (hubName.isEmpty())
         return;
 
-    HubManageDialog dlg(m_client, *p, hubName, this);
+    const auto caps = m_sessions.value(p->id).capabilities;
+    if (!caps)
+        return;
+    HubManageDialog dlg(m_client, *p, hubName, *caps, this);
     dlg.exec();
 
     // The user may have rejected a certificate change while the dialog was open.
@@ -1162,14 +1223,66 @@ void MainWindow::onExportHubVpnFile()
 void MainWindow::onChangeServerPassword()
 {
     const auto *p = currentProfile();
-    if (!p || !m_sessions.value(p->id).connected)
+    if (p && m_sessions.value(p->id).connected)
+        editServerPassword(p->id, false);
+}
+
+void MainWindow::editServerPassword(QString id, bool required)
+{
+    auto *profile = findProfileById(id);
+    if (!profile || !profile->hubName.isEmpty() || !m_sessions.contains(id))
         return;
 
     QDialog dlg(this);
-    dlg.setWindowTitle(tr("Change Server Admin Password"));
-    dlg.resize(380, 150);
+    dlg.setWindowTitle(required ? tr("Set Server Admin Password") : tr("Change Server Admin Password"));
+    // The minimum height of a wrapped QLabel normally only reserves one line.
+    // Recalculate it from the actual width, including after a text change.
+    class PasswordMessage final : public QLabel
+    {
+    public:
+        PasswordMessage()
+        {
+            setTextFormat(Qt::PlainText);
+            setWordWrap(true);
+            setMargin(2);
+            setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
+        }
 
+        void setMessage(const QString &message)
+        {
+            setText(message);
+            updateMessageHeight();
+        }
+
+    protected:
+        void resizeEvent(QResizeEvent *event) override
+        {
+            QLabel::resizeEvent(event);
+            if (event->size().width() != event->oldSize().width())
+                updateMessageHeight();
+        }
+
+    private:
+        void updateMessageHeight()
+        {
+            setMinimumHeight(0);
+            if (!text().isEmpty())
+                setMinimumHeight(heightForWidth(width()));
+        }
+    };
+
+    dlg.setMinimumWidth(430);
     auto *layout = new QVBoxLayout(&dlg);
+    if (required)
+    {
+        // Use empty credentials for setup so a concurrent change cannot be overwritten.
+        profile->adminPassword.clear();
+        auto *notice = new PasswordMessage;
+        notice->setMessage(tr("No administrator password is set for %1 (%2:%3). "
+                                    "Set a password to continue. Cancel to disconnect.")
+                                      .arg(profile->name, profile->host).arg(profile->port));
+        layout->addWidget(notice);
+    }
     auto *form = new QFormLayout();
 
     auto *pw1 = new QLineEdit();
@@ -1182,30 +1295,49 @@ void MainWindow::onChangeServerPassword()
     layout->addLayout(form);
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    auto *feedback = new PasswordMessage;
+    layout->addWidget(feedback);
+    auto validate = [=, this] {
+        const auto password = pw1->text();
+        QString error;
+        if (password.trimmed() != password || password.contains(QChar::Null) ||
+            password.contains('\r') || password.contains('\n') || password.toUtf8().size() > 255)
+            error = tr("Use at most 255 UTF-8 bytes, without leading or trailing whitespace or line breaks.");
+        else if (!pw2->text().isEmpty() && password != pw2->text())
+            error = tr("The confirmation password does not match.");
+        feedback->setMessage(error);
+        buttons->button(QDialogButtonBox::Ok)->setEnabled(error.isEmpty() &&
+            (!required || !password.isEmpty()) && password == pw2->text());
+    };
+    connect(pw1, &QLineEdit::textChanged, &dlg, validate);
+    connect(pw2, &QLineEdit::textChanged, &dlg, validate);
+    validate();
     connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
     layout->addWidget(buttons);
 
-    if (dlg.exec() != QDialog::Accepted)
-        return;
-
-    if (pw1->text() != pw2->text())
+    if (dlg.exec() != QDialog::Accepted || (required && pw1->text().isEmpty()))
     {
-        QMessageBox::warning(this, tr("Input Error"), tr("The confirmation password does not match."));
-        return;
-    }
-
-    if (pw1->text().isEmpty())
-    {
-        if (QMessageBox::warning(this, tr("Warning"),
-                                 tr("Are you sure you want to set an empty password?\nThis is not recommended for security."),
-                                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+        if (required)
         {
-            return;
+            m_client->closeConnection(id);
+            m_sessions.remove(id);
+            statusBar()->clearMessage();
+            renderSelectedServerView();
+            updateActionStates();
         }
+        return;
     }
 
-    m_client->setServerPassword(*p, pw1->text());
+    if (pw1->text().isEmpty() &&
+        QMessageBox::warning(this, tr("Warning"),
+            tr("Are you sure you want to set an empty password?\nThis is not recommended for security."),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+        return;
+
+    profile = findProfileById(id);
+    if (profile && m_sessions.contains(id))
+        m_client->setServerPassword(*profile, pw1->text());
 }
 
 void MainWindow::onLocalBridgeSettings()
@@ -1271,7 +1403,10 @@ void MainWindow::onClusterAndSyslogSettings()
     const ServerProfile *prof = currentProfile();
     if (!prof || !m_sessions.value(prof->id).connected)
         return;
-    ClusterAndSyslogDialog dlg(m_client, *prof, this);
+    const auto caps = m_sessions.value(prof->id).capabilities;
+    if (!caps)
+        return;
+    ClusterAndSyslogDialog dlg(m_client, *prof, *caps, this);
     dlg.exec();
 }
 

@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "ServerCertAndDdnsDialog.h"
+#include "RpcStatus.h"
 
 #include <QByteArray>
 #include <QCryptographicHash>
@@ -128,12 +129,18 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
 
     auto *azureBox = new QGroupBox(tr("VPN Azure Settings"));
     auto *azureForm = new QFormLayout(azureBox);
+    azureForm->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
 
     m_azureEnableCheck = new QCheckBox(tr("Enable VPN Azure Cloud Service"));
     m_azureEnableCheck->setEnabled(false);
 
     m_azureConnStatusLabel = new QLabel(tr("Loading..."));
     m_azureConnStatusLabel->setWordWrap(true);
+    // Keep height-for-width when the server replaces the short loading text.
+    auto statusPolicy = m_azureConnStatusLabel->sizePolicy();
+    statusPolicy.setHorizontalPolicy(QSizePolicy::Expanding);
+    statusPolicy.setVerticalPolicy(QSizePolicy::Minimum);
+    m_azureConnStatusLabel->setSizePolicy(statusPolicy);
     m_azureHostLabel = new QLabel("-");
     m_azureHostLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
 
@@ -331,18 +338,20 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
         });
 
     connect(m_client, &SoftEtherRpcClient::rpcError, this,
-        [this](const QString &profileId, const QString &method, const QString &)
+        [this](const RpcFailure &failure)
         {
-            if (profileId != m_profile.id)
+            if (failure.profileId != m_profile.id)
                 return;
 
-            if (method == "GetDDnsClientStatus")
+            if (failure.method.contains("ServerCert") || failure.method.contains("DDns"))
+                m_statusLabel->setText(rpcFailureSummary(failure));
+            if (failure.method == "GetDDnsClientStatus")
             {
                 m_ddnsHostName.clear();
                 updateAzureHostname();
                 return;
             }
-            if (method != "GetAzureStatus" && method != "SetAzureStatus")
+            if (failure.method != "GetAzureStatus" && failure.method != "SetAzureStatus")
                 return;
 
             showAzureUnavailable(tr("Status unknown. Refresh to try again."));

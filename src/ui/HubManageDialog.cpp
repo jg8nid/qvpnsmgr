@@ -2,6 +2,8 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "HubManageDialog.h"
+#include "RpcStatus.h"
+#include "CrlDialog.h"
 #include "SoftEtherHubOptionTable.h"
 
 #include <memory>
@@ -32,6 +34,7 @@
 #include <QSpinBox>
 #include <QSslCertificate>
 #include <QStackedWidget>
+#include <QStandardItemModel>
 #include <QString>
 #include <QStringList>
 #include <QTabWidget>
@@ -48,6 +51,20 @@
 
 namespace
 {
+    // Keep existing selections visible when the server cannot apply them.
+    void disableChoice(QComboBox *combo, int value, const QString &reason)
+    {
+        auto *model = qobject_cast<QStandardItemModel *>(combo->model());
+        if (model)
+        {
+            if (auto *item = model->item(combo->findData(value)))
+            {
+                item->setToolTip(reason);
+                item->setEnabled(false);
+            }
+        }
+    }
+
     QString authTypeLabel(quint32 authType)
     {
         switch (authType)
@@ -465,8 +482,9 @@ namespace
 HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
                                  const ServerProfile &profile,
                                  const QString &hubName,
+                                 const ServerCapabilities &caps,
                                  QWidget *parent)
-    : QDialog(parent), m_client(client), m_profile(profile), m_hubName(hubName)
+    : QDialog(parent), m_client(client), m_profile(profile), m_hubName(hubName), m_caps(caps)
 {
     setWindowTitle(tr("Manage Virtual HUB - %1 (%2)").arg(m_hubName, m_profile.name));
     resize(840, 520);
@@ -734,6 +752,11 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             m_radiusSecretEdit->setEnabled(checked);
             m_radiusRetrySpin->setEnabled(checked);
         });
+    if (caps.radiusUnavailable)
+    {
+        radiusBox->setToolTip(tr("RADIUS authentication is unavailable on this server."));
+        radiusBox->setEnabled(false);
+    }
     authLayout->addWidget(radiusBox);
 
     auto *caBox = new QGroupBox(tr("Trusted Root CA Certificates (for Signed Certificate Auth)"));
@@ -747,6 +770,12 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     caBtnRow->addWidget(m_addCaBtn);
     caBtnRow->addWidget(m_deleteCaBtn);
     caBtnRow->addStretch();
+    auto *crlButton = new QPushButton(tr("Certificate Revocation List (CRL)..."));
+    caBtnRow->addWidget(crlButton);
+    connect(crlButton, &QPushButton::clicked, this, [this] {
+        CrlDialog dialog(m_client, m_profile, m_hubName, this);
+        dialog.exec();
+    });
     caLayout->addLayout(caBtnRow);
 
     m_caTable = new QTableWidget(0, 3);
@@ -809,11 +838,20 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         m_pktLogItemCombos[i]->addItem(tr("None"), 0);
         m_pktLogItemCombos[i]->addItem(tr("Header only"), 1);
         m_pktLogItemCombos[i]->addItem(tr("Full packet"), 2);
+        if (caps.enterpriseRestricted)
+            disableChoice(m_pktLogItemCombos[i], 2, tr("This server omits packet details and payloads."));
         pktForm->addRow(pktLabels.at(i) + QStringLiteral(":"), m_pktLogItemCombos[i]);
+    }
+    if (caps.enterpriseRestricted)
+    {
+        const auto reason = tr("This server omits packet details and payloads.");
+        pktGroup->setToolTip(reason);
+        pktForm->addRow(new QLabel(reason));
     }
     logLayout->addWidget(pktGroup);
 
     m_saveHubLogBtn = new QPushButton(tr("Save Log Settings"), this);
+    m_saveHubLogBtn->setEnabled(false);
     logLayout->addWidget(m_saveHubLogBtn, 0, Qt::AlignRight);
     logLayout->addStretch();
     addMultiRowTab(1, logTab, tr("Log Settings"));
@@ -909,6 +947,11 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     m_snatDhcpDomainEdit = new QLineEdit();
     m_snatDhcpDomainEdit->setPlaceholderText(tr("Optional"));
     m_snatDhcpRoutesEdit = new QLineEdit();
+    if (caps.pushRoutesUnavailable)
+    {
+        m_snatDhcpRoutesEdit->setEnabled(false);
+        m_snatDhcpRoutesEdit->setToolTip(tr("DHCP route distribution is unavailable on this server."));
+    }
     m_snatDhcpRoutesEdit->setPlaceholderText(tr("e.g. 192.168.10.0/255.255.255.0/192.168.30.1"));
 
     dhcpForm->addRow(tr("Start IP Address:"), m_snatDhcpStartEdit);
@@ -1049,6 +1092,11 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     connect(m_acTable, &QTableWidget::itemDoubleClicked, this, &HubManageDialog::onEditAcItem);
     acLayout->addWidget(m_acTable);
 
+    if (caps.sourceAclUnavailable)
+    {
+        acTab->setToolTip(tr("Source IP access control is unavailable on this server."));
+        acTab->setEnabled(false);
+    }
     addMultiRowTab(1, acTab, tr("Source IP ACL"));
 
     // --- Tab 11: Packet Filtering (Access List) ---
@@ -1550,6 +1598,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (pid != m_profile.id || hub != m_hubName)
                 return;
+            m_saveHubLogBtn->setEnabled(true);
             m_saveSecLogCheck->setChecked(cfg.saveSecurityLog);
             int sIdx = m_secLogSwitchCombo->findData(static_cast<int>(cfg.securityLogSwitchType));
             if (sIdx >= 0)
@@ -1640,6 +1689,17 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     connect(m_client, &SoftEtherRpcClient::hubStatusReceived,
         this, &HubManageDialog::showHubStatus);
 
+    connect(m_client, &SoftEtherRpcClient::rpcError, this, [this](const RpcFailure &failure) {
+        if (failure.profileId != m_profile.id || failure.hub != m_hubName)
+            return;
+        m_statusLabel->setText(rpcFailureSummary(failure));
+        if (failure.method == "GetHubStatus" || failure.method == "GetSecureNatStatus")
+        {
+            m_snatStateLabel->setText(tr("Status unknown. Refresh to try again."));
+            m_enableSnatBtn->setEnabled(false);
+            m_disableSnatBtn->setEnabled(false);
+        }
+    });
     updateButtonStates();
     refreshAll();
 }
@@ -1831,6 +1891,15 @@ void HubManageDialog::openUserEditor(bool isEdit, const UserDetail &existing)
     authCombo->addItem(tr("Root (Signed) Certificate Authentication"), 3);
     authCombo->addItem(tr("RADIUS Authentication"), 4);
     authCombo->addItem(tr("NT Domain Authentication"), 5);
+    const QString authReason = tr("This authentication method is unavailable on this server.");
+    if (m_caps.enterpriseRestricted)
+    {
+        for (int type : {2, 3, 4, 5})
+            disableChoice(authCombo, type, authReason);
+        authCombo->setToolTip(tr("Only password and anonymous authentication are available on this server."));
+    }
+    else if (m_caps.radiusUnavailable)
+        disableChoice(authCombo, 4, authReason);
 
     form->addRow(tr("User Name:"), nameEdit);
     form->addRow(tr("Full Name:"), realnameEdit);
@@ -2069,6 +2138,18 @@ void HubManageDialog::openUserEditor(bool isEdit, const UserDetail &existing)
     layout->addWidget(subTabs);
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    // A restricted account may already exist. Never silently change its method.
+    const auto updateAuthAvailability = [this, authCombo, authStack, buttons, authReason] {
+        const int type = authCombo->currentData().toInt();
+        const bool blocked = (m_caps.enterpriseRestricted && type >= 2) ||
+                             (m_caps.radiusUnavailable && type == 4);
+        authStack->setEnabled(!blocked);
+        auto *ok = buttons->button(QDialogButtonBox::Ok);
+        ok->setEnabled(!blocked);
+        ok->setToolTip(blocked ? authReason : QString());
+    };
+    connect(authCombo, &QComboBox::currentIndexChanged, &dlg, updateAuthAvailability);
+    updateAuthAvailability();
     connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
     layout->addWidget(buttons);
@@ -2391,7 +2472,9 @@ void HubManageDialog::onSaveSecureNatOption()
     opt.dhcpDnsServerAddress = m_snatDhcpDns1Edit->text().trimmed();
     opt.dhcpDnsServerAddress2 = m_snatDhcpDns2Edit->text().trimmed();
     opt.dhcpDomainName = m_snatDhcpDomainEdit->text().trimmed();
-    opt.dhcpPushRoutes = m_snatDhcpRoutesEdit->text().trimmed();
+    opt.applyDhcpPushRoutes = !m_caps.pushRoutesUnavailable;
+    if (opt.applyDhcpPushRoutes)
+        opt.dhcpPushRoutes = m_snatDhcpRoutesEdit->text().trimmed();
 
     m_statusLabel->setText(tr("Saving SecureNAT settings..."));
     m_client->saveSecureNatOption(m_profile, m_hubName, opt);
@@ -3488,6 +3571,25 @@ void HubManageDialog::onEditHubAdminOptions()
     openHubOptionsDialog(true);
 }
 
+// A failed load must leave saving disabled. A failed write keeps edits for retry.
+void HubManageDialog::watchEditorErrors(QDialog *dialog, const QString &operation,
+                                         QLabel *status, const QList<QWidget *> &controls)
+{
+    connect(m_client, &SoftEtherRpcClient::rpcError, dialog,
+        [this, operation, status, controls](const RpcFailure &failure) {
+            if (failure.profileId != m_profile.id || failure.hub != m_hubName)
+                return;
+            if (failure.method == "Get" + operation)
+                status->setText(tr("Load failed. Close and reopen to retry."));
+            else if (failure.method == "Set" + operation)
+            {
+                for (auto *control : controls)
+                    control->setEnabled(true);
+                status->setText(tr("Save failed. Your changes are still here."));
+            }
+        });
+}
+
 void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
 {
     auto *dlg = new QDialog(this);
@@ -3536,9 +3638,18 @@ void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
     bottomRow->addWidget(cancelBtn);
     layout->addLayout(bottomRow);
 
+    watchEditorErrors(dlg, isAdminOptions ? "HubAdminOptions" : "HubExtOptions",
+                      statusLbl, {table, saveBtn});
     auto itemsPtr = std::make_shared<QList<HubAdminOptionItem>>();
 
     table->setWordWrap(true);
+    table->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    table->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    connect(table->horizontalHeader(), &QHeaderView::sectionResized, table,
+        [table](int column, int, int) {
+            if (column == 2)
+                table->resizeRowsToContents();
+        }, Qt::QueuedConnection);
 
     auto populateTable = [table, itemsPtr, dlg]()
     {
@@ -3564,8 +3675,6 @@ void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
             table->setItem(row, 2, descItem);
         }
     };
-
-    table->resizeRowsToContents();
 
     connect(filterEdit, &QLineEdit::textChanged, dlg,
         [table](const QString &text)
@@ -3646,6 +3755,7 @@ void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
             }
 
             saveBtn->setEnabled(false);
+            table->setEnabled(false);
             statusLbl->setText(tr("Saving options..."));
             if (isAdminOptions)
                 m_client->saveHubAdminOptions(m_profile, m_hubName, updated);
@@ -3702,6 +3812,7 @@ void HubManageDialog::onEditHubMsg()
     bottomRow->addWidget(cancelBtn);
     layout->addLayout(bottomRow);
 
+    watchEditorErrors(dlg, "HubMsg", statusLbl, {msgEdit, clearBtn, saveBtn});
     connect(m_client, &SoftEtherRpcClient::hubMsgReceived, dlg,
         [this, msgEdit, clearBtn, saveBtn, statusLbl](const QString &profileId,
                                                       const QString &hub,

@@ -88,7 +88,8 @@ void installAppTranslator(QApplication &app, QTranslator &appTranslator, const Q
 
     for (const QString &dir : searchDirs)
     {
-        if (appTranslator.load(locale, "qvpnsmgr", "_", dir))
+        // A valid but empty catalog must not hide translations in later directories.
+        if (appTranslator.load(locale, "qvpnsmgr", "_", dir) && !appTranslator.isEmpty())
         {
             app.installTranslator(&appTranslator);
             break;

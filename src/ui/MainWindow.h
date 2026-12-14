@@ -14,10 +14,13 @@
 #include <QList>
 #include <QListWidget>
 #include <QMainWindow>
+#include <QPointer>
 #include <QPushButton>
 #include <QSet>
 #include <QString>
 #include <QTableWidget>
+
+class QMessageBox;
 
 // Runtime connection state and cached server metadata per profile.
 struct ServerSessionState
@@ -25,6 +28,7 @@ struct ServerSessionState
     bool connected = false;
     bool certificateRejected = false;
     std::optional<ServerInfo> serverInfo;
+    std::optional<ServerCapabilities> capabilities;
     QList<HubSummary> hubs;
 };
 
@@ -67,11 +71,13 @@ private slots:
     void onLogViewer();
 
 private:
+    void showRpcFailure(const RpcFailure &failure);
     void showAbout();
     static void showLicense(QWidget *parent, const QString &path);
     void showServerStatus(const QString &profileId, const ServerStatusInfo &st);
     void saveProfile(ServerProfile profile);
     void removePassword(const QString &id);
+    void editServerPassword(QString id, bool required);
     void passwordChanged(const QString &id, const QString &password);
     void reloadProfileList();
     int currentProfileIndex() const;
@@ -86,6 +92,8 @@ private:
     SoftEtherRpcClient *m_client = nullptr;
     QList<ServerProfile> m_profiles;
     QSet<QString> m_passwordJobs;
+    QPointer<QMessageBox> m_errorBox;
+    QStringList m_errorDetails;
     // An entry exists from the start of a connection attempt until failure or disconnect.
     QHash<QString, ServerSessionState> m_sessions;
 

@@ -7,6 +7,7 @@
 #include "SoftEtherTypes.h"
 
 #include <functional>
+#include <optional>
 #include <utility>
 
 #include <QHash>
@@ -14,6 +15,16 @@
 #include <QObject>
 #include <QSslCertificate>
 #include <QString>
+
+// Only routing metadata crosses the UI boundary. Never retain the request payload.
+struct RpcFailure
+{
+    QString profileId;
+    QString method;
+    QString hub;
+    QString message;
+    std::optional<int> code; // SoftEther code, absent for transport or malformed replies
+};
 
 // Asynchronous JSON-RPC 2.0 client for SoftEther VPN Server (4.44+) management API.
 // Authenticates via X-VPNADMIN-PASSWORD and verifies TLS certificates using TOFU SHA-256 pinning.
@@ -33,7 +44,8 @@ public:
     void closeConnection(const QString &profileId);
 
     // --- Server Information & Virtual HUB Management ---
-    void fetchServerInfo(const ServerProfile &profile);
+    void fetchCapabilities(const ServerProfile &profile, quint32 version);
+    void fetchServerInfo(const ServerProfile &profile, bool initialConnection = false);
     void fetchEnumHub(const ServerProfile &profile);
     void setServerPassword(const ServerProfile &profile, const QString &newPlainPassword);
     void createHub(const ServerProfile &profile,
@@ -97,6 +109,12 @@ public:
     // --- Virtual HUB RADIUS & Trusted Root CA Management ---
     void fetchHubRadius(const ServerProfile &profile, const QString &hubName);
     void saveHubRadius(const ServerProfile &profile, const QString &hubName, const HubRadiusConfig &cfg);
+    void fetchCrlList(const ServerProfile &profile, const QString &hub);
+    void fetchCrl(const ServerProfile &profile, const QString &hub, quint32 key);
+    void saveCrl(const ServerProfile &profile, const QString &hub, const CrlEntry &entry,
+                 std::optional<quint32> key = std::nullopt);
+    void deleteCrl(const ServerProfile &profile, const QString &hub, quint32 key);
+
     void fetchEnumHubCa(const ServerProfile &profile, const QString &hubName);
     void addHubCa(const ServerProfile &profile, const QString &hubName, const QByteArray &certDer);
     void deleteHubCa(const ServerProfile &profile, const QString &hubName, quint32 key);
@@ -184,11 +202,13 @@ public:
 signals:
     // --- General & Transport Signals ---
     void trustedFingerprintUpdated(const QString &profileId, const QString &newSha256);
-    void rpcError(const QString &profileId, const QString &method, const QString &errorMessage);
+    void rpcError(const RpcFailure &failure);
 
     // --- Server & Virtual HUB Signals ---
+    void capabilitiesReceived(const QString &profileId, const ServerCapabilities &caps);
     void serverInfoReceived(const QString &profileId, const ServerInfo &info);
     void enumHubReceived(const QString &profileId, const QList<HubSummary> &hubs);
+    void serverPasswordRequired(const QString &profileId);
     void serverPasswordChanged(const QString &profileId, const QString &newPassword);
     void hubOperationSucceeded(const QString &profileId, const QString &message);
 
@@ -240,6 +260,10 @@ signals:
     // --- RADIUS & Trusted Root CA Signals ---
     void hubRadiusReceived(const QString &profileId, const QString &hubName, const HubRadiusConfig &cfg);
     void hubRadiusSaved(const QString &profileId, const QString &hubName);
+
+    void crlListReceived(const QString &profileId, const QString &hub, const QList<CrlSummary> &entries);
+    void crlReceived(const QString &profileId, const QString &hub, quint32 key, const CrlEntry &entry);
+    void crlChanged(const QString &profileId, const QString &hub);
 
     void enumHubCaReceived(const QString &profileId, const QString &hubName, const QList<HubCaSummary> &caList);
     void hubCaNotSupported(const QString &profileId, const QString &hubName);
@@ -326,7 +350,8 @@ private:
                  const QString &method,
                  const QJsonObject &params,
                  std::function<void(const QJsonObject &result)> onSuccess,
-                 std::function<bool(int code, const QString &message)> onError = nullptr);
+                 std::function<void()> onUnauthorized = {});
+    bool handleExpectedError(const RpcFailure &failure, const QString &account);
 
     struct ProfileConnection;
     QHash<QString, ProfileConnection *> m_connections;

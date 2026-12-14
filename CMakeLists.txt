@@ -4,9 +4,11 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(qvpnsmgr
-    VERSION 0.7.4
+    VERSION 1.0.0
     LANGUAGES CXX
 )
+
+set(QVPNSMGR_VERSION_SUFFIX "-rc.1")
 
 # C++20 standard, FHS path variables, and Qt MOC configuration
 set(CMAKE_CXX_STANDARD 20)
@@ -26,13 +28,14 @@ endif()
 # Internationalization setup (.qm output under <build>/translations)
 qt_standard_project_setup(
     I18N_SOURCE_LANGUAGE en
-    I18N_TRANSLATED_LANGUAGES ja de fr
+    I18N_TRANSLATED_LANGUAGES ja de fr tr_TR zh_CN
 )
 
 set(TS_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_ja.ts"
     "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_de.ts"
-    "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_fr.ts"
+    "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_tr.ts"
+    "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_zh_CN.ts"
 )
 
 set_source_files_properties(${TS_FILES}
@@ -66,6 +69,8 @@ qt_add_executable(qvpnsmgr
     src/ui/ClusterAndSyslogDialog.cpp
     src/ui/ConfigFileDialog.h
     src/ui/ConfigFileDialog.cpp
+    src/ui/CrlDialog.h
+    src/ui/CrlDialog.cpp
     src/ui/HubManageDialog.h
     src/ui/HubManageDialog.cpp
     src/ui/L3SwitchDialog.h
@@ -74,6 +79,7 @@ qt_add_executable(qvpnsmgr
     src/ui/LocalBridgeDialog.cpp
     src/ui/LogViewerDialog.h
     src/ui/LogViewerDialog.cpp
+    src/ui/RpcStatus.h
     src/ui/MainWindow.h
     src/ui/MainWindow.cpp
     src/ui/ProfileDialog.h
@@ -84,8 +90,8 @@ qt_add_executable(qvpnsmgr
     src/ui/ServerCertAndDdnsDialog.cpp
 )
 
-set_property(SOURCE src/main.cpp APPEND PROPERTY COMPILE_DEFINITIONS
-    QVPNSMGR_VERSION="${PROJECT_VERSION}"
+target_compile_definitions(qvpnsmgr PRIVATE
+    QVPNSMGR_VERSION="${PROJECT_VERSION}${QVPNSMGR_VERSION_SUFFIX}"
 )
 
 qt_add_resources(qvpnsmgr "icons"

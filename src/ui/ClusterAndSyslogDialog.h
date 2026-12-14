@@ -24,6 +24,7 @@ class ClusterAndSyslogDialog : public QDialog
 public:
     explicit ClusterAndSyslogDialog(SoftEtherRpcClient *client,
                                     const ServerProfile &profile,
+                                    const ServerCapabilities &caps,
                                     QWidget *parent = nullptr);
 
 private slots:

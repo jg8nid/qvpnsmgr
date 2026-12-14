@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "L3SwitchDialog.h"
+#include "RpcStatus.h"
 
 #include <QAbstractItemView>
 #include <QDialogButtonBox>
@@ -269,16 +270,9 @@ L3SwitchDialog::L3SwitchDialog(SoftEtherRpcClient *client,
                 m_client->fetchEnumL3Table(m_profile, swName);
         });
 
-    connect(m_client, &SoftEtherRpcClient::rpcError, this,
-        [this](const QString &pid, const QString &method, const QString &err)
-        {
-            if (pid != m_profile.id)
-                return;
-            if (method.contains(QStringLiteral("L3")))
-            {
-                m_statusLabel->setText(tr("Error (%1): %2").arg(method, err));
-            }
-        });
+    watchRpcStatus(m_client, m_profile.id, m_statusLabel,
+        {"EnumL3Switch", "AddL3Switch", "DelL3Switch", "StartL3Switch", "StopL3Switch", "EnumL3If",
+         "AddL3If", "DelL3If", "EnumL3Table", "AddL3Table", "DelL3Table"});
 
     updateButtonStates();
     refreshSwitches();

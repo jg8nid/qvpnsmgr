@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "ProtocolSettingsDialog.h"
+#include "RpcStatus.h"
 
 #include <QAbstractItemView>
 #include <QByteArray>
@@ -439,6 +440,11 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
         });
 
     updateControlStates();
+    watchRpcStatus(m_client, m_profile.id, m_statusLabel,
+        {"GetOpenVpnSstpConfig", "SetOpenVpnSstpConfig", "MakeOpenVpnConfigFile", "GetIPsecServices",
+         "SetIPsecServices", "EnumListener", "CreateListener", "DeleteListener",
+         "EnableListener", "GetSpecialListener", "SetSpecialListener", "GetServerCipher",
+         "SetServerCipher"});
     m_client->fetchEnumListener(m_profile);
     m_client->fetchOpenVpnSstpConfig(m_profile);
     m_client->fetchIPsecServices(m_profile);

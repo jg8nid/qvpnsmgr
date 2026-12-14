@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "ClusterAndSyslogDialog.h"
+#include "RpcStatus.h"
 
 #include <QAbstractItemView>
 #include <QDialogButtonBox>
@@ -21,6 +22,7 @@
 
 ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
                                                const ServerProfile &profile,
+                                               const ServerCapabilities &caps,
                                                QWidget *parent)
     : QDialog(parent)
     , m_client(client)
@@ -126,6 +128,11 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
     m_saveSyslogBtn = new QPushButton(tr("Save Syslog Settings"), this);
     syslogForm->addRow(QString(), m_saveSyslogBtn);
 
+    if (caps.syslogUnavailable)
+    {
+        syslogGroup->setEnabled(false);
+        syslogTab->setToolTip(tr("Syslog forwarding is unavailable on this server."));
+    }
     syslogLayout->addWidget(syslogGroup);
     syslogLayout->addStretch();
 
@@ -273,18 +280,9 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
             m_statusLabel->setText(tr("Syslog settings saved."));
         });
 
-    connect(m_client, &SoftEtherRpcClient::rpcError, this,
-        [this](const QString &pid, const QString &method, const QString &err)
-        {
-            if (pid != m_profile.id)
-            {
-                return;
-            }
-            if (method.contains(QStringLiteral("Farm")) || method.contains(QStringLiteral("SysLog")))
-            {
-                m_statusLabel->setText(tr("Error (%1): %2").arg(method, err));
-            }
-        });
+    watchRpcStatus(m_client, m_profile.id, m_statusLabel,
+        {"GetFarmSetting", "SetFarmSetting", "EnumFarmMember", "GetFarmConnectionStatus", "GetSysLog",
+         "SetSysLog"});
 
     m_client->fetchFarmSetting(m_profile);
     m_client->fetchSysLog(m_profile);

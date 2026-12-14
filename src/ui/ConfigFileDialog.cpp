@@ -144,14 +144,14 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
         });
 
     connect(m_client, &SoftEtherRpcClient::rpcError, this,
-        [this](const QString &profileId, const QString &method, const QString &)
+        [this](const RpcFailure &failure)
         {
-            if (profileId != m_profile.id)
+            if (failure.profileId != m_profile.id)
             {
                 return;
             }
 
-            if (method == QLatin1String("GetConfig") || method == QLatin1String("SetConfig"))
+            if (failure.method == QLatin1String("GetConfig") || failure.method == QLatin1String("SetConfig"))
             {
                 m_downloadBtn->setEnabled(true);
                 m_uploadBtn->setEnabled(true);
