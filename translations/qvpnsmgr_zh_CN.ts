@@ -4,255 +4,255 @@
 <context>
     <name>ClusterAndSyslogDialog</name>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="29"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="31"/>
         <source>Clustering &amp; Syslog Settings - %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="39"/>
-        <source>Cluster Operation Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>集群和 Syslog 设置 - %1</translation>
     </message>
     <message>
         <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="41"/>
-        <source>Standalone Server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="42"/>
-        <source>Cluster Controller</source>
-        <translation type="unfinished"></translation>
+        <source>Cluster Operation Mode</source>
+        <translation>集群运行模式</translation>
     </message>
     <message>
         <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="43"/>
+        <source>Standalone Server</source>
+        <translation>独立服务器</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="44"/>
+        <source>Cluster Controller</source>
+        <translation>集群控制器</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="45"/>
         <source>Cluster Member</source>
-        <translation type="unfinished"></translation>
+        <translation>集群成员</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="49"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="51"/>
         <source>Cluster Parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>集群参数</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="54"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="56"/>
         <source>Public IP Address:</source>
-        <translation type="unfinished"></translation>
+        <translation>公网 IP 地址：</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="58"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="60"/>
         <source>Controller Listening Ports:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="63"/>
-        <source>Performance Weight:</source>
-        <translation type="unfinished"></translation>
+        <translation>控制器监听端口：</translation>
     </message>
     <message>
         <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="65"/>
+        <source>Performance Weight:</source>
+        <translation>性能权重：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="67"/>
         <source>Controller Only (do not accept VPN client sessions on controller)</source>
-        <translation type="unfinished"></translation>
+        <translation>仅作为控制器（不在控制器上接受 VPN 客户端会话）</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="69"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="71"/>
         <source>controller.example.com or IP</source>
-        <translation type="unfinished"></translation>
+        <translation>controller.example.com 或 IP 地址</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="70"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="72"/>
         <source>Controller Hostname / IP:</source>
-        <translation type="unfinished"></translation>
+        <translation>控制器主机名 / IP 地址：</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="75"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="77"/>
         <source>Controller TCP Port:</source>
-        <translation type="unfinished"></translation>
+        <translation>控制器 TCP 端口：</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="79"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="81"/>
         <source>Shared cluster password (required when switching to Controller/Member)</source>
-        <translation type="unfinished"></translation>
+        <translation>集群共享密码（切换为控制器或成员时必填）</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="80"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="82"/>
         <source>Cluster Shared Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>集群共享密码：</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="83"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="85"/>
         <source>Apply Cluster Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>应用集群设置</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="84"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="86"/>
         <source>Refresh Cluster Status</source>
-        <translation type="unfinished"></translation>
+        <translation>刷新集群状态</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="92"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="94"/>
         <source>Cluster connection status: N/A</source>
-        <translation type="unfinished"></translation>
+        <translation>集群连接状态：不适用</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="96"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="98"/>
         <source>Role</source>
-        <translation type="unfinished"></translation>
+        <translation>角色</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="96"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="98"/>
         <source>Hostname</source>
-        <translation type="unfinished"></translation>
+        <translation>主机名</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="96"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="98"/>
         <source>IP Address</source>
-        <translation type="unfinished"></translation>
+        <translation>IP 地址</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="96"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="98"/>
         <source>Sessions</source>
-        <translation type="unfinished"></translation>
+        <translation>会话数</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="96"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="98"/>
         <source>HUBs</source>
-        <translation type="unfinished"></translation>
+        <translation>HUB 数</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="96"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="98"/>
         <source>Connected At</source>
-        <translation type="unfinished"></translation>
+        <translation>连接时间</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="101"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="103"/>
         <source>Clustering</source>
-        <translation type="unfinished"></translation>
+        <translation>集群</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="107"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="109"/>
         <source>Syslog Forwarding Configuration</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="111"/>
-        <source>0 - Do not send Syslog</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="112"/>
-        <source>1 - Send Server Log only</source>
-        <translation type="unfinished"></translation>
+        <translation>Syslog 转发设置</translation>
     </message>
     <message>
         <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="113"/>
-        <source>2 - Send Server &amp; Virtual HUB Security Logs</source>
-        <translation type="unfinished"></translation>
+        <source>0 - Do not send Syslog</source>
+        <translation>0 - 不发送 Syslog</translation>
     </message>
     <message>
         <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="114"/>
-        <source>3 - Send All Logs (including Packet Logs)</source>
-        <translation type="unfinished"></translation>
+        <source>1 - Send Server Log only</source>
+        <translation>1 - 仅发送服务器日志</translation>
     </message>
     <message>
         <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="115"/>
+        <source>2 - Send Server &amp; Virtual HUB Security Logs</source>
+        <translation>2 - 发送服务器日志和虚拟 HUB 安全日志</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="116"/>
+        <source>3 - Send All Logs (including Packet Logs)</source>
+        <translation>3 - 发送所有日志（包括数据包日志）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="117"/>
         <source>Syslog Mode:</source>
-        <translation type="unfinished"></translation>
+        <translation>Syslog 模式：</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="119"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="121"/>
         <source>Syslog Server Hostname / IP:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="124"/>
-        <source>UDP Port:</source>
-        <translation type="unfinished"></translation>
+        <translation>Syslog 服务器主机名 / IP 地址：</translation>
     </message>
     <message>
         <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="126"/>
+        <source>UDP Port:</source>
+        <translation>UDP 端口：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="128"/>
         <source>Save Syslog Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>保存 Syslog 设置</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="132"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="134"/>
+        <source>Syslog forwarding is unavailable on this server.</source>
+        <translation>此服务器不支持 Syslog 转发。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="139"/>
         <source>Syslog Transfer</source>
-        <translation type="unfinished"></translation>
+        <translation>Syslog 转发</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="137"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="144"/>
         <source>Loading settings...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在加载设置...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="193"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="200"/>
         <source>Loaded cluster and syslog settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>已加载集群和 Syslog 设置。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="204"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="211"/>
         <source>Cluster settings applied. Server engine is restarting; refreshing in 2s...</source>
-        <translation type="unfinished"></translation>
+        <translation>已应用集群设置。服务器正在重启，2 秒后刷新...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="224"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="231"/>
         <source>Controller</source>
-        <translation type="unfinished"></translation>
+        <translation>控制器</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="224"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="231"/>
         <source>Member</source>
-        <translation type="unfinished"></translation>
+        <translation>成员</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="241"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="248"/>
         <source>Member Uplink: %1:%2 | State: %3 | Last Error: %4 | Connected: %5</source>
-        <translation type="unfinished"></translation>
+        <translation>成员上行连接：%1:%2 · 状态：%3 · 最近错误：%4 · 已连接：%5</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="244"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="251"/>
         <source>Online</source>
-        <translation type="unfinished"></translation>
+        <translation>在线</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="244"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="251"/>
         <source>Offline</source>
-        <translation type="unfinished"></translation>
+        <translation>离线</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="273"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="280"/>
         <source>Syslog settings saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存 Syslog 设置。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="285"/>
-        <source>Error (%1): %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="349"/>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="393"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="347"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="391"/>
         <source>Validation</source>
-        <translation type="unfinished"></translation>
+        <translation>输入验证</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="349"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="347"/>
         <source>Controller hostname or IP is required in Member mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>成员模式下必须指定控制器的主机名或 IP 地址。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="361"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="359"/>
         <source>Mode: Cluster Controller</source>
-        <translation type="unfinished"></translation>
+        <translation>模式：集群控制器</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="371"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="369"/>
         <source>Mode: Standalone (Clustering disabled)</source>
-        <translation type="unfinished"></translation>
+        <translation>模式：独立服务器（已禁用集群）</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="393"/>
+        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="391"/>
         <source>Please enter the Syslog server hostname or IP address.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入 Syslog 服务器的主机名或 IP 地址。</translation>
     </message>
 </context>
 <context>
@@ -260,4468 +260,4704 @@
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="26"/>
         <source>Configuration File (vpn_server.config) - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>配置文件 (vpn_server.config) - %1</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="32"/>
         <source>Download Configuration File (Backup / Edit)</source>
-        <translation type="unfinished"></translation>
+        <translation>下载配置文件（备份 / 编辑）</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="35"/>
         <source>Download the current server configuration file (vpn_server.config) as a UTF-8 text file.
 You can edit advanced parameters (such as DisableDDnsClient) locally and re-upload it.</source>
-        <translation type="unfinished"></translation>
+        <translation>以 UTF-8 文本格式下载当前服务器配置文件 (vpn_server.config)。
+您可以在本地编辑高级参数（如 DisableDDnsClient），然后重新上传。</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="42"/>
         <source>Download Config File...</source>
-        <translation type="unfinished"></translation>
+        <translation>下载配置文件...</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="49"/>
         <source>Upload Configuration File (Restore / Apply)</source>
-        <translation type="unfinished"></translation>
+        <translation>上传配置文件（还原 / 应用）</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="52"/>
         <source>Upload a modified or backup configuration file to the server.
 Warning: The VPN server service will automatically reload and apply the new configuration immediately, which will temporarily disconnect active VPN sessions.</source>
-        <translation type="unfinished"></translation>
+        <translation>将修改过的配置文件或备份文件上传到服务器。
+警告：VPN 服务器服务将立即自动重新加载并应用新配置，导致当前 VPN 会话暂时中断。</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="60"/>
         <source>Upload Config File...</source>
-        <translation type="unfinished"></translation>
+        <translation>上传配置文件...</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="72"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="89"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>错误</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="89"/>
         <source>Server returned empty configuration data.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器返回的配置数据为空。</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="103"/>
         <source>Save Server Configuration File</source>
-        <translation type="unfinished"></translation>
+        <translation>保存服务器配置文件</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="105"/>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="178"/>
         <source>SoftEther Config (*.config);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>SoftEther 配置文件 (*.config);;所有文件 (*)</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="109"/>
         <source>Download canceled.</source>
-        <translation type="unfinished"></translation>
+        <translation>已取消下载。</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="118"/>
         <source>Saved configuration file (%1 bytes) to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>已将配置文件（%1 字节）保存到 %2</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="124"/>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="188"/>
         <source>File Error</source>
-        <translation type="unfinished"></translation>
+        <translation>文件错误</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="124"/>
         <source>Failed to write file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法写入文件：%1</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="137"/>
         <source>Configuration uploaded. Server is reloading settings...</source>
-        <translation type="unfinished"></translation>
+        <translation>配置已上传。服务器正在重新加载设置...</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="140"/>
         <source>Configuration Uploaded</source>
-        <translation type="unfinished"></translation>
+        <translation>配置已上传</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="141"/>
         <source>The configuration file has been uploaded and applied.
 If you changed the admin password, listening ports, or certificates, please update your connection profile accordingly.</source>
-        <translation type="unfinished"></translation>
+        <translation>已上传并应用配置文件。
+如果更改了管理员密码、监听端口或证书，请相应更新连接配置。</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="158"/>
         <source>Operation failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>操作失败。</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="167"/>
         <source>Downloading configuration from server...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在从服务器下载配置...</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="176"/>
         <source>Select Server Configuration File to Upload</source>
-        <translation type="unfinished"></translation>
+        <translation>选择要上传的服务器配置文件</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="188"/>
         <source>Failed to open file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法打开文件：%1</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="200"/>
         <source>Invalid Configuration File</source>
-        <translation type="unfinished"></translation>
+        <translation>无效的配置文件</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="201"/>
         <source>The selected file does not appear to be a valid SoftEther VPN configuration file (missing &apos;declare root&apos; header).</source>
-        <translation type="unfinished"></translation>
+        <translation>所选文件似乎不是有效的 SoftEther VPN 配置文件（缺少“declare root”文件头）。</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="208"/>
         <source>Confirm Configuration Upload</source>
-        <translation type="unfinished"></translation>
+        <translation>确认上传配置</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="209"/>
         <source>Are you sure you want to overwrite the server configuration with &quot;%1&quot; (%2 bytes)?
 
 The server will reload its configuration immediately.</source>
-        <translation type="unfinished"></translation>
+        <translation>确定要用“%1”（%2 字节）覆盖服务器配置吗？
+
+服务器将立即重新加载配置。</translation>
     </message>
     <message>
         <location filename="../src/ui/ConfigFileDialog.cpp" line="219"/>
         <source>Uploading configuration to server...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在将配置上传到服务器...</translation>
+    </message>
+</context>
+<context>
+    <name>CrlDialog</name>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="47"/>
+        <source>Certificate Revocation List - %1</source>
+        <translation>证书吊销列表 - %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="51"/>
+        <source>Revocation criteria</source>
+        <translation>吊销条件</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="61"/>
+        <source>Add...</source>
+        <translation>添加...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="62"/>
+        <source>Edit...</source>
+        <translation>编辑...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="63"/>
+        <source>Delete</source>
+        <translation>删除</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="64"/>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="79"/>
+        <source>Delete revocation rule</source>
+        <translation>删除吊销规则</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="80"/>
+        <source>Delete this rule? Certificates blocked only by this rule will be allowed again.</source>
+        <translation>删除此规则吗？仅被此规则阻止的证书将重新获准使用。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="125"/>
+        <source>Request failed. Refresh the list and try again.</source>
+        <translation>请求失败。请刷新列表后重试。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="141"/>
+        <source>Rules: %1</source>
+        <translation>规则数：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="141"/>
+        <source>Working...</source>
+        <translation>正在处理...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="158"/>
+        <source>Edit revocation rule</source>
+        <translation>编辑吊销规则</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="158"/>
+        <source>Add revocation rule</source>
+        <translation>添加吊销规则</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="161"/>
+        <source>Certificates matching all filled fields will be rejected. Leave unused fields blank.</source>
+        <translation>与所有已填写字段均匹配的证书将被拒绝。不使用的字段请留空。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="164"/>
+        <source>Fill from certificate...</source>
+        <translation>从证书填入...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="173"/>
+        <source>Common name (CN)</source>
+        <translation>通用名称 (CN)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="174"/>
+        <source>Organization (O)</source>
+        <translation>组织 (O)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="175"/>
+        <source>Organizational unit (OU)</source>
+        <translation>组织单位 (OU)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="176"/>
+        <source>Country (C)</source>
+        <translation>国家或地区 (C)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="177"/>
+        <source>State or province (ST)</source>
+        <translation>州或省 (ST)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="178"/>
+        <source>Locality (L)</source>
+        <translation>所在地 (L)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="179"/>
+        <source>Serial number (hex)</source>
+        <translation>序列号（十六进制）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="180"/>
+        <source>MD5 fingerprint</source>
+        <translation>MD5 指纹</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="181"/>
+        <source>SHA-1 fingerprint</source>
+        <translation>SHA-1 指纹</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="186"/>
+        <source>Select certificate</source>
+        <translation>选择证书</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="187"/>
+        <source>Certificates (*.crt *.cer *.pem *.der);;All files (*)</source>
+        <translation>证书 (*.crt *.cer *.pem *.der);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="202"/>
+        <source>Select a file containing exactly one certificate.</source>
+        <translation>请选择只包含一个证书的文件。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="229"/>
+        <source>Enter hexadecimal byte pairs. MD5 requires 16 bytes and SHA-1 requires 20. All-zero fingerprints are invalid.</source>
+        <translation>请用两位十六进制数表示每个字节。MD5 需要 16 字节，SHA-1 需要 20 字节。全为零的指纹无效。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="236"/>
+        <source>Specify at least one revocation criterion.</source>
+        <translation>请指定至少一个吊销条件。</translation>
     </message>
 </context>
 <context>
     <name>HubManageDialog</name>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="471"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="489"/>
         <source>Manage Virtual HUB - %1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>管理虚拟 HUB - %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="477"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="495"/>
         <source>Virtual HUB</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="479"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="497"/>
         <source>HUB Status...</source>
-        <translation type="unfinished"></translation>
+        <translation>HUB 状态...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="482"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2428"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="500"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2511"/>
         <source>Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="528"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="546"/>
         <source>Create User...</source>
-        <translation type="unfinished"></translation>
+        <translation>创建用户...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="529"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="547"/>
         <source>Edit User...</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑用户...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="530"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="548"/>
         <source>Delete User</source>
-        <translation type="unfinished"></translation>
+        <translation>删除用户</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="543"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="613"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="561"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="631"/>
         <source>User Name</source>
-        <translation type="unfinished"></translation>
+        <translation>用户名</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="543"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="580"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="561"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="598"/>
         <source>Full Name</source>
-        <translation type="unfinished"></translation>
+        <translation>全名</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="543"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="561"/>
         <source>Group</source>
-        <translation type="unfinished"></translation>
+        <translation>组</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="543"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="561"/>
         <source>Auth Method</source>
-        <translation type="unfinished"></translation>
+        <translation>身份验证方式</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="543"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="561"/>
         <source>Logins</source>
-        <translation type="unfinished"></translation>
+        <translation>登录次数</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="543"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="580"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="613"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="561"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="598"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="631"/>
         <source>Transfer Bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>传输字节数</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="558"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="580"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="576"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="598"/>
         <source>Users</source>
-        <translation type="unfinished"></translation>
+        <translation>用户</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="565"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="583"/>
         <source>Create Group...</source>
-        <translation type="unfinished"></translation>
+        <translation>创建组...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="566"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="584"/>
         <source>Edit Group...</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑组...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="567"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="585"/>
         <source>Delete Group</source>
-        <translation type="unfinished"></translation>
+        <translation>删除组</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="580"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="598"/>
         <source>Group Name</source>
-        <translation type="unfinished"></translation>
+        <translation>组名</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="580"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3519"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="598"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3621"/>
         <source>Description</source>
         <translation>说明</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="594"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="612"/>
         <source>Groups</source>
-        <translation type="unfinished"></translation>
+        <translation>组列表</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="601"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="619"/>
         <source>Disconnect Session</source>
-        <translation type="unfinished"></translation>
+        <translation>断开会话</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="602"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="620"/>
         <source>Session Details</source>
-        <translation type="unfinished"></translation>
+        <translation>会话详情</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="613"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="637"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="668"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="631"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="655"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="686"/>
         <source>Session Name</source>
-        <translation type="unfinished"></translation>
+        <translation>会话名称</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="613"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="631"/>
         <source>Client Host</source>
-        <translation type="unfinished"></translation>
+        <translation>客户端主机</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="613"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="631"/>
         <source>Client IP</source>
-        <translation type="unfinished"></translation>
+        <translation>客户端 IP 地址</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="613"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="631"/>
         <source>TCP Connections</source>
-        <translation type="unfinished"></translation>
+        <translation>TCP 连接数</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="629"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="647"/>
         <source>Sessions</source>
-        <translation type="unfinished"></translation>
+        <translation>会话数</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="638"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2420"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="656"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2503"/>
         <source>MAC Address</source>
-        <translation type="unfinished"></translation>
+        <translation>MAC 地址</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="639"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="657"/>
         <source>VLAN ID</source>
-        <translation type="unfinished"></translation>
+        <translation>VLAN ID</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="640"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="671"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="658"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="689"/>
         <source>Created Time</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="641"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="672"/>
-        <source>Updated Time</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="649"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="680"/>
-        <source>Delete Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>创建时间</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="659"/>
-        <source>MAC Table</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="669"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2420"/>
-        <source>IP Address</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="670"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="804"/>
-        <source>DHCP</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="690"/>
-        <source>IP Table</source>
-        <translation type="unfinished"></translation>
+        <source>Updated Time</source>
+        <translation>更新时间</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="696"/>
-        <source>RADIUS Authentication Server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="667"/>
         <location filename="../src/ui/HubManageDialog.cpp" line="698"/>
-        <source>Use External RADIUS Server for RADIUS-authenticated Users</source>
-        <translation type="unfinished"></translation>
+        <source>Delete Selected</source>
+        <translation>删除所选项</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="703"/>
-        <source>e.g. 192.168.1.10 or radius.example.com</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="677"/>
+        <source>MAC Table</source>
+        <translation>MAC 地址表</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="709"/>
-        <source>RADIUS Shared Secret</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="687"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2503"/>
+        <source>IP Address</source>
+        <translation>IP 地址</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="688"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="833"/>
+        <source>DHCP</source>
+        <translation>DHCP</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="708"/>
+        <source>IP Table</source>
+        <translation>IP 地址表</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="714"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3005"/>
-        <source> ms</source>
-        <translation type="unfinished"></translation>
+        <source>RADIUS Authentication Server</source>
+        <translation>RADIUS 身份验证服务器</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="716"/>
+        <source>Use External RADIUS Server for RADIUS-authenticated Users</source>
+        <translation>对使用 RADIUS 身份验证的用户使用外部 RADIUS 服务器</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="721"/>
+        <source>e.g. 192.168.1.10 or radius.example.com</source>
+        <translation>例如 192.168.1.10 或 radius.example.com</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="727"/>
+        <source>RADIUS Shared Secret</source>
+        <translation>RADIUS 共享密钥</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="732"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3088"/>
+        <source> ms</source>
+        <translation> 毫秒</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="734"/>
         <source>RADIUS Server Host:</source>
-        <translation type="unfinished"></translation>
+        <translation>RADIUS 服务器主机：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="717"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="735"/>
         <source>UDP Port:</source>
-        <translation type="unfinished"></translation>
+        <translation>UDP 端口：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="718"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="736"/>
         <source>Shared Secret:</source>
-        <translation type="unfinished"></translation>
+        <translation>共享密钥：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="719"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="737"/>
         <source>Retry Interval:</source>
-        <translation type="unfinished"></translation>
+        <translation>重试间隔：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="724"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="742"/>
         <source>Save RADIUS Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>保存 RADIUS 设置</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="739"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="757"/>
+        <source>RADIUS authentication is unavailable on this server.</source>
+        <translation>此服务器不支持 RADIUS 身份验证。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="762"/>
         <source>Trusted Root CA Certificates (for Signed Certificate Auth)</source>
-        <translation type="unfinished"></translation>
+        <translation>受信任的根 CA 证书（用于签名证书验证）</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="743"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="766"/>
         <source>Add CA Certificate (.crt / .pem)...</source>
-        <translation type="unfinished"></translation>
+        <translation>添加 CA 证书 (.crt / .pem)...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="744"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="767"/>
         <source>Delete CA Certificate</source>
-        <translation type="unfinished"></translation>
+        <translation>删除 CA 证书</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="753"/>
-        <source>Subject</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="753"/>
-        <source>Issuer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="753"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2420"/>
-        <source>Expires</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="765"/>
-        <source>Auth Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="777"/>
-        <source>Security Log</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="779"/>
-        <source>Save Security Log</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="773"/>
+        <source>Certificate Revocation List (CRL)...</source>
+        <translation>证书吊销列表 (CRL)...</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="782"/>
-        <source>No rotation</source>
-        <translation type="unfinished"></translation>
+        <source>Subject</source>
+        <translation>使用者</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="783"/>
-        <source>Every second</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="782"/>
+        <source>Issuer</source>
+        <translation>颁发者</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="784"/>
-        <source>Every minute</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="785"/>
-        <source>Every hour</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="786"/>
-        <source>Every day</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="787"/>
-        <source>Every month</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="791"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="801"/>
-        <source>Log File Rotation:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="782"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2503"/>
+        <source>Expires</source>
+        <translation>到期时间</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="794"/>
-        <source>Packet Log</source>
-        <translation type="unfinished"></translation>
+        <source>Auth Settings</source>
+        <translation>身份验证设置</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="796"/>
-        <source>Save Packet Log</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="806"/>
+        <source>Security Log</source>
+        <translation>安全日志</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="804"/>
-        <source>TCP Connection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="804"/>
-        <source>TCP Data</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="804"/>
-        <source>UDP</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="805"/>
-        <source>ICMP</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="805"/>
-        <source>IP</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="805"/>
-        <source>ARP</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="805"/>
-        <source>Ethernet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="809"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1495"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2252"/>
-        <source>None</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="810"/>
-        <source>Header only</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="808"/>
+        <source>Save Security Log</source>
+        <translation>保存安全日志</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="811"/>
-        <source>Full packet</source>
-        <translation type="unfinished"></translation>
+        <source>No rotation</source>
+        <translation>不轮转</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="812"/>
+        <source>Every second</source>
+        <translation>每秒</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="813"/>
+        <source>Every minute</source>
+        <translation>每分钟</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="814"/>
+        <source>Every hour</source>
+        <translation>每小时</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="815"/>
+        <source>Every day</source>
+        <translation>每天</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="816"/>
-        <source>Save Log Settings</source>
-        <translation type="unfinished"></translation>
+        <source>Every month</source>
+        <translation>每月</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="819"/>
-        <source>Log Settings</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="820"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="830"/>
+        <source>Log File Rotation:</source>
+        <translation>日志文件轮转周期：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="822"/>
-        <source>SecureNAT Function Control</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="824"/>
-        <source>Status: Checking...</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="823"/>
+        <source>Packet Log</source>
+        <translation>数据包日志</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="825"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2347"/>
-        <source>Enable SecureNAT</source>
-        <translation type="unfinished"></translation>
+        <source>Save Packet Log</source>
+        <translation>保存数据包日志</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="826"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2363"/>
-        <source>Disable SecureNAT</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="833"/>
+        <source>TCP Connection</source>
+        <translation>TCP 连接</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="827"/>
-        <source>NAT &amp;&amp; DHCP Tables...</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="833"/>
+        <source>TCP Data</source>
+        <translation>TCP 数据</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="828"/>
-        <source>Save SecureNAT Settings</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="833"/>
+        <source>UDP</source>
+        <translation>UDP</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="846"/>
-        <source>Virtual Host Network Interface</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="834"/>
+        <source>ICMP</source>
+        <translation>ICMP</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="854"/>
-        <source>MAC Address:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="834"/>
+        <source>IP</source>
+        <translation>IP</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="855"/>
-        <source>IP Address:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="834"/>
+        <source>ARP</source>
+        <translation>ARP</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="856"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="916"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2667"/>
-        <source>Subnet Mask:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="834"/>
+        <source>Ethernet</source>
+        <translation>以太网</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="838"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1543"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2333"/>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="839"/>
+        <source>Header only</source>
+        <translation>仅包头</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="840"/>
+        <source>Full packet</source>
+        <translation>完整数据包</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="842"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="847"/>
+        <source>This server omits packet details and payloads.</source>
+        <translation>此服务器会省略数据包详情和有效载荷。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="853"/>
+        <source>Save Log Settings</source>
+        <translation>保存日志设置</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="857"/>
+        <source>Log Settings</source>
+        <translation>日志设置</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="860"/>
-        <source>Virtual NAT Settings</source>
-        <translation type="unfinished"></translation>
+        <source>SecureNAT Function Control</source>
+        <translation>SecureNAT 功能控制</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="862"/>
+        <source>Status: Checking...</source>
+        <translation>状态：正在检查...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="863"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2428"/>
+        <source>Enable SecureNAT</source>
+        <translation>启用 SecureNAT</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="864"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2444"/>
+        <source>Disable SecureNAT</source>
+        <translation>禁用 SecureNAT</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="865"/>
+        <source>NAT &amp;&amp; DHCP Tables...</source>
+        <translation>NAT 和 DHCP 表...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="866"/>
+        <source>Save SecureNAT Settings</source>
+        <translation>保存 SecureNAT 设置</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="884"/>
+        <source>Virtual Host Network Interface</source>
+        <translation>虚拟主机网络接口</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="892"/>
+        <source>MAC Address:</source>
+        <translation>MAC 地址：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="893"/>
+        <source>IP Address:</source>
+        <translation>IP 地址：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="894"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="959"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2750"/>
+        <source>Subnet Mask:</source>
+        <translation>子网掩码：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="898"/>
+        <source>Virtual NAT Settings</source>
+        <translation>虚拟 NAT 设置</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="900"/>
         <source>Enable Virtual NAT Function</source>
-        <translation type="unfinished"></translation>
+        <translation>启用虚拟 NAT 功能</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="872"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="876"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="902"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3285"/>
-        <source> sec</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="877"/>
-        <source>Save NAT / DHCP operation logs</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="879"/>
-        <source>MTU:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="880"/>
-        <source>TCP Session Timeout:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="881"/>
-        <source>UDP Session Timeout:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="887"/>
-        <source>Virtual DHCP Server Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="889"/>
-        <source>Enable Virtual DHCP Server Function</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="908"/>
         <location filename="../src/ui/HubManageDialog.cpp" line="910"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1922"/>
-        <source>Optional</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="912"/>
-        <source>e.g. 192.168.10.0/255.255.255.0/192.168.30.1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="914"/>
-        <source>Start IP Address:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="940"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3368"/>
+        <source> sec</source>
+        <translation> 秒</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="915"/>
-        <source>End IP Address:</source>
-        <translation type="unfinished"></translation>
+        <source>Save NAT / DHCP operation logs</source>
+        <translation>保存 NAT / DHCP 操作日志</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="917"/>
-        <source>Lease Time:</source>
-        <translation type="unfinished"></translation>
+        <source>MTU:</source>
+        <translation>MTU：</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="918"/>
-        <source>Default Gateway:</source>
-        <translation type="unfinished"></translation>
+        <source>TCP Session Timeout:</source>
+        <translation>TCP 会话超时：</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="919"/>
-        <source>DNS Server 1:</source>
-        <translation type="unfinished"></translation>
+        <source>UDP Session Timeout:</source>
+        <translation>UDP 会话超时：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="920"/>
-        <source>DNS Server 2:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="921"/>
-        <source>Domain Name:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="922"/>
-        <source>Static Routing Table:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="925"/>
+        <source>Virtual DHCP Server Settings</source>
+        <translation>虚拟 DHCP 服务器设置</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="927"/>
-        <source>SecureNAT</source>
-        <translation type="unfinished"></translation>
+        <source>Enable Virtual DHCP Server Function</source>
+        <translation>启用虚拟 DHCP 服务器功能</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="933"/>
-        <source>Virtual HUB Basic Properties</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="946"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="948"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1991"/>
+        <source>Optional</source>
+        <translation>可选</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="938"/>
-        <source>0 (Unlimited)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="953"/>
+        <source>DHCP route distribution is unavailable on this server.</source>
+        <translation>此服务器不支持通过 DHCP 分发路由。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="941"/>
-        <source>Do not enumerate this Virtual HUB to anonymous users (NoEnum)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="955"/>
+        <source>e.g. 192.168.10.0/255.255.255.0/192.168.30.1</source>
+        <translation>例如 192.168.10.0/255.255.255.0/192.168.30.1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="943"/>
-        <source>Max Concurrent Sessions:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="957"/>
+        <source>Start IP Address:</source>
+        <translation>起始 IP 地址：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="947"/>
-        <source>Virtual HUB Administrator Password</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="949"/>
-        <source>Change Virtual HUB Administrator Password</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="958"/>
+        <source>End IP Address:</source>
+        <translation>结束 IP 地址：</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="960"/>
-        <source>New Password:</source>
-        <translation type="unfinished"></translation>
+        <source>Lease Time:</source>
+        <translation>租期：</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="961"/>
+        <source>Default Gateway:</source>
+        <translation>默认网关：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="962"/>
+        <source>DNS Server 1:</source>
+        <translation>DNS 服务器 1：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="963"/>
+        <source>DNS Server 2:</source>
+        <translation>DNS 服务器 2：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="964"/>
+        <source>Domain Name:</source>
+        <translation>域名：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="965"/>
+        <source>Static Routing Table:</source>
+        <translation>静态路由表：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="970"/>
+        <source>SecureNAT</source>
+        <translation>SecureNAT</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="976"/>
+        <source>Virtual HUB Basic Properties</source>
+        <translation>虚拟 HUB 基本属性</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="981"/>
+        <source>0 (Unlimited)</source>
+        <translation>0（无限制）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="984"/>
+        <source>Do not enumerate this Virtual HUB to anonymous users (NoEnum)</source>
+        <translation>不向匿名用户列出此虚拟 HUB (NoEnum)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="986"/>
+        <source>Max Concurrent Sessions:</source>
+        <translation>最大并发会话数：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="990"/>
+        <source>Virtual HUB Administrator Password</source>
+        <translation>虚拟 HUB 管理员密码</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="992"/>
+        <source>Change Virtual HUB Administrator Password</source>
+        <translation>更改虚拟 HUB 管理员密码</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1003"/>
+        <source>New Password:</source>
+        <translation>新密码：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1004"/>
         <source>Confirm Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>确认密码：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="979"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1022"/>
         <source>Save HUB Properties</source>
-        <translation type="unfinished"></translation>
+        <translation>保存 HUB 属性</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="983"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1026"/>
         <source>Advanced Virtual HUB Options</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB 高级选项</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="985"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1028"/>
         <source>HUB Extended Options...</source>
         <translation>HUB 扩展选项...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="986"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1029"/>
         <source>HUB Admin Options...</source>
         <translation>HUB 管理选项...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="987"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1030"/>
         <source>Login Message...</source>
-        <translation type="unfinished"></translation>
+        <translation>登录消息...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="989"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1032"/>
         <source>Configure internal Virtual HUB behavior parameters (GetHubExtOptions / SetHubExtOptions).</source>
         <translation>配置虚拟 HUB 的内部行为（GetHubExtOptions / SetHubExtOptions）。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="990"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1033"/>
         <source>Configure permissions and limits when logged in as Virtual HUB Administrator (GetHubAdminOptions / SetHubAdminOptions).</source>
         <translation>配置虚拟 HUB 管理员的权限和限制（GetHubAdminOptions / SetHubAdminOptions）。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="991"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1034"/>
         <source>Configure welcome or warning message displayed to VPN clients upon connection (GetHubMsg / SetHubMsg).</source>
-        <translation type="unfinished"></translation>
+        <translation>设置 VPN 客户端连接时显示的欢迎或警告消息（GetHubMsg / SetHubMsg）。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1001"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1044"/>
         <source>Properties</source>
-        <translation type="unfinished"></translation>
+        <translation>属性</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1008"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1051"/>
         <source>Restrict client connections by source IP address or subnet before authentication. Rules are evaluated in priority order (top to bottom). If no rules exist, all source IPs are allowed.</source>
-        <translation type="unfinished"></translation>
+        <translation>在身份验证前按源 IP 地址或子网限制客户端连接。规则按优先级从上到下依次匹配。没有规则时允许所有源 IP 地址。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1014"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1057"/>
         <source>Add Rule...</source>
-        <translation type="unfinished"></translation>
+        <translation>添加规则...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1015"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1058"/>
         <source>Edit Rule...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1016"/>
-        <source>Delete Rule</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1017"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1063"/>
-        <source>Move Up</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1018"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1064"/>
-        <source>Move Down</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1019"/>
-        <source>Save ACL Changes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1039"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1089"/>
-        <source>Priority</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1039"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1089"/>
-        <source>Action</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1039"/>
-        <source>Source IP Address</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1039"/>
-        <source>Subnet Mask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1052"/>
-        <source>Source IP ACL</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑规则...</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1059"/>
-        <source>Add Filter...</source>
-        <translation type="unfinished"></translation>
+        <source>Delete Rule</source>
+        <translation>删除规则</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1060"/>
-        <source>Edit Filter...</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1111"/>
+        <source>Move Up</source>
+        <translation>上移</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1061"/>
-        <source>Delete Filter</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1112"/>
+        <source>Move Down</source>
+        <translation>下移</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1062"/>
-        <source>Enable / Disable</source>
-        <translation type="unfinished"></translation>
+        <source>Save ACL Changes</source>
+        <translation>保存访问控制列表更改</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1065"/>
-        <source>Save Access List</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1082"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1137"/>
+        <source>Priority</source>
+        <translation>优先级</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1089"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1140"/>
-        <source>Status</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1082"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1137"/>
+        <source>Action</source>
+        <translation>操作</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1089"/>
-        <source>Protocol / Ports</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1082"/>
+        <source>Source IP Address</source>
+        <translation>源 IP 地址</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1090"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2412"/>
-        <source>Source</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1082"/>
+        <source>Subnet Mask</source>
+        <translation>子网掩码</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1090"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2412"/>
-        <source>Destination</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1097"/>
+        <source>Source IP access control is unavailable on this server.</source>
+        <translation>此服务器不支持源 IP 访问控制。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1090"/>
-        <source>Note</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1100"/>
+        <source>Source IP ACL</source>
+        <translation>源 IP 访问控制</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1107"/>
+        <source>Add Filter...</source>
+        <translation>添加筛选器...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1108"/>
+        <source>Edit Filter...</source>
+        <translation>编辑筛选器...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1109"/>
+        <source>Delete Filter</source>
+        <translation>删除筛选器</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1110"/>
+        <source>Enable / Disable</source>
+        <translation>启用 / 禁用</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1113"/>
+        <source>Save Access List</source>
+        <translation>保存访问列表</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1137"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1188"/>
+        <source>Status</source>
+        <translation>状态</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1137"/>
+        <source>Protocol / Ports</source>
+        <translation>协议 / 端口</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1138"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2495"/>
+        <source>Source</source>
+        <translation>源</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1138"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2495"/>
+        <source>Destination</source>
+        <translation>目标</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1138"/>
+        <source>Note</source>
+        <translation>备注</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1155"/>
         <source>Access List</source>
-        <translation type="unfinished"></translation>
+        <translation>访问列表</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1114"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1162"/>
         <source>New Cascade...</source>
-        <translation type="unfinished"></translation>
+        <translation>新建级联连接...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1115"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1163"/>
         <source>Edit...</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1116"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1164"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>删除</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1117"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2543"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1165"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2626"/>
         <source>Online</source>
-        <translation type="unfinished"></translation>
+        <translation>在线</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1118"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1485"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2543"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1166"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1533"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2626"/>
         <source>Offline</source>
-        <translation type="unfinished"></translation>
+        <translation>离线</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1119"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1167"/>
         <source>Status...</source>
-        <translation type="unfinished"></translation>
+        <translation>状态...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1140"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1188"/>
         <source>Connection Name</source>
-        <translation type="unfinished"></translation>
+        <translation>连接名称</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1140"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1188"/>
         <source>Destination Host</source>
-        <translation type="unfinished"></translation>
+        <translation>目标主机</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1140"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1188"/>
         <source>Destination HUB</source>
-        <translation type="unfinished"></translation>
+        <translation>目标 HUB</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1140"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1188"/>
         <source>Last Error</source>
-        <translation type="unfinished"></translation>
+        <translation>最近错误</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1154"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1202"/>
         <source>Cascade Connections</source>
-        <translation type="unfinished"></translation>
+        <translation>级联连接</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1169"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2429"/>
-        <source>Close</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1195"/>
         <location filename="../src/ui/HubManageDialog.cpp" line="1217"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2512"/>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1243"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1265"/>
         <source>Loaded %1 user(s) and %2 group(s).</source>
-        <translation type="unfinished"></translation>
+        <translation>已加载 %1 个用户和 %2 个组。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1287"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1335"/>
         <source>RADIUS settings saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存 RADIUS 设置。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1397"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1445"/>
         <source>Active</source>
-        <translation type="unfinished"></translation>
+        <translation>活动</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1398"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1446"/>
         <source>Status: Enabled (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>状态：已启用 (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1402"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1450"/>
         <source>Status: Disabled</source>
-        <translation type="unfinished"></translation>
+        <translation>状态：已禁用</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1426"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1474"/>
         <source>Virtual HUB properties saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存虚拟 HUB 属性。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1447"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1495"/>
         <source>Source IP access control list saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存源 IP 访问控制列表。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1468"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1516"/>
         <source>Packet filter access list saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存数据包筛选访问列表。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1487"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1535"/>
         <source>Online (Connected)</source>
-        <translation type="unfinished"></translation>
+        <translation>在线（已连接）</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1489"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1537"/>
         <source>Online (Connecting...)</source>
-        <translation type="unfinished"></translation>
+        <translation>在线（正在连接...）</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1515"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1563"/>
         <source>Cascade Status - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>级联连接状态 - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1576"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1625"/>
         <source>Virtual HUB log settings saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存虚拟 HUB 日志设置。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1604"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1653"/>
         <source>MAC table entry deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除 MAC 地址表条目。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1620"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2246"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2247"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2251"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1669"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2327"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2328"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2332"/>
         <source>Yes</source>
-        <translation type="unfinished"></translation>
+        <translation>是</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1620"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2246"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2247"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2251"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1669"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2327"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2328"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2332"/>
         <source>No</source>
-        <translation type="unfinished"></translation>
+        <translation>否</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1633"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1682"/>
         <source>IP table entry deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除 IP 地址表条目。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1651"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1698"/>
+        <source>Status unknown. Refresh to try again.</source>
+        <translation>状态未知。请刷新后重试。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1711"/>
         <source>Refreshing...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在刷新...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1743"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1803"/>
         <source>Loading user details...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在加载用户详情...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1754"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1814"/>
         <source>Confirm User Deletion</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1755"/>
-        <source>Are you sure you want to delete user &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1765"/>
-        <source>Edit User - %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1765"/>
-        <source>Create New User</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1777"/>
-        <source>e.g. alice</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1789"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1906"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2241"/>
-        <source>(None)</source>
-        <translation type="unfinished"></translation>
+        <translation>确认删除用户</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1815"/>
-        <source>Set Expiration:</source>
-        <translation type="unfinished"></translation>
+        <source>Are you sure you want to delete user &quot;%1&quot;?</source>
+        <translation>确定要删除用户“%1”吗？</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1828"/>
-        <source>Password Authentication</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1825"/>
+        <source>Edit User - %1</source>
+        <translation>编辑用户 - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1829"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3186"/>
-        <source>Anonymous Authentication</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1830"/>
-        <source>User Certificate Authentication</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1831"/>
-        <source>Root (Signed) Certificate Authentication</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1832"/>
-        <source>RADIUS Authentication</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1833"/>
-        <source>NT Domain Authentication</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1835"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3267"/>
-        <source>User Name:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1836"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2173"/>
-        <source>Full Name:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1825"/>
+        <source>Create New User</source>
+        <translation>创建新用户</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1837"/>
-        <source>Group:</source>
-        <translation type="unfinished"></translation>
+        <source>e.g. alice</source>
+        <translation>例如 alice</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1838"/>
-        <source>Note:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1849"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1975"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2322"/>
+        <source>(None)</source>
+        <translation>（无）</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1839"/>
-        <source>Expiration:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1875"/>
+        <source>Set Expiration:</source>
+        <translation>设置到期时间：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1840"/>
-        <source>Authentication Method:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1888"/>
+        <source>Password Authentication</source>
+        <translation>密码验证</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1851"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3195"/>
-        <source>(Leave blank to keep existing password)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1889"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3269"/>
+        <source>Anonymous Authentication</source>
+        <translation>匿名验证</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1851"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3195"/>
-        <source>Enter password</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1890"/>
+        <source>User Certificate Authentication</source>
+        <translation>用户证书验证</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1852"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3268"/>
-        <source>Password:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1891"/>
+        <source>Root (Signed) Certificate Authentication</source>
+        <translation>根证书验证（签名证书）</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1859"/>
-        <source>Load Certificate (.crt / .pem)...</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1892"/>
+        <source>RADIUS Authentication</source>
+        <translation>RADIUS 身份验证</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1860"/>
-        <source>Create New Certificate...</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1893"/>
+        <source>NT Domain Authentication</source>
+        <translation>NT 域身份验证</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1862"/>
-        <source>Existing user certificate registered on server.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1863"/>
-        <source>No certificate file selected.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1878"/>
-        <source>Select Client X.509 Certificate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1880"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2300"/>
-        <source>Certificate Files (*.crt *.cer *.pem *.der);;All Files (*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1887"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2307"/>
-        <source>File Error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1887"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2307"/>
-        <source>Failed to open file: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1898"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2318"/>
-        <source>Invalid Certificate</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1894"/>
+        <source>This authentication method is unavailable on this server.</source>
+        <translation>此服务器不支持此身份验证方式。</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1899"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2319"/>
-        <source>Could not parse the selected file as a valid X.509 certificate.</source>
-        <translation type="unfinished"></translation>
+        <source>Only password and anonymous authentication are available on this server.</source>
+        <translation>此服务器仅支持密码验证和匿名验证。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1904"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3350"/>
+        <source>User Name:</source>
+        <translation>用户名：</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1905"/>
-        <source>Loaded: CN=%1 (Expires: %2)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2254"/>
+        <source>Full Name:</source>
+        <translation>全名：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1914"/>
-        <source>Create New User Certificate</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1906"/>
+        <source>Group:</source>
+        <translation>组：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1926"/>
-        <source> days</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1907"/>
+        <source>Note:</source>
+        <translation>备注：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1908"/>
+        <source>Expiration:</source>
+        <translation>到期时间：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1909"/>
+        <source>Authentication Method:</source>
+        <translation>身份验证方式：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1920"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3278"/>
+        <source>(Leave blank to keep existing password)</source>
+        <translation>（留空以保留现有密码）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1920"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3278"/>
+        <source>Enter password</source>
+        <translation>输入密码</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1921"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3351"/>
+        <source>Password:</source>
+        <translation>密码：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1928"/>
+        <source>Load Certificate (.crt / .pem)...</source>
+        <translation>加载证书 (.crt / .pem)...</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1929"/>
-        <source>Optional password for .p12 file</source>
-        <translation type="unfinished"></translation>
+        <source>Create New Certificate...</source>
+        <translation>创建新证书...</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1931"/>
-        <source>Common Name (CN):</source>
-        <translation type="unfinished"></translation>
+        <source>Existing user certificate registered on server.</source>
+        <translation>服务器上已注册用户证书。</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1932"/>
-        <source>Organization (O):</source>
-        <translation type="unfinished"></translation>
+        <source>No certificate file selected.</source>
+        <translation>未选择证书文件。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1933"/>
-        <source>Validity Period:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1947"/>
+        <source>Select Client X.509 Certificate</source>
+        <translation>选择客户端 X.509 证书</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1934"/>
-        <source>PKCS#12 Password:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1948"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2082"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2089"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2193"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2275"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2681"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2689"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3364"/>
-        <source>Input Error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1948"/>
-        <source>Common Name (CN) is required.</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1949"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2381"/>
+        <source>Certificate Files (*.crt *.cer *.pem *.der);;All Files (*)</source>
+        <translation>证书文件 (*.crt *.cer *.pem *.der);;所有文件 (*)</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1956"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2388"/>
+        <source>File Error</source>
+        <translation>文件错误</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1956"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2388"/>
+        <source>Failed to open file: %1</source>
+        <translation>无法打开文件：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1967"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2399"/>
+        <source>Invalid Certificate</source>
+        <translation>无效的证书</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1968"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2400"/>
+        <source>Could not parse the selected file as a valid X.509 certificate.</source>
+        <translation>无法将所选文件解析为有效的 X.509 证书。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1974"/>
+        <source>Loaded: CN=%1 (Expires: %2)</source>
+        <translation>已加载：CN=%1（到期时间：%2）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1983"/>
+        <source>Create New User Certificate</source>
+        <translation>创建新用户证书</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1995"/>
+        <source> days</source>
+        <translation> 天</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1998"/>
+        <source>Optional password for .p12 file</source>
+        <translation>.p12 文件密码（可选）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2000"/>
+        <source>Common Name (CN):</source>
+        <translation>通用名称 (CN)：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2001"/>
+        <source>Organization (O):</source>
+        <translation>组织 (O)：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2002"/>
+        <source>Validity Period:</source>
+        <translation>有效期：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2003"/>
+        <source>PKCS#12 Password:</source>
+        <translation>PKCS#12 密码：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2017"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2163"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2170"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2274"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2356"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2764"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2772"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3447"/>
+        <source>Input Error</source>
+        <translation>输入错误</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2017"/>
+        <source>Common Name (CN) is required.</source>
+        <translation>必须填写通用名称 (CN)。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2025"/>
         <source>Certificate Generation Error</source>
-        <translation type="unfinished"></translation>
+        <translation>证书生成错误</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1964"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2033"/>
         <source>Save Client Certificate &amp; Private Key for Client Device</source>
-        <translation type="unfinished"></translation>
+        <translation>为客户端设备保存客户端证书和私钥</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1966"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2035"/>
         <source>PKCS#12 Bundle (*.p12);;PEM Certificate + Key (*.crt)</source>
-        <translation type="unfinished"></translation>
+        <translation>PKCS#12 证书包 (*.p12);;PEM 证书和密钥 (*.crt)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2004"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2073"/>
         <source>Generated &amp; Ready: CN=%1 (Expires: %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>已生成并可用：CN=%1（到期时间：%2）</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2012"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2081"/>
         <source>Optional: Restrict to specific Subject Common Name (CN)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2013"/>
-        <source>Certificate CN:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2045"/>
-        <source>Anonymous authentication requires no password or certificate.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2047"/>
-        <source>Authenticates against the RADIUS server configured on this Virtual HUB.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2049"/>
-        <source>Authenticates against Windows NT / Active Directory domain (Windows server only).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2063"/>
-        <source>General &amp; Auth</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2067"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2178"/>
-        <source>Security Policy</source>
-        <translation type="unfinished"></translation>
+        <translation>可选：仅允许特定的证书使用者通用名称 (CN)</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="2082"/>
+        <source>Certificate CN:</source>
+        <translation>证书 CN：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2114"/>
+        <source>Anonymous authentication requires no password or certificate.</source>
+        <translation>匿名验证无需密码或证书。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2116"/>
+        <source>Authenticates against the RADIUS server configured on this Virtual HUB.</source>
+        <translation>通过此虚拟 HUB 上配置的 RADIUS 服务器进行身份验证。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2118"/>
+        <source>Authenticates against Windows NT / Active Directory domain (Windows server only).</source>
+        <translation>通过 Windows NT / Active Directory 域进行身份验证（仅限 Windows 服务器）。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2132"/>
+        <source>General &amp; Auth</source>
+        <translation>常规和身份验证</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2136"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2259"/>
+        <source>Security Policy</source>
+        <translation>安全策略</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2163"/>
         <source>Please enter a user name.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入用户名。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2090"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2171"/>
         <source>Please load a client certificate file for User Certificate authentication.</source>
-        <translation type="unfinished"></translation>
+        <translation>要使用用户证书验证，请加载客户端证书文件。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2130"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2211"/>
         <source>Loading group details...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在加载组详情...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2141"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2222"/>
         <source>Confirm Group Deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>确认删除组</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2142"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2223"/>
         <source>Are you sure you want to delete group &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
+        <translation>确定要删除组“%1”吗？</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2152"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2233"/>
         <source>Edit Group - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑组 - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2152"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2233"/>
         <source>Create New Group</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2162"/>
-        <source>e.g. admins</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2172"/>
-        <source>Group Name:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2174"/>
-        <source>Description:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2175"/>
-        <source>General</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2193"/>
-        <source>Please enter a group name.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2216"/>
-        <source>Confirm Session Disconnect</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2217"/>
-        <source>Disconnect active session &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2239"/>
-        <source>Session Name: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2240"/>
-        <source>User / Real User: %1 / %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2241"/>
-        <source>Group: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2242"/>
-        <source>Client IP / Host: %1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>创建新组</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="2243"/>
-        <source>Client Product: %1 (Ver %2 Build %3)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2244"/>
-        <source>Cipher / Encrypt / Compress: %1 / %2 / %3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2248"/>
-        <source>TCP Connections: %1 / %2 (Half: %3)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2252"/>
-        <source>VLAN ID: %1</source>
-        <translation type="unfinished"></translation>
+        <source>e.g. admins</source>
+        <translation>例如 admins</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="2253"/>
-        <source>Session Key: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2254"/>
-        <source>Connected Since: %1</source>
-        <translation type="unfinished"></translation>
+        <source>Group Name:</source>
+        <translation>组名：</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="2255"/>
-        <source>Last Comm: %1</source>
-        <translation type="unfinished"></translation>
+        <source>Description:</source>
+        <translation>说明：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2257"/>
-        <source>Recv Unicast: %1 bytes (%2 packets)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2256"/>
+        <source>General</source>
+        <translation>常规</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2258"/>
-        <source>Recv Broadcast: %1 bytes (%2 packets)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2274"/>
+        <source>Please enter a group name.</source>
+        <translation>请输入组名。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2259"/>
-        <source>Send Unicast: %1 bytes (%2 packets)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2260"/>
-        <source>Send Broadcast: %1 bytes (%2 packets)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2262"/>
-        <source>Session Status - %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2275"/>
-        <source>Please enter a RADIUS server host name or IP.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2290"/>
-        <source>Saving RADIUS settings...</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2297"/>
+        <source>Confirm Session Disconnect</source>
+        <translation>确认断开会话</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="2298"/>
-        <source>Select Trusted Root CA Certificate</source>
-        <translation type="unfinished"></translation>
+        <source>Disconnect active session &quot;%1&quot;?</source>
+        <translation>断开活动会话“%1”吗？</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2320"/>
+        <source>Session Name: %1</source>
+        <translation>会话名称：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2321"/>
+        <source>User / Real User: %1 / %2</source>
+        <translation>用户 / 实际用户：%1 / %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2322"/>
+        <source>Group: %1</source>
+        <translation>组：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2323"/>
+        <source>Client IP / Host: %1 (%2)</source>
+        <translation>客户端 IP / 主机：%1 (%2)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2324"/>
+        <source>Client Product: %1 (Ver %2 Build %3)</source>
+        <translation>客户端产品：%1（版本 %2，内部版本 %3）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2325"/>
+        <source>Cipher / Encrypt / Compress: %1 / %2 / %3</source>
+        <translation>加密算法 / 加密 / 压缩：%1 / %2 / %3</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2329"/>
+        <source>TCP Connections: %1 / %2 (Half: %3)</source>
+        <translation>TCP 连接数：%1 / %2（半双工：%3）</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="2333"/>
-        <source>Confirm CA Deletion</source>
-        <translation type="unfinished"></translation>
+        <source>VLAN ID: %1</source>
+        <translation>VLAN ID：%1</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="2334"/>
-        <source>Remove trusted CA certificate &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
+        <source>Session Key: %1</source>
+        <translation>会话密钥：%1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2348"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2335"/>
+        <source>Connected Since: %1</source>
+        <translation>连接开始时间：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2336"/>
+        <source>Last Comm: %1</source>
+        <translation>最近通信时间：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2338"/>
+        <source>Recv Unicast: %1 bytes (%2 packets)</source>
+        <translation>接收单播：%1 字节（%2 个数据包）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2339"/>
+        <source>Recv Broadcast: %1 bytes (%2 packets)</source>
+        <translation>接收广播：%1 字节（%2 个数据包）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2340"/>
+        <source>Send Unicast: %1 bytes (%2 packets)</source>
+        <translation>发送单播：%1 字节（%2 个数据包）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2341"/>
+        <source>Send Broadcast: %1 bytes (%2 packets)</source>
+        <translation>发送广播：%1 字节（%2 个数据包）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2343"/>
+        <source>Session Status - %1</source>
+        <translation>会话状态 - %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2356"/>
+        <source>Please enter a RADIUS server host name or IP.</source>
+        <translation>请输入 RADIUS 服务器的主机名或 IP 地址。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2371"/>
+        <source>Saving RADIUS settings...</source>
+        <translation>正在保存 RADIUS 设置...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2379"/>
+        <source>Select Trusted Root CA Certificate</source>
+        <translation>选择受信任的根 CA 证书</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2414"/>
+        <source>Confirm CA Deletion</source>
+        <translation>确认删除 CA</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2415"/>
+        <source>Remove trusted CA certificate &quot;%1&quot;?</source>
+        <translation>移除受信任的 CA 证书“%1”吗？</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2429"/>
         <source>Enable SecureNAT (Virtual NAT and Virtual DHCP Server) on Virtual HUB &quot;%1&quot;?
 Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a physical LAN with an active DHCP server, as it may cause IP conflicts.</source>
-        <translation type="unfinished"></translation>
+        <translation>在虚拟 HUB“%1”上启用 SecureNAT（虚拟 NAT 和虚拟 DHCP 服务器）吗？
+警告：如果此虚拟 HUB 已桥接到运行着 DHCP 服务器的物理局域网，请勿启用 SecureNAT，否则可能导致 IP 地址冲突。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2364"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2445"/>
         <source>Disable SecureNAT on Virtual HUB &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
+        <translation>在虚拟 HUB“%1”上禁用 SecureNAT 吗？</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2396"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2479"/>
         <source>Saving SecureNAT settings...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在保存 SecureNAT 设置...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2404"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2487"/>
         <source>SecureNAT Tables - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>SecureNAT 表 - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2412"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2420"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2495"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2503"/>
         <source>ID</source>
-        <translation type="unfinished"></translation>
+        <translation>ID</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2412"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2495"/>
         <source>Protocol</source>
-        <translation type="unfinished"></translation>
+        <translation>协议</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2413"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2496"/>
         <source>Send / Recv (Bytes)</source>
-        <translation type="unfinished"></translation>
+        <translation>发送 / 接收（字节）</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2413"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2496"/>
         <source>Created</source>
-        <translation type="unfinished"></translation>
+        <translation>创建时间</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2413"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2496"/>
         <source>Last Comm</source>
-        <translation type="unfinished"></translation>
+        <translation>最近通信</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2416"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2499"/>
         <source>Virtual NAT Sessions</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 NAT 会话</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2420"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2503"/>
         <source>Hostname</source>
-        <translation type="unfinished"></translation>
+        <translation>主机名</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2423"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2506"/>
         <source>Virtual DHCP Leases</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 DHCP 租约</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2517"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2600"/>
         <source>Password Mismatch</source>
-        <translation type="unfinished"></translation>
+        <translation>密码不匹配</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2518"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2601"/>
         <source>The new Virtual HUB administrator passwords do not match.</source>
-        <translation type="unfinished"></translation>
+        <translation>两次输入的虚拟 HUB 管理员新密码不一致。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2528"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2611"/>
         <source>Saving Virtual HUB properties...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在保存虚拟 HUB 属性...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2543"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2626"/>
         <source>Virtual HUB: %1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB：%1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2544"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2627"/>
         <source>SecureNAT: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>SecureNAT：%1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2544"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2791"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2627"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2874"/>
         <source>Enabled</source>
-        <translation type="unfinished"></translation>
+        <translation>已启用</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2544"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2791"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2627"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2874"/>
         <source>Disabled</source>
-        <translation type="unfinished"></translation>
+        <translation>已禁用</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2545"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2628"/>
         <source>Sessions: %1 (Client: %2, Bridge: %3)</source>
-        <translation type="unfinished"></translation>
+        <translation>会话数：%1（客户端：%2，网桥：%3）</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2546"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2629"/>
         <source>Users / Groups: %1 / %2</source>
-        <translation type="unfinished"></translation>
+        <translation>用户数 / 组数：%1 / %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2547"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2630"/>
         <source>MAC Tables / IP Tables: %1 / %2</source>
-        <translation type="unfinished"></translation>
+        <translation>MAC 地址表 / IP 地址表：%1 / %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2548"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2631"/>
         <source>Access Lists: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>访问列表数：%1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2549"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2632"/>
         <source>Total Logins: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>总登录次数：%1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2550"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2633"/>
         <source>Created Time: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>创建时间：%1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2551"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2634"/>
         <source>Last Comm Time: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>最近通信时间：%1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2552"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2635"/>
         <source>Last Login Time: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>最近登录时间：%1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2554"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2637"/>
         <source>Recv Unicast: %1 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>接收单播：%1 字节</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2555"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2638"/>
         <source>Recv Broadcast: %1 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>接收广播：%1 字节</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2556"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2639"/>
         <source>Send Unicast: %1 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>发送单播：%1 字节</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2557"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2640"/>
         <source>Send Broadcast: %1 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>发送广播：%1 字节</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2559"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2642"/>
         <source>Virtual HUB Status - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB 状态 - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2573"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2656"/>
         <source>Deny</source>
-        <translation type="unfinished"></translation>
+        <translation>拒绝</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2573"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2656"/>
         <source>Allow</source>
-        <translation type="unfinished"></translation>
+        <translation>允许</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2575"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2658"/>
         <source>(Single Host)</source>
-        <translation type="unfinished"></translation>
+        <translation>（单台主机）</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2625"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2708"/>
         <source>Saving Source IP access control list...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在保存源 IP 访问控制列表...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2641"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2724"/>
         <source>Edit Source IP Rule</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑源 IP 规则</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2641"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2724"/>
         <source>Add Source IP Rule</source>
-        <translation type="unfinished"></translation>
+        <translation>添加源 IP 规则</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2648"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2731"/>
         <source>Allow Connection</source>
-        <translation type="unfinished"></translation>
+        <translation>允许连接</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2649"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2732"/>
         <source>Deny Connection</source>
-        <translation type="unfinished"></translation>
+        <translation>拒绝连接</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2653"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2736"/>
         <source>e.g. 203.0.113.10 or 192.168.1.0</source>
-        <translation type="unfinished"></translation>
+        <translation>例如 203.0.113.10 或 192.168.1.0</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2655"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2738"/>
         <source>Specify Subnet Mask (Network Range)</source>
-        <translation type="unfinished"></translation>
+        <translation>指定子网掩码（网络范围）</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2659"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2742"/>
         <source>e.g. 255.255.255.0</source>
-        <translation type="unfinished"></translation>
+        <translation>例如 255.255.255.0</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2664"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2961"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2747"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3044"/>
         <source>Action:</source>
-        <translation type="unfinished"></translation>
+        <translation>操作：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2665"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2963"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2748"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3046"/>
         <source>Source IP Address:</source>
-        <translation type="unfinished"></translation>
+        <translation>源 IP 地址：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2681"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2764"/>
         <source>Please enter a source IP address.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入源 IP 地址。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2689"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2772"/>
         <source>Please enter a subnet mask.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入子网掩码。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2792"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2875"/>
         <source>Discard</source>
-        <translation type="unfinished"></translation>
+        <translation>丢弃</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2792"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2875"/>
         <source>Pass</source>
-        <translation type="unfinished"></translation>
+        <translation>放行</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2857"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2940"/>
         <source>Saving packet filter access list...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在保存数据包筛选访问列表...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2873"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2956"/>
         <source>Edit Packet Filter Rule</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑数据包筛选规则</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2873"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2956"/>
         <source>Add Packet Filter Rule</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2884"/>
-        <source>Rule description / memo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2886"/>
-        <source>Enable this packet filter rule</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2890"/>
-        <source>Pass Packet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2891"/>
-        <source>Discard Packet</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2895"/>
-        <source>IPv4</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2896"/>
-        <source>IPv6</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2904"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2906"/>
-        <source>0.0.0.0 or :: for any</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2905"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2907"/>
-        <source>255.255.255.0 or ffff:ffff::</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2910"/>
-        <source>All Protocols (0)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2911"/>
-        <source>TCP (6)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2912"/>
-        <source>UDP (17)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2913"/>
-        <source>ICMPv4 (1)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2914"/>
-        <source>ICMPv6 (58)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2915"/>
-        <source>IGMP (2)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2923"/>
-        <source>Custom (%1)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2929"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2939"/>
-        <source>Any</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2934"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2944"/>
-        <source>Same / Any</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2959"/>
-        <source>Memo / Note:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2962"/>
-        <source>IP Version:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2964"/>
-        <source>Source Subnet Mask:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2965"/>
-        <source>Destination IP Address:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2966"/>
-        <source>Destination Subnet Mask:</source>
-        <translation type="unfinished"></translation>
+        <translation>添加数据包筛选规则</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="2967"/>
-        <source>Protocol:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2968"/>
-        <source>Source Port Start:</source>
-        <translation type="unfinished"></translation>
+        <source>Rule description / memo</source>
+        <translation>规则说明 / 备注</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="2969"/>
-        <source>Source Port End:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2970"/>
-        <source>Destination Port Start:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2971"/>
-        <source>Destination Port End:</source>
-        <translation type="unfinished"></translation>
+        <source>Enable this packet filter rule</source>
+        <translation>启用此数据包筛选规则</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="2973"/>
-        <source>IP &amp; Protocol</source>
-        <translation type="unfinished"></translation>
+        <source>Pass Packet</source>
+        <translation>放行数据包</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2980"/>
-        <source>Optional source VPN user name</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2974"/>
+        <source>Discard Packet</source>
+        <translation>丢弃数据包</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2982"/>
-        <source>Optional destination VPN user name</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2978"/>
+        <source>IPv4</source>
+        <translation>IPv4</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2984"/>
-        <source>Filter by Source MAC Address</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2979"/>
+        <source>IPv6</source>
+        <translation>IPv6</translation>
     </message>
     <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2987"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2989"/>
+        <source>0.0.0.0 or :: for any</source>
+        <translation>任意地址请填 0.0.0.0 或 ::</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2988"/>
         <location filename="../src/ui/HubManageDialog.cpp" line="2990"/>
-        <source>Filter by Destination MAC Address</source>
-        <translation type="unfinished"></translation>
+        <source>255.255.255.0 or ffff:ffff::</source>
+        <translation>255.255.255.0 或 ffff:ffff::</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2993"/>
+        <source>All Protocols (0)</source>
+        <translation>所有协议 (0)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2994"/>
+        <source>TCP (6)</source>
+        <translation>TCP (6)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2995"/>
+        <source>UDP (17)</source>
+        <translation>UDP (17)</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="2996"/>
-        <source>Filter by TCP Connection State</source>
-        <translation type="unfinished"></translation>
+        <source>ICMPv4 (1)</source>
+        <translation>ICMPv4 (1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2999"/>
-        <source>Unestablished TCP Packets (SYN, etc.)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2997"/>
+        <source>ICMPv6 (58)</source>
+        <translation>ICMPv6 (58)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3000"/>
-        <source>Established TCP Packets (ACK/RST)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2998"/>
+        <source>IGMP (2)</source>
+        <translation>IGMP (2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3010"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3015"/>
-        <source> %</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3006"/>
+        <source>Custom (%1)</source>
+        <translation>自定义 (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3019"/>
-        <source>Optional HTTP redirect URL for Pass rules</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3021"/>
-        <source>Source User:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3012"/>
         <location filename="../src/ui/HubManageDialog.cpp" line="3022"/>
-        <source>Destination User:</source>
-        <translation type="unfinished"></translation>
+        <source>Any</source>
+        <translation>任意</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3024"/>
-        <source>Source MAC:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3025"/>
-        <source>Source MAC Mask:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3017"/>
         <location filename="../src/ui/HubManageDialog.cpp" line="3027"/>
+        <source>Same / Any</source>
+        <translation>相同 / 任意</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3042"/>
+        <source>Memo / Note:</source>
+        <translation>说明 / 备注：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3045"/>
+        <source>IP Version:</source>
+        <translation>IP 版本：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3047"/>
+        <source>Source Subnet Mask:</source>
+        <translation>源子网掩码：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3048"/>
+        <source>Destination IP Address:</source>
+        <translation>目标 IP 地址：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3049"/>
+        <source>Destination Subnet Mask:</source>
+        <translation>目标子网掩码：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3050"/>
+        <source>Protocol:</source>
+        <translation>协议：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3051"/>
+        <source>Source Port Start:</source>
+        <translation>源起始端口：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3052"/>
+        <source>Source Port End:</source>
+        <translation>源结束端口：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3053"/>
+        <source>Destination Port Start:</source>
+        <translation>目标起始端口：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3054"/>
+        <source>Destination Port End:</source>
+        <translation>目标结束端口：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3056"/>
+        <source>IP &amp; Protocol</source>
+        <translation>IP 和协议</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3063"/>
+        <source>Optional source VPN user name</source>
+        <translation>源 VPN 用户名（可选）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3065"/>
+        <source>Optional destination VPN user name</source>
+        <translation>目标 VPN 用户名（可选）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3067"/>
+        <source>Filter by Source MAC Address</source>
+        <translation>按源 MAC 地址筛选</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3073"/>
+        <source>Filter by Destination MAC Address</source>
+        <translation>按目标 MAC 地址筛选</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3079"/>
+        <source>Filter by TCP Connection State</source>
+        <translation>按 TCP 连接状态筛选</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3082"/>
+        <source>Unestablished TCP Packets (SYN, etc.)</source>
+        <translation>未建立连接的 TCP 数据包（SYN 等）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3083"/>
+        <source>Established TCP Packets (ACK/RST)</source>
+        <translation>已建立连接的 TCP 数据包 (ACK/RST)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3093"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3098"/>
+        <source> %</source>
+        <translation> %</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3102"/>
+        <source>Optional HTTP redirect URL for Pass rules</source>
+        <translation>放行规则的 HTTP 重定向 URL（可选）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3104"/>
+        <source>Source User:</source>
+        <translation>源用户：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3105"/>
+        <source>Destination User:</source>
+        <translation>目标用户：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3107"/>
+        <source>Source MAC:</source>
+        <translation>源 MAC 地址：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3108"/>
+        <source>Source MAC Mask:</source>
+        <translation>源 MAC 掩码：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3110"/>
         <source>Destination MAC:</source>
-        <translation type="unfinished"></translation>
+        <translation>目标 MAC 地址：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3028"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3111"/>
         <source>Destination MAC Mask:</source>
-        <translation type="unfinished"></translation>
+        <translation>目标 MAC 掩码：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3030"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3113"/>
         <source>TCP State:</source>
-        <translation type="unfinished"></translation>
+        <translation>TCP 状态：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3031"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3114"/>
         <source>Packet Delay:</source>
-        <translation type="unfinished"></translation>
+        <translation>数据包延迟：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3032"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3115"/>
         <source>Packet Jitter:</source>
-        <translation type="unfinished"></translation>
+        <translation>延迟抖动：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3033"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3116"/>
         <source>Packet Loss:</source>
-        <translation type="unfinished"></translation>
+        <translation>丢包率：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3034"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3117"/>
         <source>HTTP Redirect URL:</source>
-        <translation type="unfinished"></translation>
+        <translation>HTTP 重定向 URL：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3036"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3119"/>
         <source>Users / MAC / Simulation</source>
-        <translation type="unfinished"></translation>
+        <translation>用户 / MAC / 模拟</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3109"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3192"/>
         <source>Loading cascade connection settings...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在加载级联连接设置...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3120"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3203"/>
         <source>Confirm Cascade Deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>确认删除级联连接</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3121"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3204"/>
         <source>Are you sure you want to delete cascade connection &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
+        <translation>确定要删除级联连接“%1”吗？</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3158"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3241"/>
         <source>Edit Cascade Connection - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑级联连接 - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3159"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3242"/>
         <source>New Cascade Connection</source>
-        <translation type="unfinished"></translation>
+        <translation>新建级联连接</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3170"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3253"/>
         <source>e.g. Tokyo-Branch-Link</source>
-        <translation type="unfinished"></translation>
+        <translation>例如 Tokyo-Branch-Link</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3175"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3258"/>
         <source>vpn.example.com or 203.0.113.5</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3182"/>
-        <source>DEFAULT</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3185"/>
-        <source>Standard Password Authentication</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3187"/>
-        <source>Client Certificate Authentication</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3198"/>
-        <source>Load Client Cert (.crt)...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3199"/>
-        <source>Load Private Key (.key)...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3201"/>
-        <source>Client cert loaded.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3201"/>
-        <source>No cert loaded.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3212"/>
-        <source>Select Client Certificate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3213"/>
-        <source>Certificates (*.crt *.cer *.pem *.der);;All Files (*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3226"/>
-        <source>Cert ready (Key: %1)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3226"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3242"/>
-        <source>Missing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3226"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3242"/>
-        <source>Ready</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3234"/>
-        <source>Select Private Key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3235"/>
-        <source>Private Keys (*.key *.pem *.der);;All Files (*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3242"/>
-        <source>Key ready (Cert: %1)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3246"/>
-        <source>Start Cascade Connection immediately (Online)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3249"/>
-        <source>Verify Destination Server SSL Certificate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3262"/>
-        <source>Connection Name:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3263"/>
-        <source>Destination Host:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3264"/>
-        <source>TCP Port:</source>
-        <translation type="unfinished"></translation>
+        <translation>vpn.example.com 或 203.0.113.5</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="3265"/>
-        <source>Destination Virtual HUB:</source>
-        <translation type="unfinished"></translation>
+        <source>DEFAULT</source>
+        <translation>DEFAULT</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3266"/>
-        <source>Auth Method:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3268"/>
+        <source>Standard Password Authentication</source>
+        <translation>标准密码验证</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3269"/>
-        <source>Client Certificate:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3270"/>
+        <source>Client Certificate Authentication</source>
+        <translation>客户端证书验证</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3273"/>
-        <source>Connection &amp; Auth</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3281"/>
+        <source>Load Client Cert (.crt)...</source>
+        <translation>加载客户端证书 (.crt)...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3288"/>
-        <source>Encrypt VPN Session with SSL/TLS</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3282"/>
+        <source>Load Private Key (.key)...</source>
+        <translation>加载私钥 (.key)...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3291"/>
-        <source>Use Data Compression</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3284"/>
+        <source>Client cert loaded.</source>
+        <translation>已加载客户端证书。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3294"/>
-        <source>Use Half-Duplex Mode</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3284"/>
+        <source>No cert loaded.</source>
+        <translation>未加载证书。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3297"/>
-        <source>Disable UDP Acceleration</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3295"/>
+        <source>Select Client Certificate</source>
+        <translation>选择客户端证书</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3300"/>
-        <source>Disable Routing Tracking (no automatic gateway route adjustment)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3303"/>
-        <source>Disable VoIP / QoS Function</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3307"/>
-        <source>Direct TCP/IP Connection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3308"/>
-        <source>HTTP Proxy Server</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3296"/>
+        <source>Certificates (*.crt *.cer *.pem *.der);;All Files (*)</source>
+        <translation>证书 (*.crt *.cer *.pem *.der);;所有文件 (*)</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="3309"/>
-        <source>SOCKS4 Proxy Server</source>
-        <translation type="unfinished"></translation>
+        <source>Cert ready (Key: %1)</source>
+        <translation>证书已就绪（密钥：%1）</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3310"/>
-        <source>SOCKS5 Proxy Server</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3309"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3325"/>
+        <source>Missing</source>
+        <translation>缺失</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3334"/>
-        <source>Max TCP Connections:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3309"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3325"/>
+        <source>Ready</source>
+        <translation>就绪</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3335"/>
-        <source>Reconnect Interval:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3317"/>
+        <source>Select Private Key</source>
+        <translation>选择私钥</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3342"/>
-        <source>Proxy Type:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3318"/>
+        <source>Private Keys (*.key *.pem *.der);;All Files (*)</source>
+        <translation>私钥 (*.key *.pem *.der);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3343"/>
-        <source>Proxy Host:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3325"/>
+        <source>Key ready (Cert: %1)</source>
+        <translation>密钥已就绪（证书：%1）</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3344"/>
-        <source>Proxy Port:</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3329"/>
+        <source>Start Cascade Connection immediately (Online)</source>
+        <translation>立即启动级联连接（在线）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3332"/>
+        <source>Verify Destination Server SSL Certificate</source>
+        <translation>验证目标服务器的 SSL 证书</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="3345"/>
-        <source>Proxy User:</source>
-        <translation type="unfinished"></translation>
+        <source>Connection Name:</source>
+        <translation>连接名称：</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="3346"/>
-        <source>Proxy Password:</source>
-        <translation type="unfinished"></translation>
+        <source>Destination Host:</source>
+        <translation>目标主机：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3347"/>
+        <source>TCP Port:</source>
+        <translation>TCP 端口：</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="3348"/>
+        <source>Destination Virtual HUB:</source>
+        <translation>目标虚拟 HUB：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3349"/>
+        <source>Auth Method:</source>
+        <translation>验证方式：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3352"/>
+        <source>Client Certificate:</source>
+        <translation>客户端证书：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3356"/>
+        <source>Connection &amp; Auth</source>
+        <translation>连接和身份验证</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3371"/>
+        <source>Encrypt VPN Session with SSL/TLS</source>
+        <translation>使用 SSL/TLS 加密 VPN 会话</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3374"/>
+        <source>Use Data Compression</source>
+        <translation>使用数据压缩</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3377"/>
+        <source>Use Half-Duplex Mode</source>
+        <translation>使用半双工模式</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3380"/>
+        <source>Disable UDP Acceleration</source>
+        <translation>禁用 UDP 加速</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3383"/>
+        <source>Disable Routing Tracking (no automatic gateway route adjustment)</source>
+        <translation>禁用路由跟踪（不自动调整网关路由）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3386"/>
+        <source>Disable VoIP / QoS Function</source>
+        <translation>禁用 VoIP / QoS 功能</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3390"/>
+        <source>Direct TCP/IP Connection</source>
+        <translation>直接 TCP/IP 连接</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3391"/>
+        <source>HTTP Proxy Server</source>
+        <translation>HTTP 代理服务器</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3392"/>
+        <source>SOCKS4 Proxy Server</source>
+        <translation>SOCKS4 代理服务器</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3393"/>
+        <source>SOCKS5 Proxy Server</source>
+        <translation>SOCKS5 代理服务器</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3417"/>
+        <source>Max TCP Connections:</source>
+        <translation>最大 TCP 连接数：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3418"/>
+        <source>Reconnect Interval:</source>
+        <translation>重连间隔：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3425"/>
+        <source>Proxy Type:</source>
+        <translation>代理类型：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3426"/>
+        <source>Proxy Host:</source>
+        <translation>代理主机：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3427"/>
+        <source>Proxy Port:</source>
+        <translation>代理端口：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3428"/>
+        <source>Proxy User:</source>
+        <translation>代理用户名：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3429"/>
+        <source>Proxy Password:</source>
+        <translation>代理密码：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3431"/>
         <source>Tunnel &amp; Proxy</source>
-        <translation type="unfinished"></translation>
+        <translation>隧道和代理</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3365"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3448"/>
         <source>Connection Name, Destination Host, and Destination Virtual HUB are required.</source>
-        <translation type="unfinished"></translation>
+        <translation>必须指定连接名称、目标主机和目标虚拟 HUB。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3430"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3513"/>
         <source>Delete MAC address entry %1 (Session: %2)?</source>
-        <translation type="unfinished"></translation>
+        <translation>删除 MAC 地址条目 %1（会话：%2）吗？</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3433"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3516"/>
         <source>Delete %1 selected MAC table entries?</source>
-        <translation type="unfinished"></translation>
+        <translation>删除选中的 %1 个 MAC 地址表条目吗？</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3435"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3518"/>
         <source>Delete MAC Table Entry</source>
-        <translation type="unfinished"></translation>
+        <translation>删除 MAC 地址表条目</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3459"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3542"/>
         <source>Delete IP address entry %1 (Session: %2)?</source>
-        <translation type="unfinished"></translation>
+        <translation>删除 IP 地址条目 %1（会话：%2）吗？</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3462"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3545"/>
         <source>Delete %1 selected IP table entries?</source>
-        <translation type="unfinished"></translation>
+        <translation>删除选中的 %1 个 IP 地址表条目吗？</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3464"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3547"/>
         <source>Delete IP Table Entry</source>
-        <translation type="unfinished"></translation>
+        <translation>删除 IP 地址表条目</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3496"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3583"/>
+        <source>Load failed. Close and reopen to retry.</source>
+        <translation>加载失败。请关闭窗口后重新打开以重试。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3588"/>
+        <source>Save failed. Your changes are still here.</source>
+        <translation>保存失败。您所做的更改仍保留在此窗口中。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3598"/>
         <source>Virtual HUB Admin Options - %1</source>
         <translation>虚拟 HUB 管理选项 - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3497"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3599"/>
         <source>Virtual HUB Extended Options - %1</source>
         <translation>虚拟 HUB 扩展选项 - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3504"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3606"/>
         <source>Configure permissions and limits applied when a user logs in with Virtual HUB Administrator privileges.</source>
         <translation>设置以虚拟 HUB 管理员身份登录时适用的权限和限制。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3505"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3607"/>
         <source>Configure advanced low-level Virtual HUB behavioral parameters. Modify with caution.</source>
         <translation>设置虚拟 HUB 的高级运行参数。请谨慎修改。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3511"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3613"/>
         <source>Filter:</source>
         <translation>筛选：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3513"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3615"/>
         <source>Search by option name or description...</source>
         <translation>按选项名称或说明搜索...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3519"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3621"/>
         <source>Option Name</source>
         <translation>选项名称</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3519"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3621"/>
         <source>Value</source>
         <translation>值</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3529"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3631"/>
         <source>Loading options...</source>
         <translation>正在加载选项...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3532"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3696"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3634"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3806"/>
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3534"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3698"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3636"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3808"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3596"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3705"/>
         <source>Loaded %1 option(s).</source>
         <translation>已加载 %1 个选项。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3607"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3716"/>
         <source>Virtual HUB Admin Options saved.</source>
         <translation>已保存虚拟 HUB 管理选项。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3619"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3728"/>
         <source>Virtual HUB Extended Options saved.</source>
         <translation>已保存虚拟 HUB 扩展选项。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3636"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3745"/>
         <source>Invalid Value</source>
         <translation>值无效</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3637"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3746"/>
         <source>Option &quot;%1&quot; requires an unsigned integer (0 to 4294967295).</source>
         <translation>请为选项“%1”输入 0 到 4294967295 之间的整数。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3649"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3759"/>
         <source>Saving options...</source>
         <translation>正在保存选项...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3672"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3782"/>
         <source>Client Login Message - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>客户端登录消息 - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3678"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3788"/>
         <source>Enter a message to display on client computers when users connect to Virtual HUB &quot;%1&quot;. Leave empty to disable the login message.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入用户连接到虚拟 HUB“%1”时要在客户端计算机上显示的消息。留空可禁用登录消息。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3686"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3796"/>
         <source>Welcome to VPN... (Leave blank for no message)</source>
-        <translation type="unfinished"></translation>
+        <translation>欢迎使用 VPN...（不显示消息请留空）</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3691"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3801"/>
         <source>Loading message...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在加载消息...</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3694"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3804"/>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>清空</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3717"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3828"/>
         <source>No login message configured.</source>
-        <translation type="unfinished"></translation>
+        <translation>未设置登录消息。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3718"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3829"/>
         <source>Loaded (%1 characters).</source>
-        <translation type="unfinished"></translation>
+        <translation>已加载（%1 个字符）。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3727"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3838"/>
         <source>Virtual HUB login message saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存虚拟 HUB 登录消息。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3739"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="3850"/>
         <source>Saving message...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在保存消息...</translation>
     </message>
 </context>
 <context>
     <name>L3SwitchDialog</name>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="24"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="25"/>
         <source>Virtual Layer 3 Switches - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟三层交换机 - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="30"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="31"/>
         <source>Virtual Layer 3 Switches</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟三层交换机</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="34"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="35"/>
         <source>Switch Name</source>
-        <translation type="unfinished"></translation>
+        <translation>交换机名称</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="34"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="35"/>
         <source>Status</source>
-        <translation type="unfinished"></translation>
+        <translation>状态</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="34"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="35"/>
         <source>Active</source>
-        <translation type="unfinished"></translation>
+        <translation>活动</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="34"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="35"/>
         <source>Interfaces</source>
-        <translation type="unfinished"></translation>
+        <translation>接口</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="34"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="35"/>
         <source>Routes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="45"/>
-        <source>New L3 Switch Name (e.g. L3SW1)</source>
-        <translation type="unfinished"></translation>
+        <translation>路由</translation>
     </message>
     <message>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="46"/>
-        <source>Create Switch</source>
-        <translation type="unfinished"></translation>
+        <source>New L3 Switch Name (e.g. L3SW1)</source>
+        <translation>新三层交换机名称（例如 L3SW1）</translation>
     </message>
     <message>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="47"/>
-        <source>Start</source>
-        <translation type="unfinished"></translation>
+        <source>Create Switch</source>
+        <translation>创建交换机</translation>
     </message>
     <message>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="48"/>
-        <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <source>Start</source>
+        <translation>启动</translation>
     </message>
     <message>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="49"/>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="50"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>删除</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="69"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="70"/>
         <source>Virtual HUB</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="69"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="70"/>
         <source>IP Address</source>
-        <translation type="unfinished"></translation>
+        <translation>IP 地址</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="69"/>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="106"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="70"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="107"/>
         <source>Subnet Mask</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="86"/>
-        <source>Add Interface</source>
-        <translation type="unfinished"></translation>
+        <translation>子网掩码</translation>
     </message>
     <message>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="87"/>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="124"/>
+        <source>Add Interface</source>
+        <translation>添加接口</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="88"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="125"/>
         <source>Remove Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>移除所选项</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="89"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="90"/>
         <source>HUB:</source>
-        <translation type="unfinished"></translation>
+        <translation>HUB：</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="91"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="92"/>
         <source>IP:</source>
-        <translation type="unfinished"></translation>
+        <translation>IP：</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="93"/>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="128"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="94"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="129"/>
         <source>Mask:</source>
-        <translation type="unfinished"></translation>
+        <translation>掩码：</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="99"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="100"/>
         <source>Virtual Interfaces</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟接口</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="106"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="107"/>
         <source>Network Address</source>
-        <translation type="unfinished"></translation>
+        <translation>网络地址</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="106"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="107"/>
         <source>Gateway</source>
-        <translation type="unfinished"></translation>
+        <translation>网关</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="106"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="107"/>
         <source>Metric</source>
-        <translation type="unfinished"></translation>
+        <translation>跃点数</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="123"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="124"/>
         <source>Add Route</source>
-        <translation type="unfinished"></translation>
+        <translation>添加路由</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="126"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="127"/>
         <source>Net:</source>
-        <translation type="unfinished"></translation>
+        <translation>网络：</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="130"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="131"/>
         <source>GW:</source>
-        <translation type="unfinished"></translation>
+        <translation>网关：</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="132"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="133"/>
         <source>Metric:</source>
-        <translation type="unfinished"></translation>
+        <translation>跃点数：</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="138"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="139"/>
         <source>Static Routing Table</source>
-        <translation type="unfinished"></translation>
+        <translation>静态路由表</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="143"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="144"/>
         <source>Loading L3 switches...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在加载三层交换机...</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="182"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="183"/>
         <source>Started</source>
-        <translation type="unfinished"></translation>
+        <translation>已启动</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="182"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="183"/>
         <source>Stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>已停止</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="183"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="184"/>
         <source>Yes</source>
-        <translation type="unfinished"></translation>
+        <translation>是</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="183"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="184"/>
         <source>No</source>
-        <translation type="unfinished"></translation>
+        <translation>否</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="202"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="203"/>
         <source>Loaded %1 L3 switch(es).</source>
-        <translation type="unfinished"></translation>
+        <translation>已加载 %1 台三层交换机。</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="279"/>
-        <source>Error (%1): %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="347"/>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="395"/>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="425"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="341"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="389"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="419"/>
         <source>Validation</source>
-        <translation type="unfinished"></translation>
+        <translation>输入验证</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="347"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="341"/>
         <source>Please enter a name for the new L3 switch.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入新三层交换机的名称。</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="359"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="353"/>
         <source>Delete L3 Switch</source>
-        <translation type="unfinished"></translation>
+        <translation>删除三层交换机</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="360"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="354"/>
         <source>Delete Layer 3 switch &apos;%1&apos;?</source>
-        <translation type="unfinished"></translation>
+        <translation>删除三层交换机“%1”吗？</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="395"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="389"/>
         <source>Please specify both IP address and subnet mask.</source>
-        <translation type="unfinished"></translation>
+        <translation>请指定 IP 地址和子网掩码。</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="425"/>
+        <location filename="../src/ui/L3SwitchDialog.cpp" line="419"/>
         <source>Please specify network address, subnet mask, and gateway.</source>
-        <translation type="unfinished"></translation>
+        <translation>请指定网络地址、子网掩码和网关。</translation>
     </message>
 </context>
 <context>
     <name>LocalBridgeDialog</name>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="23"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="24"/>
         <source>Local Bridge Settings - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>本地桥接设置 - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="30"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="31"/>
         <source>Configured Local Bridges</source>
-        <translation type="unfinished"></translation>
+        <translation>已配置的本地网桥</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="32"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="33"/>
         <source>Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="38"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="39"/>
         <source>Virtual HUB</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="38"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="39"/>
         <source>LAN Adapter / Device</source>
-        <translation type="unfinished"></translation>
+        <translation>局域网适配器 / 设备</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="38"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="39"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>类型</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="38"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="39"/>
         <source>Status</source>
-        <translation type="unfinished"></translation>
+        <translation>状态</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="51"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="52"/>
         <source>Delete Selected Bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>删除所选网桥</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="58"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="59"/>
         <source>Create New Local Bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>创建新本地网桥</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="68"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="69"/>
         <source>Bridge with Physical / Virtual LAN Adapter:</source>
-        <translation type="unfinished"></translation>
+        <translation>桥接到物理 / 虚拟局域网适配器：</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="72"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="73"/>
         <source>Create New tap Device (Linux only):</source>
-        <translation type="unfinished"></translation>
+        <translation>创建新的 tap 设备（仅限 Linux）：</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="74"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="75"/>
         <source>e.g. soft (creates tap_soft)</source>
-        <translation type="unfinished"></translation>
+        <translation>例如 soft（创建 tap_soft）</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="79"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="80"/>
         <source>Virtual HUB:</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB：</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="86"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="87"/>
         <source>Create Local Bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>创建本地网桥</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="97"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="98"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="113"/>
-        <source>Linux tap Device</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="113"/>
-        <source>Ethernet Bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭</translation>
     </message>
     <message>
         <location filename="../src/ui/LocalBridgeDialog.cpp" line="114"/>
+        <source>Linux tap Device</source>
+        <translation>Linux tap 设备</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="114"/>
+        <source>Ethernet Bridge</source>
+        <translation>以太网网桥</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="115"/>
         <source>Offline</source>
-        <translation type="unfinished"></translation>
+        <translation>离线</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="116"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="117"/>
         <source>Operating</source>
-        <translation type="unfinished"></translation>
+        <translation>运行中</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="118"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="119"/>
         <source>Error / Inactive</source>
-        <translation type="unfinished"></translation>
+        <translation>错误 / 未运行</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="126"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="127"/>
         <source>Loaded %1 local bridge(s).</source>
-        <translation type="unfinished"></translation>
+        <translation>已加载 %1 个本地网桥。</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="165"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="168"/>
         <source>Refreshing...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在刷新...</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="196"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="199"/>
         <source>Input Error</source>
-        <translation type="unfinished"></translation>
+        <translation>输入错误</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="197"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="200"/>
         <source>Please enter a tap device name.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入 tap 设备名称。</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="198"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="201"/>
         <source>Please select a LAN adapter.</source>
-        <translation type="unfinished"></translation>
+        <translation>请选择局域网适配器。</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="214"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="217"/>
         <source>Confirm Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>确认删除</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="215"/>
+        <location filename="../src/ui/LocalBridgeDialog.cpp" line="218"/>
         <source>Delete local bridge between Virtual HUB &quot;%1&quot; and &quot;%2&quot;?</source>
-        <translation type="unfinished"></translation>
+        <translation>删除虚拟 HUB“%1”和“%2”之间的本地网桥吗？</translation>
     </message>
 </context>
 <context>
     <name>LogViewerDialog</name>
     <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="26"/>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="27"/>
         <source>Server &amp; HUB Log Files - %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="34"/>
-        <source>Log File Path</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器和 HUB 日志文件 - %1</translation>
     </message>
     <message>
         <location filename="../src/ui/LogViewerDialog.cpp" line="35"/>
-        <source>Server Name</source>
-        <translation type="unfinished"></translation>
+        <source>Log File Path</source>
+        <translation>日志文件路径</translation>
     </message>
     <message>
         <location filename="../src/ui/LogViewerDialog.cpp" line="36"/>
-        <source>Size (Bytes)</source>
-        <translation type="unfinished"></translation>
+        <source>Server Name</source>
+        <translation>服务器名称</translation>
     </message>
     <message>
         <location filename="../src/ui/LogViewerDialog.cpp" line="37"/>
+        <source>Size (Bytes)</source>
+        <translation>大小（字节）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="38"/>
         <source>Updated Time</source>
-        <translation type="unfinished"></translation>
+        <translation>更新时间</translation>
     </message>
     <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="46"/>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="47"/>
         <source>Select a log file above and click &apos;View Log&apos; or double-click a row...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="54"/>
-        <source>Refresh List</source>
-        <translation type="unfinished"></translation>
+        <translation>在上方选择日志文件并单击“查看日志”，或双击相应行...</translation>
     </message>
     <message>
         <location filename="../src/ui/LogViewerDialog.cpp" line="55"/>
-        <source>View Log</source>
-        <translation type="unfinished"></translation>
+        <source>Refresh List</source>
+        <translation>刷新列表</translation>
     </message>
     <message>
         <location filename="../src/ui/LogViewerDialog.cpp" line="56"/>
-        <source>Download &amp;&amp; Save...</source>
-        <translation type="unfinished"></translation>
+        <source>View Log</source>
+        <translation>查看日志</translation>
     </message>
     <message>
         <location filename="../src/ui/LogViewerDialog.cpp" line="57"/>
+        <source>Download &amp;&amp; Save...</source>
+        <translation>下载并保存...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="58"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="69"/>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="70"/>
         <source>Ready</source>
-        <translation type="unfinished"></translation>
+        <translation>就绪</translation>
     </message>
     <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="103"/>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="104"/>
         <source>Found %1 log file(s).</source>
-        <translation type="unfinished"></translation>
+        <translation>找到 %1 个日志文件。</translation>
     </message>
     <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="114"/>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="128"/>
         <source>Fetching log file list...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在获取日志文件列表...</translation>
     </message>
     <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="137"/>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="151"/>
         <source>Downloading %1... (%2 / %3 bytes)</source>
-        <translation type="unfinished"></translation>
+        <translation>正在下载 %1...（%2 / %3 字节）</translation>
     </message>
     <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="148"/>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="162"/>
         <source>Loaded %1 (%2 bytes).</source>
-        <translation type="unfinished"></translation>
+        <translation>已加载 %1（%2 字节）。</translation>
     </message>
     <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="156"/>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="170"/>
         <source>Save Log File</source>
-        <translation type="unfinished"></translation>
+        <translation>保存日志文件</translation>
     </message>
     <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="156"/>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="170"/>
         <source>Log Files (*.log);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>日志文件 (*.log);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="164"/>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="178"/>
         <source>Saved to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存到 %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="168"/>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="182"/>
         <source>Save Error</source>
-        <translation type="unfinished"></translation>
+        <translation>保存错误</translation>
     </message>
     <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="168"/>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="182"/>
         <source>Failed to write file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法写入文件：%1</translation>
     </message>
     <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="187"/>
+        <location filename="../src/ui/LogViewerDialog.cpp" line="201"/>
         <source>Downloading %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在下载 %1...</translation>
     </message>
 </context>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="86"/>
+        <location filename="../src/ui/MainWindow.cpp" line="88"/>
         <source>qvpnsmgr - SoftEther VPN Server Manager</source>
-        <translation type="unfinished"></translation>
+        <translation>qvpnsmgr - SoftEther VPN 服务器管理器</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="90"/>
+        <location filename="../src/ui/MainWindow.cpp" line="92"/>
         <source>&amp;Language</source>
-        <translation type="unfinished"></translation>
+        <translation>语言(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="107"/>
+        <location filename="../src/ui/MainWindow.cpp" line="109"/>
         <source>Language Changed</source>
-        <translation type="unfinished"></translation>
+        <translation>语言已更改</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="108"/>
+        <location filename="../src/ui/MainWindow.cpp" line="110"/>
         <source>Please restart qvpnsmgr to apply the new language setting.</source>
-        <translation type="unfinished"></translation>
+        <translation>请重新启动 qvpnsmgr 以应用新的语言设置。</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="112"/>
+        <location filename="../src/ui/MainWindow.cpp" line="114"/>
         <source>System Default</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="176"/>
-        <source>Main Toolbar</source>
-        <translation type="unfinished"></translation>
+        <translation>系统默认</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="178"/>
-        <source>New Setting</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="179"/>
-        <location filename="../src/ui/MainWindow.cpp" line="239"/>
-        <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <source>Main Toolbar</source>
+        <translation>主工具栏</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="180"/>
-        <location filename="../src/ui/MainWindow.cpp" line="240"/>
-        <location filename="../src/ui/MainWindow.cpp" line="308"/>
-        <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <source>New Setting</source>
+        <translation>新建连接</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="181"/>
+        <location filename="../src/ui/MainWindow.cpp" line="241"/>
+        <source>Edit</source>
+        <translation>编辑</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="182"/>
-        <location filename="../src/ui/MainWindow.cpp" line="911"/>
-        <source>Connect</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="183"/>
-        <location filename="../src/ui/MainWindow.cpp" line="236"/>
-        <source>Disconnect</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/MainWindow.cpp" line="242"/>
+        <location filename="../src/ui/MainWindow.cpp" line="310"/>
+        <source>Delete</source>
+        <translation>删除</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="184"/>
-        <location filename="../src/ui/MainWindow.cpp" line="235"/>
+        <location filename="../src/ui/MainWindow.cpp" line="969"/>
+        <source>Connect</source>
+        <translation>连接</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="185"/>
+        <location filename="../src/ui/MainWindow.cpp" line="238"/>
+        <source>Disconnect</source>
+        <translation>断开连接</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="186"/>
+        <location filename="../src/ui/MainWindow.cpp" line="237"/>
         <source>Refresh (F5)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="191"/>
-        <source>&amp;Help</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="192"/>
-        <source>About qvpnsmgr...</source>
-        <translation type="unfinished"></translation>
+        <translation>刷新 (F5)</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="193"/>
+        <source>&amp;Help</source>
+        <translation>帮助(&amp;H)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="194"/>
+        <source>About qvpnsmgr...</source>
+        <translation>关于 qvpnsmgr...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="195"/>
         <source>About Qt...</source>
-        <translation type="unfinished"></translation>
+        <translation>关于 Qt...</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="202"/>
+        <location filename="../src/ui/MainWindow.cpp" line="204"/>
         <source>E&amp;xit</source>
-        <translation type="unfinished"></translation>
+        <translation>退出(&amp;X)</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="212"/>
+        <location filename="../src/ui/MainWindow.cpp" line="214"/>
         <source>Connection Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="250"/>
-        <source>Server Information (GetServerInfo)</source>
-        <translation type="unfinished"></translation>
+        <translation>连接设置</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="252"/>
-        <location filename="../src/ui/MainWindow.cpp" line="626"/>
+        <source>Server Information (GetServerInfo)</source>
+        <translation>服务器信息 (GetServerInfo)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="254"/>
+        <location filename="../src/ui/MainWindow.cpp" line="681"/>
         <source>Not connected (select a connection setting on the left and click Connect).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="258"/>
-        <source>Local Bridge Settings...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="259"/>
-        <source>VPN Protocol Settings...</source>
-        <translation type="unfinished"></translation>
+        <translation>未连接（请在左侧选择连接设置，然后单击“连接”）。</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="260"/>
-        <source>Cert, DDNS &amp;&amp; VPN Azure...</source>
-        <translation type="unfinished"></translation>
+        <source>Local Bridge Settings...</source>
+        <translation>本地桥接设置...</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="261"/>
-        <source>Config File...</source>
-        <translation type="unfinished"></translation>
+        <source>VPN Protocol Settings...</source>
+        <translation>VPN 协议设置...</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="262"/>
-        <source>Layer 3 Switches...</source>
-        <translation type="unfinished"></translation>
+        <source>Cert, DDNS &amp;&amp; VPN Azure...</source>
+        <translation>证书、DDNS 和 VPN Azure...</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="263"/>
-        <source>Cluster / Syslog...</source>
-        <translation type="unfinished"></translation>
+        <source>Config File...</source>
+        <translation>配置文件...</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="264"/>
-        <source>Server Status...</source>
-        <translation type="unfinished"></translation>
+        <source>Layer 3 Switches...</source>
+        <translation>三层交换机...</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="265"/>
-        <source>Log Files...</source>
-        <translation type="unfinished"></translation>
+        <source>Cluster / Syslog...</source>
+        <translation>集群 / Syslog...</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="266"/>
+        <source>Server Status...</source>
+        <translation>服务器状态...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="267"/>
+        <source>Log Files...</source>
+        <translation>日志文件...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="268"/>
         <source>Change Admin Password...</source>
-        <translation type="unfinished"></translation>
+        <translation>更改管理员密码...</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="300"/>
+        <location filename="../src/ui/MainWindow.cpp" line="302"/>
         <source>Virtual HUBs (EnumHub)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="303"/>
-        <source>Manage Virtual HUB...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="304"/>
-        <source>Create Virtual HUB...</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB 列表 (EnumHub)</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="305"/>
-        <source>Toggle Online / Offline</source>
-        <translation type="unfinished"></translation>
+        <source>Manage Virtual HUB...</source>
+        <translation>管理虚拟 HUB...</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="306"/>
-        <source>Export .vpn...</source>
-        <translation type="unfinished"></translation>
+        <source>Create Virtual HUB...</source>
+        <translation>创建虚拟 HUB...</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="307"/>
+        <source>Toggle Online / Offline</source>
+        <translation>切换在线 / 离线状态</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="308"/>
+        <source>Export .vpn...</source>
+        <translation>导出 .vpn 文件...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="309"/>
         <source>Generate a SoftEther VPN Client connection file (.vpn) for the selected Virtual HUB.</source>
-        <translation type="unfinished"></translation>
+        <translation>为所选虚拟 HUB 生成 SoftEther VPN 客户端连接文件 (.vpn)。</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="324"/>
+        <location filename="../src/ui/MainWindow.cpp" line="326"/>
         <source>Virtual HUB Name</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB 名称</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="324"/>
+        <location filename="../src/ui/MainWindow.cpp" line="326"/>
         <source>Status</source>
-        <translation type="unfinished"></translation>
+        <translation>状态</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="324"/>
+        <location filename="../src/ui/MainWindow.cpp" line="326"/>
         <source>Type</source>
-        <translation type="unfinished"></translation>
+        <translation>类型</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="325"/>
+        <location filename="../src/ui/MainWindow.cpp" line="327"/>
         <source>Users</source>
-        <translation type="unfinished"></translation>
+        <translation>用户</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="325"/>
+        <location filename="../src/ui/MainWindow.cpp" line="327"/>
         <source>Groups</source>
-        <translation type="unfinished"></translation>
+        <translation>组列表</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="325"/>
+        <location filename="../src/ui/MainWindow.cpp" line="327"/>
         <source>Sessions</source>
-        <translation type="unfinished"></translation>
+        <translation>会话数</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="325"/>
+        <location filename="../src/ui/MainWindow.cpp" line="327"/>
         <source>MAC Tables</source>
-        <translation type="unfinished"></translation>
+        <translation>MAC 地址表</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="348"/>
+        <location filename="../src/ui/MainWindow.cpp" line="350"/>
         <source>Warning: Server Certificate Changed!</source>
-        <translation type="unfinished"></translation>
+        <translation>警告：服务器证书已更改！</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="349"/>
+        <location filename="../src/ui/MainWindow.cpp" line="351"/>
         <source>Verify Server Certificate (First Connection)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="352"/>
-        <source>The certificate for &quot;%1&quot; has changed. It may have been renewed, or someone may be impersonating the server. Verify the new fingerprint before continuing.</source>
-        <translation type="unfinished"></translation>
+        <translation>验证服务器证书（首次连接）</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="354"/>
-        <source>Server &quot;%1&quot; presented a self-signed (or unverified) certificate.</source>
-        <translation type="unfinished"></translation>
+        <source>The certificate for &quot;%1&quot; has changed. It may have been renewed, or someone may be impersonating the server. Verify the new fingerprint before continuing.</source>
+        <translation>“%1”的证书已更改。可能是证书已续期，也可能有人正在冒充此服务器。请先核实新指纹再继续。</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="356"/>
-        <source>Common Name: %1
-Expires: %2</source>
-        <translation type="unfinished"></translation>
+        <source>Server &quot;%1&quot; presented a self-signed (or unverified) certificate.</source>
+        <translation>服务器“%1”提供了自签名或未经验证的证书。</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="357"/>
-        <source>(None)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/MainWindow.cpp" line="358"/>
+        <source>Common Name: %1
+Expires: %2</source>
+        <translation>通用名称：%1
+到期时间：%2</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="359"/>
-        <source>Saved SHA-256 fingerprint:
-%1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="360"/>
-        <source>Presented SHA-256 fingerprint:
-%1</source>
-        <translation type="unfinished"></translation>
+        <source>(None)</source>
+        <translation>（无）</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="361"/>
+        <source>Saved SHA-256 fingerprint:
+%1</source>
+        <translation>已保存的 SHA-256 指纹：
+%1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="362"/>
+        <source>Presented SHA-256 fingerprint:
+%1</source>
+        <translation>服务器提供的 SHA-256 指纹：
+%1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="363"/>
         <source>Do you want to trust and save this certificate?</source>
-        <translation type="unfinished"></translation>
+        <translation>是否信任并保存此证书？</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="382"/>
+        <location filename="../src/ui/MainWindow.cpp" line="384"/>
         <source>Saved server certificate SHA-256 fingerprint.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存服务器证书的 SHA-256 指纹。</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="420"/>
+        <location filename="../src/ui/MainWindow.cpp" line="428"/>
         <source>Server information retrieved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已获取服务器信息。</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="437"/>
+        <location filename="../src/ui/MainWindow.cpp" line="455"/>
         <source>Retrieved %1 virtual HUB(s).</source>
-        <translation type="unfinished"></translation>
+        <translation>已获取 %1 个虚拟 HUB。</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="462"/>
-        <source>Communication error occurred.</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/MainWindow.cpp" line="485"/>
+        <source>Server capabilities unavailable. Restrictions will be checked on use.</source>
+        <translation>无法获取服务器支持的功能。将在使用时检查限制。</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="463"/>
-        <source>RPC Error (%1)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/MainWindow.cpp" line="511"/>
+        <source>%1 — %2
+%3</source>
+        <translation>%1 — %2
+%3</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="481"/>
-        <source>About qvpnsmgr</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="498"/>
-        <source>SoftEther VPN Server Manager for Qt</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="499"/>
-        <source>GitHub repository</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="500"/>
-        <source>qvpnsmgr uses Qt %1 under the GNU LGPLv3.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="502"/>
-        <source>You may modify or replace the Qt libraries. Reverse engineering qvpnsmgr is not prohibited, including when debugging those changes.</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/MainWindow.cpp" line="517"/>
+        <source>Request failed</source>
+        <translation>请求失败</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="528"/>
-        <location filename="../src/ui/MainWindow.cpp" line="1151"/>
+        <source>%1 requests failed. See details.</source>
+        <translation>有 %1 个请求失败。请查看详情。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="536"/>
+        <source>About qvpnsmgr</source>
+        <translation>关于 qvpnsmgr</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="553"/>
+        <source>SoftEther VPN Server Manager for Qt</source>
+        <translation>基于 Qt 的 SoftEther VPN 服务器管理器</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="554"/>
+        <source>GitHub repository</source>
+        <translation>GitHub 代码仓库</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="555"/>
+        <source>qvpnsmgr uses Qt %1 under the GNU LGPLv3.</source>
+        <translation>qvpnsmgr 根据 GNU LGPLv3 许可使用 Qt %1。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="557"/>
+        <source>You may modify or replace the Qt libraries. Reverse engineering qvpnsmgr is not prohibited, including when debugging those changes.</source>
+        <translation>您可以修改或替换 Qt 库。允许对 qvpnsmgr 进行逆向工程，包括为调试这些修改而进行的逆向工程。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="583"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1212"/>
         <source>File Error</source>
-        <translation type="unfinished"></translation>
+        <translation>文件错误</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="563"/>
+        <location filename="../src/ui/MainWindow.cpp" line="618"/>
         <source>%1 (%2:%3) [Connected]</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (%2:%3) [已连接]</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="635"/>
-        <location filename="../src/ui/MainWindow.cpp" line="664"/>
+        <location filename="../src/ui/MainWindow.cpp" line="690"/>
+        <location filename="../src/ui/MainWindow.cpp" line="719"/>
         <source>Standalone</source>
-        <translation type="unfinished"></translation>
+        <translation>独立服务器</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="637"/>
+        <location filename="../src/ui/MainWindow.cpp" line="692"/>
         <source>Cluster Controller</source>
-        <translation type="unfinished"></translation>
+        <translation>集群控制器</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="639"/>
+        <location filename="../src/ui/MainWindow.cpp" line="694"/>
         <source>Cluster Member</source>
-        <translation type="unfinished"></translation>
+        <translation>集群成员</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="641"/>
+        <location filename="../src/ui/MainWindow.cpp" line="696"/>
         <source>&lt;b&gt;Product:&lt;/b&gt; %1&lt;br&gt;&lt;b&gt;Version:&lt;/b&gt; %2 (%3)&lt;br&gt;&lt;b&gt;Host Name:&lt;/b&gt; %4 &amp;nbsp;|&amp;nbsp; &lt;b&gt;Server Mode:&lt;/b&gt; %5&lt;br&gt;&lt;b&gt;OS:&lt;/b&gt; %6 (%7)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;产品：&lt;/b&gt;%1&lt;br&gt;&lt;b&gt;版本：&lt;/b&gt;%2 (%3)&lt;br&gt;&lt;b&gt;主机名：&lt;/b&gt;%4 &amp;nbsp;·&amp;nbsp; &lt;b&gt;服务器模式：&lt;/b&gt;%5&lt;br&gt;&lt;b&gt;操作系统：&lt;/b&gt;%6 (%7)</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="656"/>
+        <location filename="../src/ui/MainWindow.cpp" line="711"/>
         <source>Querying server...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在查询服务器...</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="666"/>
+        <location filename="../src/ui/MainWindow.cpp" line="721"/>
         <source>Static Virtual HUB</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="668"/>
-        <source>Dynamic Virtual HUB</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="674"/>
-        <source>Online</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="674"/>
-        <source>Offline</source>
-        <translation type="unfinished"></translation>
+        <translation>静态虚拟 HUB</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="723"/>
-        <location filename="../src/ui/MainWindow.cpp" line="760"/>
-        <location filename="../src/ui/MainWindow.cpp" line="789"/>
-        <location filename="../src/ui/MainWindow.cpp" line="824"/>
-        <location filename="../src/ui/MainWindow.cpp" line="942"/>
+        <source>Dynamic Virtual HUB</source>
+        <translation>动态虚拟 HUB</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="729"/>
+        <source>Online</source>
+        <translation>在线</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="729"/>
+        <source>Offline</source>
+        <translation>离线</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="779"/>
+        <location filename="../src/ui/MainWindow.cpp" line="818"/>
+        <location filename="../src/ui/MainWindow.cpp" line="847"/>
+        <location filename="../src/ui/MainWindow.cpp" line="882"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1000"/>
         <source>Password storage</source>
-        <translation type="unfinished"></translation>
+        <translation>密码存储</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="724"/>
+        <location filename="../src/ui/MainWindow.cpp" line="780"/>
         <source>Could not remove the system keychain entry for profile %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法从系统密钥环中删除配置“%1”的条目。</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="756"/>
-        <location filename="../src/ui/MainWindow.cpp" line="767"/>
+        <location filename="../src/ui/MainWindow.cpp" line="814"/>
+        <location filename="../src/ui/MainWindow.cpp" line="825"/>
         <source>Completed</source>
-        <translation type="unfinished"></translation>
+        <translation>已完成</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="757"/>
+        <location filename="../src/ui/MainWindow.cpp" line="815"/>
         <source>Server administrator password changed and local profile updated.</source>
-        <translation type="unfinished"></translation>
+        <translation>已更改服务器管理员密码并更新本地连接配置。</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="761"/>
+        <location filename="../src/ui/MainWindow.cpp" line="819"/>
         <source>The server password changed, but could not be saved. Enter it on the next connection.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="767"/>
-        <source>Server administrator password changed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="790"/>
-        <source>Could not save the password. The existing profile was left unchanged.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器密码已更改，但无法保存。请在下次连接时输入密码。</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="825"/>
+        <source>Server administrator password changed.</source>
+        <translation>已更改服务器管理员密码。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="848"/>
+        <source>Could not save the password. The existing profile was left unchanged.</source>
+        <translation>无法保存密码。原有连接配置未更改。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="883"/>
         <source>Could not save the password. You will be asked on each connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法保存密码。每次连接时都将提示您输入密码。</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="830"/>
+        <location filename="../src/ui/MainWindow.cpp" line="888"/>
         <source>Saving password...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在保存密码...</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="863"/>
+        <location filename="../src/ui/MainWindow.cpp" line="921"/>
         <source>Confirm Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>确认删除</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="864"/>
+        <location filename="../src/ui/MainWindow.cpp" line="922"/>
         <source>Delete connection setting &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
+        <translation>删除连接设置“%1”吗？</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="906"/>
+        <location filename="../src/ui/MainWindow.cpp" line="964"/>
         <source>Administrator password for %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 的管理员密码</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="908"/>
+        <location filename="../src/ui/MainWindow.cpp" line="966"/>
         <source>Migration failed. The old plaintext password remains in the settings.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="910"/>
-        <source>Could not read the saved password.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="924"/>
-        <source>Connecting to %1...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="943"/>
-        <source>The password was saved, but the old plaintext copy may still be in the settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>迁移失败。旧密码仍以明文形式保存在设置中。</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="968"/>
+        <source>Could not read the saved password.</source>
+        <translation>无法读取已保存的密码。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="982"/>
+        <source>Connecting to %1...</source>
+        <translation>正在连接到 %1...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="1001"/>
+        <source>The password was saved, but the old plaintext copy may still be in the settings.</source>
+        <translation>密码已保存，但设置中可能仍保留旧的明文副本。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="1026"/>
         <source>Disconnected from %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>已断开与 %1 的连接。</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="983"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1041"/>
         <source>Querying %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在查询 %1...</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="997"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1055"/>
         <source>Create New Virtual HUB</source>
-        <translation type="unfinished"></translation>
+        <translation>创建新虚拟 HUB</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1004"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1062"/>
         <source>e.g. VPN-HUB1</source>
-        <translation type="unfinished"></translation>
+        <translation>例如 VPN-HUB1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1008"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1066"/>
         <source>Leave blank for no HUB password</source>
-        <translation type="unfinished"></translation>
+        <translation>不设置 HUB 密码请留空</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1013"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1071"/>
         <source>0 (Unlimited)</source>
-        <translation type="unfinished"></translation>
+        <translation>0（无限制）</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1015"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1073"/>
         <source>Set Online immediately after creation</source>
-        <translation type="unfinished"></translation>
+        <translation>创建后立即上线</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1018"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1076"/>
         <source>Virtual HUB Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB 名称：</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1019"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1077"/>
         <source>HUB Admin Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>HUB 管理员密码：</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1020"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1078"/>
         <source>Max Concurrent Sessions:</source>
-        <translation type="unfinished"></translation>
+        <translation>最大并发会话数：</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1035"/>
-        <location filename="../src/ui/MainWindow.cpp" line="1194"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1093"/>
         <source>Input Error</source>
-        <translation type="unfinished"></translation>
+        <translation>输入错误</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1035"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1093"/>
         <source>Please enter a Virtual HUB Name.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入虚拟 HUB 名称。</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1067"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1125"/>
         <source>Confirm Virtual HUB Deletion</source>
-        <translation type="unfinished"></translation>
+        <translation>确认删除虚拟 HUB</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1068"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1126"/>
         <source>Are you sure you want to permanently delete Virtual HUB &quot;%1&quot;?
 (All users and settings inside this HUB will be lost.)</source>
-        <translation type="unfinished"></translation>
+        <translation>确定要永久删除虚拟 HUB“%1”吗？
+（此 HUB 中的所有用户和设置都将丢失。）</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1106"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1167"/>
         <source>Export Client .vpn File - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>导出客户端 .vpn 文件 - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1114"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1175"/>
         <source>Optional VPN client username</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN 客户端用户名（可选）</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1115"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1176"/>
         <source>Verify Server Certificate on Client</source>
-        <translation type="unfinished"></translation>
+        <translation>在客户端验证服务器证书</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1117"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1178"/>
         <source>Connection Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>连接名称：</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1118"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1179"/>
         <source>Target Virtual HUB:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1119"/>
-        <source>Client Username:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1142"/>
-        <source>Save Client .vpn Connection File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1144"/>
-        <source>SoftEther VPN Connection File (*.vpn);;All Files (*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1151"/>
-        <source>Failed to write file: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1157"/>
-        <source>Exported client .vpn file to %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1169"/>
-        <source>Change Server Admin Password</source>
-        <translation type="unfinished"></translation>
+        <translation>目标虚拟 HUB：</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="1180"/>
+        <source>Client Username:</source>
+        <translation>客户端用户名：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="1203"/>
+        <source>Save Client .vpn Connection File</source>
+        <translation>保存客户端 .vpn 连接文件</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="1205"/>
+        <source>SoftEther VPN Connection File (*.vpn);;All Files (*)</source>
+        <translation>SoftEther VPN 连接文件 (*.vpn);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="1212"/>
+        <source>Failed to write file: %1</source>
+        <translation>无法写入文件：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="1218"/>
+        <source>Exported client .vpn file to %1</source>
+        <translation>已将客户端 .vpn 文件导出到 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="1237"/>
+        <source>Change Server Admin Password</source>
+        <translation>更改服务器管理员密码</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="1237"/>
+        <source>Set Server Admin Password</source>
+        <translation>设置服务器管理员密码</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="1281"/>
+        <source>No administrator password is set for %1 (%2:%3). Set a password to continue. Cancel to disconnect.</source>
+        <translation>%1 (%2:%3) 尚未设置管理员密码。请设置密码以继续。取消将断开连接。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="1293"/>
         <source>New Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>新密码：</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1181"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1294"/>
         <source>Confirm Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>确认密码：</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1194"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1305"/>
+        <source>Use at most 255 UTF-8 bytes, without leading or trailing whitespace or line breaks.</source>
+        <translation>请使用不超过 255 字节的 UTF-8 文本。首尾不能有空白字符，也不能包含换行符。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="1307"/>
         <source>The confirmation password does not match.</source>
-        <translation type="unfinished"></translation>
+        <translation>两次输入的密码不一致。</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1200"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1333"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>警告</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1201"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1334"/>
         <source>Are you sure you want to set an empty password?
 This is not recommended for security.</source>
-        <translation type="unfinished"></translation>
+        <translation>确定要将密码设为空吗？
+出于安全考虑，不建议这样做。</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1298"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1433"/>
         <source>Server Start Time: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器启动时间：%1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1299"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1434"/>
         <source>Server Current Time: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器当前时间：%1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1300"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1435"/>
         <source>TCP Connections: %1 (Local: %2, Remote: %3)</source>
-        <translation type="unfinished"></translation>
+        <translation>TCP 连接数：%1（本地：%2，远程：%3）</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1304"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1439"/>
         <source>Virtual HUBs: %1 (Standalone: %2, Static: %3, Dynamic: %4)</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB 数：%1（独立：%2，静态：%3，动态：%4）</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1309"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1444"/>
         <source>Active Sessions: %1 (Local: %2, Remote: %3)</source>
-        <translation type="unfinished"></translation>
+        <translation>活动会话数：%1（本地：%2，远程：%3）</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1313"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1448"/>
         <source>Users / Groups: %1 / %2</source>
-        <translation type="unfinished"></translation>
+        <translation>用户数 / 组数：%1 / %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1314"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1449"/>
         <source>MAC Tables / IP Tables: %1 / %2</source>
-        <translation type="unfinished"></translation>
+        <translation>MAC 地址表 / IP 地址表：%1 / %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1315"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1450"/>
         <source>Physical Memory (Used / Total): %1 / %2</source>
-        <translation type="unfinished"></translation>
+        <translation>物理内存（已用 / 总计）：%1 / %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1316"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1451"/>
         <source>Virtual Memory (Used / Total): %1 / %2</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟内存（已用 / 总计）：%1 / %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1318"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1453"/>
         <source>Recv Unicast / Broadcast: %1 / %2 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>接收单播 / 广播：%1 / %2 字节</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1319"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1454"/>
         <source>Send Unicast / Broadcast: %1 / %2 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>发送单播 / 广播：%1 / %2 字节</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="1321"/>
+        <location filename="../src/ui/MainWindow.cpp" line="1456"/>
         <source>Server Status - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器状态 - %1</translation>
     </message>
 </context>
 <context>
     <name>ProfileDialog</name>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="24"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="27"/>
         <source>New Connection Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>新建连接设置</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="24"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="27"/>
         <source>Edit Connection Setting</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑连接设置</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="31"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="33"/>
         <source>e.g. AlmaLinux 9 VPN Server</source>
-        <translation type="unfinished"></translation>
+        <translation>例如 AlmaLinux 9 VPN 服务器</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="34"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="36"/>
         <source>e.g. 192.168.1.10 or vpn.example.local</source>
-        <translation type="unfinished"></translation>
+        <translation>例如 192.168.1.10 或 vpn.example.local</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="39"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="41"/>
         <source>Default: 5555 (443, 992, 1194 are also available)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="44"/>
-        <source>Keep saved password</source>
-        <translation type="unfinished"></translation>
+        <translation>默认：5555（也可使用 443、992、1194）</translation>
     </message>
     <message>
         <location filename="../src/ui/ProfileDialog.cpp" line="46"/>
-        <source>Save in system keychain</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="47"/>
-        <source>Ask on each connection</source>
-        <translation type="unfinished"></translation>
+        <source>Keep saved password</source>
+        <translation>保留已保存的密码</translation>
     </message>
     <message>
         <location filename="../src/ui/ProfileDialog.cpp" line="48"/>
+        <source>Save in system keychain</source>
+        <translation>保存到系统密钥环</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="49"/>
+        <source>Ask on each connection</source>
+        <translation>每次连接时询问</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="50"/>
         <source>No password</source>
-        <translation type="unfinished"></translation>
+        <translation>无密码</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="62"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="64"/>
         <source>Leave blank for Server Admin Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="67"/>
-        <source>(Not registered - will prompt on first connection)</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器管理模式请留空</translation>
     </message>
     <message>
         <location filename="../src/ui/ProfileDialog.cpp" line="73"/>
+        <source>(Not registered - will prompt on first connection)</source>
+        <translation>（未注册，首次连接时将询问）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="92"/>
         <source>Clear Trusted Certificate</source>
-        <translation type="unfinished"></translation>
+        <translation>清除受信任的证书</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="79"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="99"/>
         <source>(Cleared - will prompt on next connection)</source>
-        <translation type="unfinished"></translation>
+        <translation>（已清除，下次连接时将询问）</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="83"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="104"/>
         <source>Setting Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>设置名称：</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="84"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="105"/>
         <source>Host Name / IP:</source>
-        <translation type="unfinished"></translation>
+        <translation>主机名 / IP 地址：</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="85"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="106"/>
         <source>Port Number:</source>
-        <translation type="unfinished"></translation>
+        <translation>端口号：</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="86"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="107"/>
         <source>Password storage:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="87"/>
-        <source>Admin Password:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="88"/>
-        <source>Virtual HUB Name:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="89"/>
-        <source>Certificate SHA-256:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="96"/>
-        <source>Import from .vpn...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="97"/>
-        <source>Export Client .vpn...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="103"/>
-        <source>Choose a new password option for the changed destination.</source>
-        <translation type="unfinished"></translation>
+        <translation>密码存储：</translation>
     </message>
     <message>
         <location filename="../src/ui/ProfileDialog.cpp" line="108"/>
+        <source>Admin Password:</source>
+        <translation>管理员密码：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="109"/>
+        <source>Virtual HUB Name:</source>
+        <translation>虚拟 HUB 名称：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="110"/>
+        <source>Certificate SHA-256:</source>
+        <translation>证书 SHA-256 指纹：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="122"/>
+        <source>Import from .vpn...</source>
+        <translation>从 .vpn 文件导入...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="123"/>
+        <source>Export Client .vpn...</source>
+        <translation>导出客户端 .vpn 文件...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="129"/>
+        <source>Choose a new password option for the changed destination.</source>
+        <translation>连接目标已更改，请重新选择密码选项。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="134"/>
         <source>Enter a password or select No password.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入密码或选择“无密码”。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="144"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="171"/>
         <source>Import SoftEther VPN Connection Setting (.vpn)</source>
-        <translation type="unfinished"></translation>
+        <translation>导入 SoftEther VPN 连接设置 (.vpn)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="146"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="173"/>
         <source>SoftEther VPN Connection Files (*.vpn);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>SoftEther VPN 连接文件 (*.vpn);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="153"/>
-        <location filename="../src/ui/ProfileDialog.cpp" line="227"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="180"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="254"/>
         <source>File Error</source>
-        <translation type="unfinished"></translation>
+        <translation>文件错误</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="153"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="180"/>
         <source>Failed to open file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法打开文件：%1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="160"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="187"/>
         <source>Invalid .vpn File</source>
-        <translation type="unfinished"></translation>
+        <translation>无效的 .vpn 文件</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="161"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="188"/>
         <source>Could not find a valid HostName entry in the selected .vpn file.</source>
-        <translation type="unfinished"></translation>
+        <translation>在所选 .vpn 文件中找不到有效的 HostName 条目。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="176"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="203"/>
         <source>Input Error</source>
-        <translation type="unfinished"></translation>
+        <translation>输入错误</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="176"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="203"/>
         <source>Please enter a Host Name / IP first.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先输入主机名或 IP 地址。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="181"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="208"/>
         <source>Export Client .vpn Setting File</source>
-        <translation type="unfinished"></translation>
+        <translation>导出客户端 .vpn 设置文件</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="190"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="217"/>
         <source>Optional VPN client username</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="191"/>
-        <source>Verify Server Certificate on Client</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="193"/>
-        <source>Connection Name:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="194"/>
-        <source>Target Virtual HUB:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="195"/>
-        <source>Client Username:</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN 客户端用户名（可选）</translation>
     </message>
     <message>
         <location filename="../src/ui/ProfileDialog.cpp" line="218"/>
-        <source>Save Client .vpn Connection File</source>
-        <translation type="unfinished"></translation>
+        <source>Verify Server Certificate on Client</source>
+        <translation>在客户端验证服务器证书</translation>
     </message>
     <message>
         <location filename="../src/ui/ProfileDialog.cpp" line="220"/>
+        <source>Connection Name:</source>
+        <translation>连接名称：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="221"/>
+        <source>Target Virtual HUB:</source>
+        <translation>目标虚拟 HUB：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="222"/>
+        <source>Client Username:</source>
+        <translation>客户端用户名：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="245"/>
+        <source>Save Client .vpn Connection File</source>
+        <translation>保存客户端 .vpn 连接文件</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="247"/>
         <source>SoftEther VPN Connection File (*.vpn);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>SoftEther VPN 连接文件 (*.vpn);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="227"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="254"/>
         <source>Failed to write file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法写入文件：%1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="233"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="260"/>
         <source>Completed</source>
-        <translation type="unfinished"></translation>
+        <translation>已完成</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProfileDialog.cpp" line="234"/>
+        <location filename="../src/ui/ProfileDialog.cpp" line="261"/>
         <source>Exported client connection setting file to:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已将客户端连接设置文件导出到：
+%1</translation>
     </message>
 </context>
 <context>
     <name>ProtocolSettingsDialog</name>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="66"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="67"/>
         <source>VPN Protocol Settings - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN 协议设置 - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="77"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="78"/>
         <source>Configure TCP ports for SoftEther Native VPN, JSON-RPC Admin API, and MS-SSTP.
 Disable or delete port 443 if a web server (e.g. Apache/Nginx) uses it on this host.</source>
-        <translation type="unfinished"></translation>
+        <translation>配置 SoftEther 原生 VPN、JSON-RPC 管理 API 和 MS-SSTP 的 TCP 端口。
+如果此主机上的 Web 服务器（如 Apache/Nginx）正在使用端口 443，请禁用或删除该监听端口。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="81"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="82"/>
         <source>TCP Port</source>
-        <translation type="unfinished"></translation>
+        <translation>TCP 端口</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="81"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="82"/>
         <source>Status</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="96"/>
-        <source>Add Port</source>
-        <translation type="unfinished"></translation>
+        <translation>状态</translation>
     </message>
     <message>
         <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="97"/>
-        <source>Start / Stop</source>
-        <translation type="unfinished"></translation>
+        <source>Add Port</source>
+        <translation>添加端口</translation>
     </message>
     <message>
         <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="98"/>
+        <source>Start / Stop</source>
+        <translation>启动 / 停止</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="99"/>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>删除</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="106"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="107"/>
         <source>Port:</source>
-        <translation type="unfinished"></translation>
+        <translation>端口：</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="115"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="116"/>
         <source>TCP Listeners (Native)</source>
-        <translation type="unfinished"></translation>
+        <translation>TCP 监听器（原生协议）</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="121"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="122"/>
         <source>OpenVPN Clone Server Function</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenVPN 兼容服务器功能</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="124"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="125"/>
         <source>Enable OpenVPN Clone Server</source>
-        <translation type="unfinished"></translation>
+        <translation>启用 OpenVPN 兼容服务器</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="126"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="127"/>
         <source>e.g. 1194 (comma-separated for multiple UDP ports)</source>
-        <translation type="unfinished"></translation>
+        <translation>例如 1194（多个 UDP 端口用英文逗号分隔）</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="128"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="129"/>
         <source>Generate Sample .ovpn Config (.zip)...</source>
-        <translation type="unfinished"></translation>
+        <translation>生成 .ovpn 示例配置 (.zip)...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="133"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="134"/>
         <source>UDP Port List:</source>
-        <translation type="unfinished"></translation>
+        <translation>UDP 端口列表：</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="137"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="138"/>
         <source>MS-SSTP Clone Server Function</source>
-        <translation type="unfinished"></translation>
+        <translation>MS-SSTP 兼容服务器功能</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="139"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="140"/>
         <source>Enable MS-SSTP VPN Server (uses HTTPS listener ports)</source>
-        <translation type="unfinished"></translation>
+        <translation>启用 MS-SSTP VPN 服务器（使用 HTTPS 监听端口）</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="147"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="148"/>
         <source>Save OpenVPN / MS-SSTP Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>保存 OpenVPN / MS-SSTP 设置</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="155"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="156"/>
         <source>OpenVPN / MS-SSTP</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenVPN / MS-SSTP</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="161"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="162"/>
         <source>IPsec / L2TP / EtherIP Server Functions</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="164"/>
-        <source>Enable L2TP over IPsec (for Windows / macOS / iOS / Android)</source>
-        <translation type="unfinished"></translation>
+        <translation>IPsec / L2TP / EtherIP 服务器功能</translation>
     </message>
     <message>
         <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="165"/>
-        <source>Enable Raw L2TP without Encryption</source>
-        <translation type="unfinished"></translation>
+        <source>Enable L2TP over IPsec (for Windows / macOS / iOS / Android)</source>
+        <translation>启用基于 IPsec 的 L2TP（适用于 Windows / macOS / iOS / Android）</translation>
     </message>
     <message>
         <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="166"/>
+        <source>Enable Raw L2TP without Encryption</source>
+        <translation>启用未加密的原始 L2TP</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="167"/>
         <source>Enable EtherIP / L2TPv3 over IPsec</source>
-        <translation type="unfinished"></translation>
+        <translation>启用基于 IPsec 的 EtherIP / L2TPv3</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="169"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="170"/>
         <source>Pre-Shared Key (PSK), e.g. vpn</source>
-        <translation type="unfinished"></translation>
+        <translation>预共享密钥 (PSK)，例如 vpn</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="172"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="173"/>
         <source>(None)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="181"/>
-        <source>IPsec Pre-Shared Key:</source>
-        <translation type="unfinished"></translation>
+        <translation>（无）</translation>
     </message>
     <message>
         <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="182"/>
+        <source>IPsec Pre-Shared Key:</source>
+        <translation>IPsec 预共享密钥：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="183"/>
         <source>Default Virtual HUB:</source>
-        <translation type="unfinished"></translation>
+        <translation>默认虚拟 HUB：</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="189"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="190"/>
         <source>Save L2TP / IPsec Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>保存 L2TP / IPsec 设置</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="194"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="195"/>
         <source>L2TP / IPsec</source>
-        <translation type="unfinished"></translation>
+        <translation>L2TP / IPsec</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="200"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="201"/>
         <source>Encryption Algorithm (TLS Cipher Suite)</source>
-        <translation type="unfinished"></translation>
+        <translation>加密算法（TLS 密码套件）</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="204"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="205"/>
         <source>Select the encryption algorithm used for SSL-VPN communication. Clients connecting to this server will use this algorithm.</source>
-        <translation type="unfinished"></translation>
+        <translation>选择 SSL-VPN 通信使用的加密算法。连接到此服务器的客户端将使用该算法。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="224"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="225"/>
         <source>Encryption Algorithm:</source>
-        <translation type="unfinished"></translation>
+        <translation>加密算法：</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="228"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="229"/>
         <source>Save Cipher</source>
-        <translation type="unfinished"></translation>
+        <translation>保存加密算法</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="236"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="237"/>
         <source>Special Listeners (VPN over ICMP / DNS)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="238"/>
-        <source>Enable VPN over ICMP Listener (Ping tunneling)</source>
-        <translation type="unfinished"></translation>
+        <translation>特殊监听器（通过 ICMP / DNS 传输 VPN）</translation>
     </message>
     <message>
         <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="239"/>
+        <source>Enable VPN over ICMP Listener (Ping tunneling)</source>
+        <translation>启用基于 ICMP 的 VPN 监听器（Ping 隧道）</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="240"/>
         <source>Enable VPN over DNS Listener (UDP Port 53 tunneling)</source>
-        <translation type="unfinished"></translation>
+        <translation>启用基于 DNS 的 VPN 监听器（UDP 端口 53 隧道）</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="243"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="244"/>
         <source>Save Special Listeners</source>
-        <translation type="unfinished"></translation>
+        <translation>保存特殊监听器设置</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="255"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="256"/>
         <source>Cipher &amp;&amp; Special Listeners</source>
-        <translation type="unfinished"></translation>
+        <translation>加密算法和特殊监听器</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="261"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="262"/>
         <source>Loading protocol settings...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在加载协议设置...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="263"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="264"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="280"/>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="341"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="281"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="342"/>
         <source>Protocol settings loaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>已加载协议设置。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="289"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="290"/>
         <source>OpenVPN / MS-SSTP settings saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存 OpenVPN / MS-SSTP 设置。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="301"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="302"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation>错误</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="301"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="302"/>
         <source>Server returned empty OpenVPN configuration data.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器返回的 OpenVPN 配置数据为空。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="308"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="309"/>
         <source>Save OpenVPN Sample Configuration ZIP</source>
-        <translation type="unfinished"></translation>
+        <translation>保存 OpenVPN 示例配置 ZIP 文件</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="310"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="311"/>
         <source>ZIP Archive (*.zip)</source>
-        <translation type="unfinished"></translation>
+        <translation>ZIP 压缩包 (*.zip)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="320"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="321"/>
         <source>Saved OpenVPN sample config to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已将 OpenVPN 示例配置保存到 %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="324"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="325"/>
         <source>File Error</source>
-        <translation type="unfinished"></translation>
+        <translation>文件错误</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="324"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="325"/>
         <source>Failed to write file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法写入文件：%1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="350"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="351"/>
         <source>L2TP / IPsec settings saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存 L2TP / IPsec 设置。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="364"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="365"/>
         <source>Stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>已停止</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="366"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="367"/>
         <source>Error (Port in use or bind failed)</source>
-        <translation type="unfinished"></translation>
+        <translation>错误（端口被占用或绑定失败）</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="368"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="369"/>
         <source>Listening (Current Admin Connection)</source>
-        <translation type="unfinished"></translation>
+        <translation>正在监听（当前管理连接）</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="370"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="371"/>
         <source>Listening</source>
-        <translation type="unfinished"></translation>
+        <translation>正在监听</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="416"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="417"/>
         <source>Server encryption cipher list saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存服务器加密算法列表。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="437"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="438"/>
         <source>Special listener settings saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存特殊监听器设置。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="491"/>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="518"/>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="593"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="497"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="524"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="599"/>
         <source>Input Error</source>
-        <translation type="unfinished"></translation>
+        <translation>输入错误</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="491"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="497"/>
         <source>Please specify at least one UDP port for OpenVPN.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="495"/>
-        <source>Saving OpenVPN / MS-SSTP settings...</source>
-        <translation type="unfinished"></translation>
+        <translation>请为 OpenVPN 指定至少一个 UDP 端口。</translation>
     </message>
     <message>
         <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="501"/>
+        <source>Saving OpenVPN / MS-SSTP settings...</source>
+        <translation>正在保存 OpenVPN / MS-SSTP 设置...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="507"/>
         <source>Generating OpenVPN sample configuration...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在生成 OpenVPN 示例配置...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="518"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="524"/>
         <source>Please enter an IPsec Pre-Shared Key (PSK).</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入 IPsec 预共享密钥 (PSK)。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="522"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="528"/>
         <source>Saving L2TP / IPsec settings...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在保存 L2TP / IPsec 设置...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="543"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="549"/>
         <source>Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>警告</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="544"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="550"/>
         <source>Port %1 is currently used for this admin connection. Stopping it may disconnect your management session. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>当前管理连接正在使用端口 %1。停止监听可能导致管理会话断开。是否继续？</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="563"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="569"/>
         <source>Critical Warning</source>
-        <translation type="unfinished"></translation>
+        <translation>重要警告</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="564"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="570"/>
         <source>Port %1 is currently used for this admin connection!
 Deleting it will immediately lock you out of this port.
 
 Are you sure you want to delete it?</source>
-        <translation type="unfinished"></translation>
+        <translation>当前管理连接正在使用端口 %1！
+删除监听器后，您将立即失去通过此端口访问服务器的权限。
+
+确定要删除吗？</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="575"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="581"/>
         <source>Confirm Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>确认删除</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="576"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="582"/>
         <source>Delete TCP listener on port %1?</source>
-        <translation type="unfinished"></translation>
+        <translation>删除端口 %1 上的 TCP 监听器吗？</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="593"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="599"/>
         <source>Encryption algorithm cannot be empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>加密算法不能为空。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="597"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="603"/>
         <source>Saving encryption cipher...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在保存加密算法...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="607"/>
+        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="613"/>
         <source>Saving special listener settings...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在保存特殊监听器设置...</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="56"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="73"/>
         <source>Anonymous</source>
-        <translation type="unfinished"></translation>
+        <translation>匿名</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="58"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="75"/>
         <source>Password</source>
-        <translation type="unfinished"></translation>
+        <translation>密码</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="60"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="77"/>
         <source>User Certificate</source>
-        <translation type="unfinished"></translation>
+        <translation>用户证书</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="62"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="79"/>
         <source>Root Certificate</source>
-        <translation type="unfinished"></translation>
+        <translation>根证书</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="64"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="81"/>
         <source>RADIUS</source>
-        <translation type="unfinished"></translation>
+        <translation>RADIUS</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="66"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="83"/>
         <source>NT Domain</source>
-        <translation type="unfinished"></translation>
+        <translation>NT 域</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="68"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="85"/>
         <source>Other (%1)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="198"/>
-        <source>Enable Security Policy for this User / Group</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="207"/>
-        <source>Allow VPN Access (Access)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="208"/>
-        <source>Enable SoftEther VPN 3.0/4.0 Policy Extensions (Ver3)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="209"/>
-        <source>Deny User from Changing Password (FixPassword)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="210"/>
-        <source>Deny Client from Saving Password (NoSavePassword)</source>
-        <translation type="unfinished"></translation>
+        <translation>其他 (%1)</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="215"/>
+        <source>Enable Security Policy for this User / Group</source>
+        <translation>为此用户 / 组启用安全策略</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="224"/>
+        <source>Allow VPN Access (Access)</source>
+        <translation>允许 VPN 访问 (Access)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="225"/>
+        <source>Enable SoftEther VPN 3.0/4.0 Policy Extensions (Ver3)</source>
+        <translation>启用 SoftEther VPN 3.0/4.0 扩展策略 (Ver3)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="226"/>
+        <source>Deny User from Changing Password (FixPassword)</source>
+        <translation>禁止用户更改密码 (FixPassword)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="227"/>
+        <source>Deny Client from Saving Password (NoSavePassword)</source>
+        <translation>禁止客户端保存密码 (NoSavePassword)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="232"/>
         <source>Always enabled by SoftEther VPN 4.x Server when Security Policy is active.</source>
-        <translation type="unfinished"></translation>
+        <translation>启用安全策略后，SoftEther VPN 4.x 服务器始终启用此选项。</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="221"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="241"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="247"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="273"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="278"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="283"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="238"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="258"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="264"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="290"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="295"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="300"/>
         <source>0 (Unlimited)</source>
-        <translation type="unfinished"></translation>
+        <translation>0（无限制）</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="230"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="236"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="247"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="253"/>
         <source> sec</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="235"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="308"/>
-        <source>0 (Disabled)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="242"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="248"/>
-        <source> bps</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="251"/>
-        <source>Filter All DHCPv4 Packets (DHCPFilter)</source>
-        <translation type="unfinished"></translation>
+        <translation> 秒</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="252"/>
-        <source>Force DHCP-Assigned IPv4 Only (DHCPForce)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="253"/>
-        <source>Deny Acting as DHCPv4 Server (DHCPNoServer)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="254"/>
-        <source>Filter All DHCPv6 Packets (DHCPv6Filter)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="255"/>
-        <source>Deny Acting as DHCPv6 Server (DHCPv6NoServer)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="256"/>
-        <source>Deny IPv4 Spoofing (CheckIP)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="257"/>
-        <source>Deny IPv6 Spoofing (CheckIPv6)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="258"/>
-        <source>Deny MAC Spoofing (CheckMac)</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="325"/>
+        <source>0 (Disabled)</source>
+        <translation>0（已禁用）</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="259"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="265"/>
+        <source> bps</source>
+        <translation> 比特/秒</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="268"/>
+        <source>Filter All DHCPv4 Packets (DHCPFilter)</source>
+        <translation>筛选所有 DHCPv4 数据包 (DHCPFilter)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="269"/>
+        <source>Force DHCP-Assigned IPv4 Only (DHCPForce)</source>
+        <translation>仅允许使用 DHCP 分配的 IPv4 地址 (DHCPForce)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="270"/>
+        <source>Deny Acting as DHCPv4 Server (DHCPNoServer)</source>
+        <translation>禁止充当 DHCPv4 服务器 (DHCPNoServer)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="271"/>
+        <source>Filter All DHCPv6 Packets (DHCPv6Filter)</source>
+        <translation>筛选所有 DHCPv6 数据包 (DHCPv6Filter)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="272"/>
+        <source>Deny Acting as DHCPv6 Server (DHCPv6NoServer)</source>
+        <translation>禁止充当 DHCPv6 服务器 (DHCPv6NoServer)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="273"/>
+        <source>Deny IPv4 Spoofing (CheckIP)</source>
+        <translation>禁止 IPv4 地址欺骗 (CheckIP)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="274"/>
+        <source>Deny IPv6 Spoofing (CheckIPv6)</source>
+        <translation>禁止 IPv6 地址欺骗 (CheckIPv6)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="275"/>
+        <source>Deny MAC Spoofing (CheckMac)</source>
+        <translation>禁止 MAC 地址欺骗 (CheckMac)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="276"/>
         <source>Allow ARP / DHCP Packets Only (ArpDhcpOnly)</source>
-        <translation type="unfinished"></translation>
+        <translation>仅允许 ARP / DHCP 数据包 (ArpDhcpOnly)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="286"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="303"/>
         <source>Deny Bridge Operation (NoBridge)</source>
-        <translation type="unfinished"></translation>
+        <translation>禁止桥接 (NoBridge)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="287"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="304"/>
         <source>Deny IPv4 Routing (NoRouting)</source>
-        <translation type="unfinished"></translation>
+        <translation>禁止 IPv4 路由 (NoRouting)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="288"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="305"/>
         <source>Deny IPv6 Routing (NoRoutingV6)</source>
-        <translation type="unfinished"></translation>
+        <translation>禁止 IPv6 路由 (NoRoutingV6)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="289"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="306"/>
         <source>Deny Acting as IPv4 Server (NoServer)</source>
-        <translation type="unfinished"></translation>
+        <translation>禁止充当 IPv4 服务器 (NoServer)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="290"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="307"/>
         <source>Deny Acting as IPv6 Server (NoServerV6)</source>
-        <translation type="unfinished"></translation>
+        <translation>禁止充当 IPv6 服务器 (NoServerV6)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="291"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="308"/>
         <source>Privacy Filter: Block Client-to-Client Traffic (PrivacyFilter)</source>
-        <translation type="unfinished"></translation>
+        <translation>隐私筛选器：阻止客户端之间的通信 (PrivacyFilter)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="292"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="309"/>
         <source>Allow Monitoring Mode (MonitorPort)</source>
-        <translation type="unfinished"></translation>
+        <translation>允许监视模式 (MonitorPort)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="293"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="310"/>
         <source>Disable Broadcast Limiter (NoBroadcastLimiter)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="294"/>
-        <source>Disable VoIP / QoS (NoQoS)</source>
-        <translation type="unfinished"></translation>
+        <translation>禁用广播限制器 (NoBroadcastLimiter)</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="311"/>
+        <source>Disable VoIP / QoS (NoQoS)</source>
+        <translation>禁用 VoIP / QoS (NoQoS)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="328"/>
         <source>Filter All IPv4 Packets (FilterIPv4)</source>
-        <translation type="unfinished"></translation>
+        <translation>筛选所有 IPv4 数据包 (FilterIPv4)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="312"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="329"/>
         <source>Filter All IPv6 Packets (FilterIPv6)</source>
-        <translation type="unfinished"></translation>
+        <translation>筛选所有 IPv6 数据包 (FilterIPv6)</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="313"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="330"/>
         <source>Filter All Non-IP Packets (FilterNonIP)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="314"/>
-        <source>Filter IPv6 Router Advertisements (RAFilter)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="315"/>
-        <source>Filter IPv6 RS and RA Packets (RSandRAFilter)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="316"/>
-        <source>Remove Default Router in IPv6 RA (NoIPv6DefaultRouterInRA)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="317"/>
-        <source>Remove Default Router in RA when IPv6 Used</source>
-        <translation type="unfinished"></translation>
+        <translation>筛选所有非 IP 数据包 (FilterNonIP)</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="331"/>
-        <source>Max Concurrent Logins:</source>
-        <translation type="unfinished"></translation>
+        <source>Filter IPv6 Router Advertisements (RAFilter)</source>
+        <translation>筛选 IPv6 路由器通告 (RAFilter)</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="332"/>
-        <source>Max TCP Connections:</source>
-        <translation type="unfinished"></translation>
+        <source>Filter IPv6 RS and RA Packets (RSandRAFilter)</source>
+        <translation>筛选 IPv6 RS 和 RA 数据包 (RSandRAFilter)</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="333"/>
-        <source>Communication Timeout:</source>
-        <translation type="unfinished"></translation>
+        <source>Remove Default Router in IPv6 RA (NoIPv6DefaultRouterInRA)</source>
+        <translation>移除 IPv6 RA 中的默认路由器 (NoIPv6DefaultRouterInRA)</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="334"/>
-        <source>Auto Disconnect Idle:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="335"/>
-        <source>Upload Bandwidth Limit:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="336"/>
-        <source>Download Bandwidth Limit:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="346"/>
-        <source>Max IPv4 Addresses:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="347"/>
-        <source>Max IPv6 Addresses:</source>
-        <translation type="unfinished"></translation>
+        <source>Remove Default Router in RA when IPv6 Used</source>
+        <translation>使用 IPv6 时移除 RA 中的默认路由器</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="348"/>
+        <source>Max Concurrent Logins:</source>
+        <translation>最大同时登录数：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="349"/>
+        <source>Max TCP Connections:</source>
+        <translation>最大 TCP 连接数：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="350"/>
+        <source>Communication Timeout:</source>
+        <translation>通信超时：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="351"/>
+        <source>Auto Disconnect Idle:</source>
+        <translation>空闲自动断开时间：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="352"/>
+        <source>Upload Bandwidth Limit:</source>
+        <translation>上传带宽限制：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="353"/>
+        <source>Download Bandwidth Limit:</source>
+        <translation>下载带宽限制：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="363"/>
+        <source>Max IPv4 Addresses:</source>
+        <translation>最大 IPv4 地址数：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="364"/>
+        <source>Max IPv6 Addresses:</source>
+        <translation>最大 IPv6 地址数：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="365"/>
         <source>Max MAC Addresses:</source>
-        <translation type="unfinished"></translation>
+        <translation>最大 MAC 地址数：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="358"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="375"/>
         <source>Force VLAN ID (IEEE 802.1Q):</source>
-        <translation type="unfinished"></translation>
+        <translation>强制指定 VLAN ID (IEEE 802.1Q)：</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2717"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2800"/>
         <source>All</source>
-        <translation type="unfinished"></translation>
+        <translation>全部</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2735"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2818"/>
         <source>Proto %1</source>
-        <translation type="unfinished"></translation>
+        <translation>协议 %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="2773"/>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2856"/>
         <source>Any</source>
-        <translation type="unfinished"></translation>
+        <translation>任意</translation>
     </message>
 </context>
 <context>
@@ -4729,320 +4965,336 @@ Are you sure you want to delete it?</source>
     <message>
         <location filename="../src/main.cpp" line="56"/>
         <source>&amp;Yes</source>
-        <translation type="unfinished"></translation>
+        <translation>是(&amp;Y)</translation>
     </message>
     <message>
         <location filename="../src/main.cpp" line="58"/>
         <source>&amp;No</source>
-        <translation type="unfinished"></translation>
+        <translation>否(&amp;N)</translation>
+    </message>
+</context>
+<context>
+    <name>QShortcut</name>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="87"/>
+        <source>Copy</source>
+        <translation>复制</translation>
+    </message>
+</context>
+<context>
+    <name>RpcStatus</name>
+    <message>
+        <location filename="../src/ui/RpcStatus.h" line="11"/>
+        <source>Request failed (%1).</source>
+        <translation>请求失败 (%1)。</translation>
     </message>
 </context>
 <context>
     <name>ServerCertAndDdnsDialog</name>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="44"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="45"/>
         <source>Server Certificate, Dynamic DNS &amp; VPN Azure - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器证书、动态 DNS 和 VPN Azure - %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="54"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="55"/>
         <source>Current Server X.509 Certificate</source>
-        <translation type="unfinished"></translation>
+        <translation>当前服务器 X.509 证书</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="56"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="57"/>
         <source>Loading certificate...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在加载证书...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="62"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="63"/>
         <source>Export Certificate (.crt)...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="64"/>
-        <source>Import Certificate &amp; Key...</source>
-        <translation type="unfinished"></translation>
+        <translation>导出证书 (.crt)...</translation>
     </message>
     <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="65"/>
+        <source>Import Certificate &amp; Key...</source>
+        <translation>导入证书和密钥...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="66"/>
         <source>Regenerate Self-Signed...</source>
-        <translation type="unfinished"></translation>
+        <translation>重新生成自签名证书...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="79"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="80"/>
         <source>Server Certificate</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器证书</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="85"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="86"/>
         <source>Dynamic DNS Client Status</source>
-        <translation type="unfinished"></translation>
+        <translation>动态 DNS 客户端状态</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="88"/>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="135"/>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="352"/>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="471"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="89"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="137"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="361"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="480"/>
         <source>Loading...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="95"/>
-        <source>Assigned DDNS FQDN:</source>
-        <translation type="unfinished"></translation>
+        <translation>正在加载...</translation>
     </message>
     <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="96"/>
-        <source>Global IPv4 Status:</source>
-        <translation type="unfinished"></translation>
+        <source>Assigned DDNS FQDN:</source>
+        <translation>分配的 DDNS 完全限定域名：</translation>
     </message>
     <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="97"/>
+        <source>Global IPv4 Status:</source>
+        <translation>公网 IPv4 状态：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="98"/>
         <source>Global IPv6 Status:</source>
-        <translation type="unfinished"></translation>
+        <translation>公网 IPv6 状态：</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="100"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="101"/>
         <source>Change Dynamic DNS Hostname</source>
-        <translation type="unfinished"></translation>
+        <translation>更改动态 DNS 主机名</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="103"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="104"/>
         <source>New hostname</source>
-        <translation type="unfinished"></translation>
+        <translation>新主机名</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="105"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="106"/>
         <source>Change Hostname</source>
-        <translation type="unfinished"></translation>
+        <translation>更改主机名</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="115"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="116"/>
         <source>Dynamic DNS</source>
-        <translation type="unfinished"></translation>
+        <translation>动态 DNS</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="122"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="123"/>
         <source>VPN Azure relays VPN connections without port forwarding. It requires a standalone VPN Server with Dynamic DNS enabled. To change the VPN Azure hostname, use the Dynamic DNS tab.</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN Azure 无需端口转发即可中继 VPN 连接。此功能需要启用了动态 DNS 的独立 VPN 服务器。如需更改 VPN Azure 主机名，请使用“动态 DNS”选项卡。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="129"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="130"/>
         <source>VPN Azure Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN Azure 设置</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="132"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="134"/>
         <source>Enable VPN Azure Cloud Service</source>
-        <translation type="unfinished"></translation>
+        <translation>启用 VPN Azure 云服务</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="141"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="148"/>
         <source>Relay Connection Status:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="142"/>
-        <source>VPN Azure Hostname:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="145"/>
-        <source>Apply</source>
-        <translation type="unfinished"></translation>
+        <translation>中继连接状态：</translation>
     </message>
     <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="149"/>
+        <source>VPN Azure Hostname:</source>
+        <translation>VPN Azure 主机名：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="152"/>
+        <source>Apply</source>
+        <translation>应用</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="156"/>
         <source>Refresh Status</source>
-        <translation type="unfinished"></translation>
+        <translation>刷新状态</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="167"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="174"/>
         <source>VPN Azure</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN Azure</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="175"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="182"/>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="196"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="203"/>
         <source>Failed to parse server certificate.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法解析服务器证书。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="207"/>
-        <source>&lt;b&gt;Subject (CN):&lt;/b&gt; %1&lt;br&gt;&lt;b&gt;Issuer (CN):&lt;/b&gt; %2&lt;br&gt;&lt;b&gt;Valid From:&lt;/b&gt; %3&lt;br&gt;&lt;b&gt;Valid Until:&lt;/b&gt; %4&lt;br&gt;&lt;b&gt;SHA-256 Fingerprint:&lt;/b&gt;&lt;br&gt;&lt;code&gt;%5&lt;/code&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="213"/>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="214"/>
+        <source>&lt;b&gt;Subject (CN):&lt;/b&gt; %1&lt;br&gt;&lt;b&gt;Issuer (CN):&lt;/b&gt; %2&lt;br&gt;&lt;b&gt;Valid From:&lt;/b&gt; %3&lt;br&gt;&lt;b&gt;Valid Until:&lt;/b&gt; %4&lt;br&gt;&lt;b&gt;SHA-256 Fingerprint:&lt;/b&gt;&lt;br&gt;&lt;code&gt;%5&lt;/code&gt;</source>
+        <translation>&lt;b&gt;使用者 (CN)：&lt;/b&gt;%1&lt;br&gt;&lt;b&gt;颁发者 (CN)：&lt;/b&gt;%2&lt;br&gt;&lt;b&gt;生效时间：&lt;/b&gt;%3&lt;br&gt;&lt;b&gt;到期时间：&lt;/b&gt;%4&lt;br&gt;&lt;b&gt;SHA-256 指纹：&lt;/b&gt;&lt;br&gt;&lt;code&gt;%5&lt;/code&gt;</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="220"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="221"/>
         <source>(None)</source>
-        <translation type="unfinished"></translation>
+        <translation>（无）</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="256"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="263"/>
         <source>Certificate and DDNS information loaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>已加载证书和 DDNS 信息。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="276"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="283"/>
         <source>&lt;i&gt;Disabled on server&lt;/i&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;i&gt;服务器已禁用此功能&lt;/i&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="284"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="291"/>
         <source>Certificate loaded (DDNS client is disabled on this server).</source>
-        <translation type="unfinished"></translation>
+        <translation>已加载证书（此服务器已禁用 DDNS 客户端）。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="302"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="309"/>
         <source>Disabled</source>
-        <translation type="unfinished"></translation>
+        <translation>已禁用</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="307"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="314"/>
         <source>&lt;b&gt;Connected to VPN Azure Cloud&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;已连接到 VPN Azure 云服务&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="308"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="315"/>
         <source>Connecting / Disconnected</source>
-        <translation type="unfinished"></translation>
+        <translation>正在连接 / 已断开</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="318"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="325"/>
         <source>VPN Azure enabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>已启用 VPN Azure。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="318"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="325"/>
         <source>VPN Azure disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>已禁用 VPN Azure。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="328"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="335"/>
         <source>Unavailable. Check that the server is standalone and Dynamic DNS is enabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>不可用。请检查服务器是否以独立模式运行，并确认已启用动态 DNS。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="330"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="337"/>
         <source>VPN Azure is unavailable with this server configuration.</source>
-        <translation type="unfinished"></translation>
+        <translation>当前服务器配置无法使用 VPN Azure。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="348"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="357"/>
         <source>Status unknown. Refresh to try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>状态未知。请刷新后重试。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="349"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="358"/>
         <source>VPN Azure request failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN Azure 请求失败。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="368"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="377"/>
         <source>Save Server Certificate</source>
-        <translation type="unfinished"></translation>
+        <translation>保存服务器证书</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="370"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="379"/>
         <source>X.509 Certificate (*.crt *.pem);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>X.509 证书 (*.crt *.pem);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="380"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="389"/>
         <source>Saved server certificate to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已将服务器证书保存到 %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="384"/>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="410"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="393"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="419"/>
         <source>File Error</source>
-        <translation type="unfinished"></translation>
+        <translation>文件错误</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="384"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="393"/>
         <source>Failed to write file: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法写入文件：%1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="392"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="401"/>
         <source>Select Server Certificate File (PEM / CRT)</source>
-        <translation type="unfinished"></translation>
+        <translation>选择服务器证书文件 (PEM / CRT)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="394"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="403"/>
         <source>Certificate Files (*.crt *.cer *.pem);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>证书文件 (*.crt *.cer *.pem);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="400"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="409"/>
         <source>Select Matching Private Key File (PEM / KEY)</source>
-        <translation type="unfinished"></translation>
+        <translation>选择匹配的私钥文件 (PEM / KEY)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="402"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="411"/>
         <source>Private Key Files (*.key *.pem);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>私钥文件 (*.key *.pem);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="410"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="419"/>
         <source>Failed to read certificate or private key file.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法读取证书或私钥文件。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="421"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="430"/>
         <source>Invalid Certificate</source>
-        <translation type="unfinished"></translation>
+        <translation>无效的证书</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="422"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="431"/>
         <source>The selected certificate file could not be parsed as valid X.509.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="426"/>
-        <source>Importing certificate and private key...</source>
-        <translation type="unfinished"></translation>
+        <translation>无法将所选证书文件解析为有效的 X.509 证书。</translation>
     </message>
     <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="435"/>
-        <source>Regenerate Self-Signed Certificate</source>
-        <translation type="unfinished"></translation>
+        <source>Importing certificate and private key...</source>
+        <translation>正在导入证书和私钥...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="436"/>
-        <source>Common Name (CN, e.g. server FQDN):</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="444"/>
+        <source>Regenerate Self-Signed Certificate</source>
+        <translation>重新生成自签名证书</translation>
     </message>
     <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="445"/>
+        <source>Common Name (CN, e.g. server FQDN):</source>
+        <translation>通用名称（CN，例如服务器的完全限定域名）：</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="454"/>
         <source>Regenerating self-signed certificate...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在重新生成自签名证书...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="456"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="465"/>
         <source>Input Error</source>
-        <translation type="unfinished"></translation>
+        <translation>输入错误</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="456"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="465"/>
         <source>Please enter a DDNS hostname.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入 DDNS 主机名。</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="460"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="469"/>
         <source>Changing DDNS hostname...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在更改 DDNS 主机名...</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="499"/>
+        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="508"/>
         <source>Updating VPN Azure settings...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在更新 VPN Azure 设置...</translation>
     </message>
 </context>
 <context>
@@ -5050,213 +5302,214 @@ Are you sure you want to delete it?</source>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="21"/>
         <source>No error.</source>
-        <translation type="unfinished"></translation>
+        <translation>无错误。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="22"/>
         <source>Connection to the server failed. Check network connection and make sure that address and port number of destination server are correct.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法连接到服务器。请检查网络连接，并确认目标服务器的地址和端口号正确。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="23"/>
         <source>Protocol error occurred. Error was returned from the destination server.</source>
-        <translation type="unfinished"></translation>
+        <translation>发生协议错误。目标服务器返回了错误。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="24"/>
         <source>Connection has been disconnected.</source>
-        <translation type="unfinished"></translation>
+        <translation>连接已断开。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="25"/>
         <source>Protocol error occurred.</source>
-        <translation type="unfinished"></translation>
+        <translation>发生协议错误。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="26"/>
         <source>A client which is non-SoftEther VPN software has connected to the port.</source>
-        <translation type="unfinished"></translation>
+        <translation>非 SoftEther VPN 客户端连接到了此端口。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="27"/>
         <source>The command has been canceled by user.</source>
-        <translation type="unfinished"></translation>
+        <translation>用户已取消命令。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="28"/>
         <source>The server denied the specified auth type.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器拒绝了指定的身份验证类型。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="29"/>
         <source>The specified Virtual Hub does not exist on the server.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器上不存在指定的虚拟 HUB。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="30"/>
         <source>User authentication failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>用户身份验证失败。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="31"/>
         <source>The specified Virtual Hub is currently stopped. Wait for a while and then reconnect.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定的虚拟 HUB 当前已停止。请稍后重新连接。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="32"/>
         <source>The VPN session has been deleted. It is possible that either the administrator disconnected the session or the connection from the client to the VPN Server has been disconnected.</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN 会话已删除。可能是管理员断开了会话，或客户端与 VPN 服务器之间的连接已断开。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="33"/>
         <source>Access has been denied.</source>
-        <translation type="unfinished"></translation>
+        <translation>访问被拒绝。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="34"/>
         <source>Time-out occurred during VPN session communication. It is possible the connection from the client to the VPN Server has been disconnected.</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN 会话通信超时。客户端与 VPN 服务器之间的连接可能已断开。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="35"/>
         <source>Protocol number is invalid.</source>
-        <translation type="unfinished"></translation>
+        <translation>协议号无效。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="36"/>
         <source>There are too many TCP/IP connections.</source>
-        <translation type="unfinished"></translation>
+        <translation>TCP/IP 连接过多。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="37"/>
         <source>There are too many sessions connected to either the destination server or Virtual Hub.</source>
-        <translation type="unfinished"></translation>
+        <translation>连接到目标服务器或虚拟 HUB 的会话过多。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="38"/>
         <source>Connection to proxy server failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法连接到代理服务器。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="39"/>
         <source>An error occurred on the proxy server.</source>
-        <translation type="unfinished"></translation>
+        <translation>代理服务器发生错误。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="40"/>
         <source>User authentication failed on the proxy server.</source>
-        <translation type="unfinished"></translation>
+        <translation>代理服务器上的用户身份验证失败。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="41"/>
         <source>There are too many sessions by the same user. Other person might be connected to the Virtual Hub as the same user.</source>
-        <translation type="unfinished"></translation>
+        <translation>同一用户的会话过多。其他人可能正在使用同一账号连接到虚拟 HUB。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="42"/>
         <source>A license error occurred on the VPN Server. Contact the VPN Server&apos;s administrator.</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN 服务器发生许可证错误。请联系 VPN 服务器管理员。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="43"/>
         <source>Cannot access the Virtual Network Adapter device driver. Check the Virtual Network Adapter is installed and make sure that it has not been disabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法访问虚拟网卡驱动程序。请确认已安装并启用虚拟网卡。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="44"/>
         <source>An internal error occurred.</source>
-        <translation type="unfinished"></translation>
+        <translation>发生内部错误。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="45"/>
         <source>Access to either the smart card or USB hardware token device failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法访问智能卡或 USB 硬件令牌。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="46"/>
         <source>The PIN code is incorrect.</source>
-        <translation type="unfinished"></translation>
+        <translation>PIN 码不正确。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="47"/>
         <source>The specified certificate is not stored on either the smart card or the USB hardware token device.</source>
-        <translation type="unfinished"></translation>
+        <translation>智能卡或 USB 硬件令牌中未存储指定的证书。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="48"/>
         <source>The specified private key is not stored on either the smart card or the USB hardware token device.</source>
-        <translation type="unfinished"></translation>
+        <translation>智能卡或 USB 硬件令牌中未存储指定的私钥。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="49"/>
         <source>Write operation to the smart card or USB hardware token device failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法写入智能卡或 USB 硬件令牌。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="50"/>
         <source>Object not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>未找到对象。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="51"/>
         <source>A Virtual Network Adapter with the specified name already exists. Specify a different name.</source>
-        <translation type="unfinished"></translation>
+        <translation>同名虚拟网卡已存在。请指定其他名称。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="52"/>
         <source>Installation of the Virtual Network Adapter device driver failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟网卡驱动程序安装失败。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="53"/>
         <source>You cannot use the specified name for a Virtual Network Adapter device.</source>
-        <translation type="unfinished"></translation>
+        <translation>不能使用此名称命名虚拟网卡。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="54"/>
         <source>Unsupported.</source>
-        <translation type="unfinished"></translation>
+        <translation>不支持。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="55"/>
         <source>VPN Connection Setting with the specified name already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>同名 VPN 连接设置已存在。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="56"/>
         <source>The specified VPN Connection Setting is currently connected.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定的 VPN 连接已建立。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="57"/>
         <source>The specified VPN Connection Setting does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定的 VPN 连接设置不存在。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="58"/>
         <source>The specified VPN Connection Setting is not connected.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定的 VPN 连接尚未建立。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="59"/>
         <source>Invalid parameter.</source>
-        <translation type="unfinished"></translation>
+        <translation>参数无效。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="60"/>
         <source>Error occurred on smart card or USB hardware token.</source>
-        <translation type="unfinished"></translation>
+        <translation>智能卡或 USB 硬件令牌发生错误。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="61"/>
         <source>Although authentication of smart card or USB hardware token was selected, but the device to be used has not been selected. Select from the Smart Card menu of Connection Manager.</source>
-        <translation type="unfinished"></translation>
+        <translation>已选择使用智能卡或 USB 硬件令牌进行身份验证，但尚未选择设备。请在连接管理器的“智能卡”菜单中选择设备。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="62"/>
         <source>The specified Virtual Network Adapter is being used by at least one VPN Connection Setting.&#32;
 Either delete the VPN Connection Setting that is using this Virtual Network Adapter or change Virtual Network Adapter that this VPN Connection Setting is using.</source>
-        <translation type="unfinished"></translation>
+        <translation>至少有一项 VPN 连接设置正在使用指定的虚拟网卡。
+请删除使用此虚拟网卡的连接设置，或在该连接设置中改用其他虚拟网卡。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="63"/>
@@ -5264,546 +5517,553 @@ Either delete the VPN Connection Setting that is using this Virtual Network Adap
 Make sure this Virtual Network Adapter exists. Also make sure the Virtual Network Adapter device has not been disabled.&#32;
 
 If you cannot resolve the problem, either change the Virtual Network Adapter being used by this VPN Connection Setting or create a new Virtual Network Adapter with the same name.</source>
-        <translation type="unfinished"></translation>
+        <translation>找不到指定 VPN 连接设置使用的虚拟网卡。
+请确认虚拟网卡存在且未被禁用。
+
+如果仍无法解决问题，请改用其他虚拟网卡，或创建同名的新虚拟网卡。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="64"/>
         <source>The Virtual Network Adapter used by the specified VPN Connection Setting is already being used by another VPN Connection Setting.&#32;
 If there is another VPN Connection Setting that is using the same Virtual Network Adapter, disconnect that VPN Connection Setting.</source>
-        <translation type="unfinished"></translation>
+        <translation>其他 VPN 连接设置正在使用此虚拟网卡。
+请先断开使用同一虚拟网卡的其他 VPN 连接。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="65"/>
         <source>The Virtual Network Adapter being used by the specified VPN Connection Setting has been disabled.&#32;
 Before using this VPN Connection Setting, enable the Virtual Network Adapter.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定 VPN 连接设置使用的虚拟网卡已被禁用。
+请先启用虚拟网卡，再使用此连接设置。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="66"/>
         <source>The specified value is invalid.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定的值无效。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="67"/>
         <source>The connection destination is not a cluster controller.</source>
-        <translation type="unfinished"></translation>
+        <translation>连接目标不是集群控制器。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="68"/>
         <source>Trying to connect.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在尝试连接。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="69"/>
         <source>Connection to the cluster controller failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法连接到集群控制器。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="70"/>
         <source>The cluster controller was unable to assign a new session on a cluster.</source>
-        <translation type="unfinished"></translation>
+        <translation>集群控制器无法在集群中分配新会话。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="71"/>
         <source>Unable to manage the Virtual Hub of the cluster member server.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法管理集群成员服务器上的虚拟 HUB。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="72"/>
         <source>The user&apos;s password used to connect was blank so the connection from remote is prohibited. Blank password can be allowed only to connections from the VPN Server&apos;s localhost (127.0.0.1).</source>
-        <translation type="unfinished"></translation>
+        <translation>用户密码为空，禁止远程连接。只有从 VPN 服务器本机 (127.0.0.1) 连接时才允许使用空密码。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="73"/>
         <source>Not enough privileges.</source>
-        <translation type="unfinished"></translation>
+        <translation>权限不足。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="74"/>
         <source>Specified listener not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>未找到指定的监听器。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="75"/>
         <source>The listener of the specified port number already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定端口上已存在监听器。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="76"/>
         <source>This is not a cluster member server.</source>
-        <translation type="unfinished"></translation>
+        <translation>此服务器不是集群成员。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="77"/>
         <source>The specified encryption algorithm name is not supported.</source>
-        <translation type="unfinished"></translation>
+        <translation>不支持指定的加密算法。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="78"/>
         <source>The Virtual Hub with the specified name already exists on the server.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器上已存在同名虚拟 HUB。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="79"/>
         <source>There are too many registered Virtual Hubs. No more can be created. Delete the old Virtual Hubs.</source>
-        <translation type="unfinished"></translation>
+        <translation>注册的虚拟 HUB 过多，无法再创建。请先删除已有的虚拟 HUB。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="80"/>
         <source>The Cascade Connection with the specified name already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>同名级联连接已存在。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="81"/>
         <source>A Cascade Connection cannot be created on a server on a cluster.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法在集群中的服务器上创建级联连接。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="82"/>
         <source>The specified Cascade Connection is offline.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定的级联连接处于离线状态。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="83"/>
         <source>There are too many access lists.</source>
-        <translation type="unfinished"></translation>
+        <translation>访问列表过多。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="84"/>
         <source>There are too many users.</source>
-        <translation type="unfinished"></translation>
+        <translation>用户过多。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="85"/>
         <source>There are too many groups.</source>
-        <translation type="unfinished"></translation>
+        <translation>组过多。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="86"/>
         <source>The specified group does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定的组不存在。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="87"/>
         <source>The user with the specified name already exists on the Virtual Hub.</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB 中已有同名用户。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="88"/>
         <source>The group with the specified name already exists on the Virtual Hub.</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB 中已有同名组。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="89"/>
         <source>A user with the specified name exists on the server but the type of authentication is not password authentication. Unable to change the password.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器上存在指定用户，但该用户不使用密码验证，因此无法更改密码。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="90"/>
         <source>The user name or old password you entered is incorrect. Note that the password is case-sensitive.</source>
-        <translation type="unfinished"></translation>
+        <translation>输入的用户名或旧密码不正确。请注意密码区分大小写。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="91"/>
         <source>Saitama.</source>
-        <translation type="unfinished"></translation>
+        <translation>埼玉。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="92"/>
         <source>SoftEther has temporarily stopped the current distribution by order of the Japan Ministry of Economy Trade and Industry.</source>
-        <translation type="unfinished"></translation>
+        <translation>根据日本经济产业省的指示，SoftEther 已暂停分发当前版本。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="93"/>
         <source>SoftEther has temporarily stopped the current distribution by order of the IPA.</source>
-        <translation type="unfinished"></translation>
+        <translation>根据 IPA 的指示，SoftEther 已暂停分发当前版本。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="94"/>
         <source>Unable to disconnect the Cascade Connection&apos;s session. To delete the session, stop the Cascade Connection.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法断开级联连接的会话。要删除会话，请将级联连接设为离线。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="95"/>
         <source>The VPN Connection Setting for connection with the VPN Server is incomplete. At first you have to complete the VPN Connection Setting for connection with the VPN Server.</source>
-        <translation type="unfinished"></translation>
+        <translation>连接到 VPN 服务器的设置不完整。请先完成 VPN 连接设置。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="96"/>
         <source>VPN Connection to the VPN Server has already started.</source>
-        <translation type="unfinished"></translation>
+        <translation>已开始连接到 VPN 服务器。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="97"/>
         <source>Not connected to the VPN Server.</source>
-        <translation type="unfinished"></translation>
+        <translation>未连接到 VPN 服务器。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="98"/>
         <source>The specified X509 certificate file does not contain a RSA 1024 bit or 2048 bit public key. SoftEther VPN software supports only RSA 1024 bit or 2048 bit certificates.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定的 X.509 证书文件中没有 1024 位或 2048 位的 RSA 公钥。SoftEther VPN 仅支持这两种长度的 RSA 证书。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="99"/>
         <source>Unable to disconnect the SecureNAT session. To delete the session, stop the SecureNAT function.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法断开 SecureNAT 会话。要删除会话，请停止 SecureNAT。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="100"/>
         <source>Cannot enable the SecureNAT in a clustering environment.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法在集群环境中启用 SecureNAT。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="101"/>
         <source>The SecureNAT is not operating.</source>
-        <translation type="unfinished"></translation>
+        <translation>SecureNAT 未运行。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="102"/>
         <source>This VPN Connection session to the VPN Server has been disconnected by the firewall device installed by the network administrator. Contact the network administrator.</source>
-        <translation type="unfinished"></translation>
+        <translation>网络管理员部署的防火墙已断开此 VPN 连接。请联系网络管理员。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="103"/>
         <source>Unable to disconnect the Local Bridge session. To delete the session, stop the Local Bridge.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法断开本地网桥会话。要删除会话，请停止本地网桥。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="104"/>
         <source>The Local Bridge is not operating.</source>
-        <translation type="unfinished"></translation>
+        <translation>本地网桥未运行。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="105"/>
         <source>Local Bridge cannot be used by the destination VPN Server. Refer to online help or other documentation for the setting method when using Local Bridge on the VPN Server you are using.</source>
-        <translation type="unfinished"></translation>
+        <translation>目标 VPN 服务器无法使用本地桥接。有关设置方法，请参阅在线帮助或其他文档。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="106"/>
         <source>Unable to trust the certificate provided by the destination server. The setting to always verify the server certificate is enabled in the VPN Connection Settings. Either register a root certificate that can be trusted or register a individual certificate.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法信任目标服务器提供的证书。VPN 连接设置已启用始终验证服务器证书。请注册受信任的根证书或单独注册服务器证书。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="107"/>
         <source>The product code of the destination server is incorrect. It is not possible to connect from this client.</source>
-        <translation type="unfinished"></translation>
+        <translation>目标服务器的产品代码不正确，无法从此客户端连接。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="108"/>
         <source>The client and server version is different. Update the software.</source>
-        <translation type="unfinished"></translation>
+        <translation>客户端与服务器版本不同。请更新软件。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="109"/>
         <source>Failed to add a capture device. A same capture device might be already registered.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法添加捕获设备。相同的设备可能已注册。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="110"/>
         <source>Unable to connect to the destination server from this client. A special client software is required.</source>
-        <translation type="unfinished"></translation>
+        <translation>此客户端无法连接到目标服务器。需要专用客户端软件。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="111"/>
         <source>The specified capture device is not registered.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定的捕获设备尚未注册。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="112"/>
         <source>Unable to disconnect the Virtual Layer 3 Switch session. To delete the session, stop the Virtual Layer 3 Switch.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法断开虚拟三层交换机会话。要删除会话，请停止虚拟三层交换机。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="113"/>
         <source>A Virtual Layer 3 Switch with the specified name already exists. Specify a different name.</source>
-        <translation type="unfinished"></translation>
+        <translation>同名虚拟三层交换机已存在。请指定其他名称。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="114"/>
         <source>Specified Virtual Layer 3 Switch not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>未找到指定的虚拟三层交换机。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="115"/>
         <source>The specified name is invalid. Check if the name contains characters that cannot be used.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定的名称无效。请检查名称是否包含不允许使用的字符。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="116"/>
         <source>Failed to add the Virtual Layer 3 interface. Please check that the parameters are valid. Also please make sure that the Virtual Layer 3 switch is stopped. Adding or deleting interfaces are unable when the Virtual Layer 3 switch is running.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法添加虚拟三层接口。请检查参数是否有效。虚拟三层交换机运行时不能增删接口，请先停止交换机。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="117"/>
         <source>Failed to delete the Virtual Layer 3 interface. Please check that the parameters are valid. Also please make sure that the Virtual Layer 3 switch is stopped. Adding or deleting interfaces are unable when the Virtual Layer 3 switch is running.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法删除虚拟三层接口。请检查参数是否有效。虚拟三层交换机运行时不能增删接口，请先停止交换机。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="118"/>
         <source>The Virtual Layer 3 interface that is connecting to the destination Virtual Hub of the specified Virtual Layer 3 interface already exists in the Virtual Layer 3 Switch. No more than one Virtual Layer 3 interface that connects to the same Virtual Hub can be defined in a Virtual Layer 3 Switch.</source>
-        <translation type="unfinished"></translation>
+        <translation>此虚拟三层交换机上已有连接到目标虚拟 HUB 的接口。每台交换机只能有一个接口连接到同一虚拟 HUB。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="119"/>
         <source>Failed to add routing table entry. Please check that the parameters are valid. Also please make sure that the Virtual Layer 3 switch is stopped. Adding or deleting routing table entries are unable when the Virtual Layer 3 switch is running.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法添加路由表条目。请检查参数是否有效。虚拟三层交换机运行时不能增删路由表条目，请先停止交换机。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="120"/>
         <source>Failed to delete routing table entry. Please check that the parameters are valid. Also please make sure that the Virtual Layer 3 switch is stopped. Adding or deleting routing table entries are unable when the Virtual Layer 3 switch is running.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法删除路由表条目。请检查参数是否有效。虚拟三层交换机运行时不能增删路由表条目，请先停止交换机。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="121"/>
         <source>The specified routing table entry already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定的路由表条目已存在。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="122"/>
         <source>The client clock and the server clock are not synchronized with each other. Check the time settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>客户端与服务器的时钟不同步。请检查系统时间。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="123"/>
         <source>Unable to start this Virtual Layer 3 Switch.&#32;
 
 To start the Virtual Layer 3 Switch, at least 1 virtual interface must be defined in the Virtual Layer 3 Switch.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法启动此虚拟三层交换机。
+
+启动前必须为该交换机定义至少一个虚拟接口。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="124"/>
         <source>Not enough Client Connection Licenses on the destination VPN Server. Contact the server administrator.</source>
-        <translation type="unfinished"></translation>
+        <translation>目标 VPN 服务器上的客户端连接许可证不足。请联系服务器管理员。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="125"/>
         <source>Not enough Bridge Connection Licenses on the destination VPN Server. Contact the server administrator.</source>
-        <translation type="unfinished"></translation>
+        <translation>目标 VPN 服务器上的网桥连接许可证不足。请联系服务器管理员。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="126"/>
         <source>Due to current technical difficulties, the destination VPN Server is not receiving the connection. Either wait a while, or contact the VPN Server administrator requesting that the server log file be checked.</source>
-        <translation type="unfinished"></translation>
+        <translation>由于技术问题，目标 VPN 服务器暂时无法接受连接。请稍后重试，或联系管理员检查服务器日志。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="127"/>
         <source>The destination VPN Server&apos;s certificate has expired. Contact the VPN Server&apos;s administrator.</source>
-        <translation type="unfinished"></translation>
+        <translation>目标 VPN 服务器的证书已过期。请联系服务器管理员。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="128"/>
         <source>A connection has beens requested in Monitoring Mode. But the security policy for the connecting user does not permit Monitoring Mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>请求以监视模式连接，但该用户的安全策略不允许使用监视模式。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="129"/>
         <source>A connection has been requested in Bridge / Router Mode. But the security policy for the connecting user forbids both bridge mode and router mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>请求以网桥 / 路由器模式连接，但该用户的安全策略同时禁止这两种模式。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="130"/>
         <source>A connection from a client IP address has been denied by the Source IP Restriction List of the Virtual Hub.</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB 的源 IP 限制列表拒绝了来自此客户端 IP 地址的连接。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="131"/>
         <source>There are too many items.</source>
-        <translation type="unfinished"></translation>
+        <translation>条目过多。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="132"/>
         <source>Out of memory.</source>
-        <translation type="unfinished"></translation>
+        <translation>内存不足。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="133"/>
         <source>The specified object already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定的对象已存在。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="134"/>
         <source>A fatal error occurred. It is possible that the program operation is unable to continue.</source>
-        <translation type="unfinished"></translation>
+        <translation>发生严重错误。程序运行可能不稳定。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="135"/>
         <source>The destination VPN Server has detected a software license violation. Connection is refused. Contact the VPN Server&apos;s administrator.</source>
-        <translation type="unfinished"></translation>
+        <translation>目标 VPN 服务器检测到违反软件许可的行为。请联系服务器管理员。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="136"/>
         <source>The destination VPN Server has connected via the Internet to an important server provided by SoftEther VPN Project and cannot validate a license. Either wait a while, or contact the VPN Server administrator requesting that the server log file and the Internet connection status of the server itself be checked.</source>
-        <translation type="unfinished"></translation>
+        <translation>目标 VPN 服务器已通过互联网连接到 SoftEther VPN 项目的服务器，但无法验证许可证。请稍后重试，或联系管理员检查服务器日志和互联网连接状态。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="137"/>
         <source>A software license violation has been detected on the client side. Connection is refused.</source>
-        <translation type="unfinished"></translation>
+        <translation>客户端检测到违反软件许可的行为。连接被拒绝。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="138"/>
         <source>The command or file name is incorrect.</source>
-        <translation type="unfinished"></translation>
+        <translation>命令或文件名不正确。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="139"/>
         <source>The license key is incorrect.</source>
-        <translation type="unfinished"></translation>
+        <translation>许可证密钥不正确。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="140"/>
         <source>No valid product license is registered on the VPN Server. Contact the VPN Server&apos;s administrator.</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN 服务器上未注册有效的产品许可证。请联系服务器管理员。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="141"/>
         <source>The product license required for the VPN Server to operate as a cluster is not registered. Contact the VPN Server&apos;s administrator.</source>
-        <translation type="unfinished"></translation>
+        <translation>未注册 VPN 服务器以集群模式运行所需的产品许可证。请联系管理员。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="142"/>
         <source>This VPN Connection Setting has been installed using the &quot;Web Installer Creation Kit&quot; or &quot;Simple Installer Creation Kit&quot;. The destination server is not an edition that supports the SoftEther VPN 2.0 Administration Pack. Contact the system administrator or person who created the installer.</source>
-        <translation type="unfinished"></translation>
+        <translation>此 VPN 连接设置通过“Web Installer Creation Kit”或“Simple Installer Creation Kit”安装。目标服务器版本不支持 SoftEther VPN 2.0 Administration Pack。请联系系统管理员或安装程序制作人员。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="143"/>
         <source>With the VPN Server SDK for .NET, it is only possible to connect to the SoftEther VPN Server edition that supports the SoftEther VPN 2.0 Administration Pack. The destination VPN Server is not an edition that supports the SoftEther VPN 2.0 Administration Pack. Contact the system administrator.</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN Server SDK for .NET 只能连接到支持 SoftEther VPN 2.0 Administration Pack 的服务器版本。目标 VPN 服务器不支持该管理包。请联系系统管理员。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="144"/>
         <source>Beta Version Software on the destination server is expired. Contact to system administrator of the server to download a new beta version or full version from http://selinks.org/.</source>
-        <translation type="unfinished"></translation>
+        <translation>目标服务器上的测试版软件已过期。请联系系统管理员从 http://selinks.org/ 下载新的测试版或正式版。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="145"/>
         <source>The VPN connection to VPN Server is refused at server side.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器端拒绝了 VPN 连接。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="146"/>
         <source>The VPN connection to VPN Server is refused at client side.</source>
-        <translation type="unfinished"></translation>
+        <translation>客户端拒绝了 VPN 连接。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="147"/>
         <source>The security policy enforced the VPN session to disconnect automatically because the specific time has been elapsed. If you wish to continue please re-connect.</source>
-        <translation type="unfinished"></translation>
+        <translation>安全策略强制自动断开了 VPN 会话。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="148"/>
         <source>The VPN Server requires the special-version VPN Client software. Consult with the administrator.</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN 服务器要求使用特定版本的 VPN 客户端。请联系管理员。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="149"/>
         <source>The number of registered user objects exceeds the maximum number which is allowed the product license applied on the VPN Server. You cannot add user objects anymore unless you delete old one, or upgrade the edition of the product.</source>
-        <translation type="unfinished"></translation>
+        <translation>已注册的用户数超过 VPN 服务器产品许可证允许的上限。请删除现有用户或升级产品版本后再添加用户。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="150"/>
         <source>The subscription contract has already expired before the release-date of this version of VPN Server. The customer has been authorized to use VPN Server&apos;s builds only in the period of the subscription contract. The customer has to extend the period of the subscription. The customer also be able to &apos;downgrade&apos; the version of VPN Server to older version which has released before the end of the subscription. If you want to downgrade the version, older versions might be available on http://selinks.org/.</source>
-        <translation type="unfinished"></translation>
+        <translation>此版本的 VPN 服务器发布前订阅已到期。您只能使用订阅期间发布的版本。请续订或降级到订阅到期前发布的版本。旧版本可能可从 http://selinks.org/ 获取。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="151"/>
         <source>We are afraid that the trial license keys cannot be obtained frequently by the same customer. Please consider to purchase the product version.</source>
-        <translation type="unfinished"></translation>
+        <translation>同一客户不能频繁获取试用许可证密钥。请考虑购买正式版。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="152"/>
         <source>Several VPN Servers on the same IP address. You can specify the destination server&apos;s private IP or hostname concretely such as &quot;Global IP address or host name/192.168.x.x&quot;. Or if a NAT is used on the server&apos;s side, configure the NAT to open, relay or transfer appropriate ports.</source>
-        <translation type="unfinished"></translation>
+        <translation>同一 IP 地址上有多台 VPN 服务器。可用“公网 IP 地址或主机名/192.168.x.x”的格式指定目标服务器的私有 IP 地址或主机名。若服务器端使用 NAT，请配置相应的端口开放、中继或转发。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="153"/>
         <source>The key for Dynamic DNS Service duplicates to others. The key will be reset automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>动态 DNS 服务密钥与其他密钥重复。系统将自动重置密钥。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="154"/>
         <source>The specified Dynamic DNS hostname is already used. Please change the hostname.</source>
-        <translation type="unfinished"></translation>
+        <translation>指定的动态 DNS 主机名已被使用。请更改主机名。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="155"/>
         <source>The specified Dynamic DNS hostname has an invalid characters. Please change the hostname.</source>
-        <translation type="unfinished"></translation>
+        <translation>动态 DNS 主机名包含无效字符。请更改主机名。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="156"/>
         <source>The length of the specified Dynamic DNS hostname is too long. A hostname must be equal or shorter than 31 letters.</source>
-        <translation type="unfinished"></translation>
+        <translation>动态 DNS 主机名过长，最多允许 31 个字符。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="157"/>
         <source>The Dynamic DNS hostname is not specified.</source>
-        <translation type="unfinished"></translation>
+        <translation>未指定动态 DNS 主机名。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="158"/>
         <source>The length of the specified Dynamic DNS hostname is too long. A hostname must be equal of longer than 3 letters.</source>
-        <translation type="unfinished"></translation>
+        <translation>动态 DNS 主机名至少需要 3 个字符。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="159"/>
         <source>The password of the specified user in the Virtual Hub must be reset before using MS-CHAP v2 authentication. Please ask the administrator of the VPN Server to reset the password by the VPN Server Manager or vpncmd which internal version is 4.0 or greater. Or you can change the password with VPN Client by yourself.</source>
-        <translation type="unfinished"></translation>
+        <translation>使用 MS-CHAP v2 验证前，必须重置虚拟 HUB 中指定用户的密码。请联系管理员使用内部版本为 4.0 或更高版本的 VPN 服务器管理器或 vpncmd 重置密码。您也可以通过 VPN 客户端自行更改密码。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="160"/>
         <source>The connection to the Dynamic DNS server has been disconnected.</source>
-        <translation type="unfinished"></translation>
+        <translation>与动态 DNS 服务器的连接已断开。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="161"/>
         <source>Failed to initialize the ICMP (Ping) protocol. The process of the VPN Server might be running in a normal-user privileges. In such case, run the VPN Server as a system service. (in Linux / UNIX, run it in root privileges.)</source>
-        <translation type="unfinished"></translation>
+        <translation>无法初始化 ICMP (Ping) 协议。VPN 服务器进程可能正在以普通用户权限运行。请将其作为系统服务运行（在 Linux / UNIX 上使用 root 权限）。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="162"/>
         <source>Failed to open the DNS port 53. Make sure that there are no other DNS server program (for example, BIND or Microsoft DNS Server) on the same computer. If there are conflicting services stop them. Or run the VPN Server&apos;s process in root privileges on Linux / UNIX/</source>
-        <translation type="unfinished"></translation>
+        <translation>无法打开 DNS 端口 53。请检查本机是否运行了其他 DNS 服务器（如 BIND 或 Microsoft DNS Server），并停止冲突的服务。在 Linux / UNIX 上也可使用 root 权限运行 VPN 服务器进程。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="163"/>
         <source>The OpenVPN Server function is not enabled.</source>
-        <translation type="unfinished"></translation>
+        <translation>未启用 OpenVPN 服务器功能。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="164"/>
         <source>The Certificate Authentication function and the External Server Authentication function have not been implemented on the open-source version of SoftEther VPN yet. Choose either Anonymous Authentication or Password Authentication instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>开源版 SoftEther VPN 尚未实现证书验证和外部服务器身份验证功能。请选择匿名验证或密码验证。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="165"/>
         <source>Unacceptable operation. Use the VPN Gate Control Panel to change the VPN Gate Relay Server settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>不允许此操作。请使用 VPN Gate 控制面板更改 VPN Gate 中继服务器设置。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="166"/>
         <source>Unacceptable operation. Use the VPN Gate Utility to modify the connection setting for VPN Gate Public VPN Relay Servers.</source>
-        <translation type="unfinished"></translation>
+        <translation>不允许此操作。请使用 VPN Gate 实用程序修改 VPN Gate 公共 VPN 中继服务器的连接设置。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="167"/>
         <source>The VPN Gate Service is running inside the VPN Client program. You cannot stop the VPN Gate Service on this screen. Use the VPN Client Manager to enable or disable the VPN Gate Service.</source>
-        <translation type="unfinished"></translation>
+        <translation>VPN Gate 服务正在 VPN 客户端内运行，无法在此界面停止。请使用 VPN 客户端管理器启用或禁用该服务。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="168"/>
         <source>This feature is not supported. It hasn&apos;t been implemented yet on the open-source version of SoftEther VPN.</source>
-        <translation type="unfinished"></translation>
+        <translation>不支持此功能。开源版 SoftEther VPN 尚未实现该功能。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="169"/>
         <source>The VPN connection was disconnected because the system is being suspended.</source>
-        <translation type="unfinished"></translation>
+        <translation>系统正在挂起，VPN 连接已断开。</translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="194"/>
         <source>Unknown error (Code: %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>未知错误（代码：%1）</translation>
     </message>
 </context>
 <context>
@@ -6312,256 +6572,258 @@ To start the Virtual Layer 3 Switch, at least 1 virtual interface must be define
 <context>
     <name>SoftEtherRpcClient</name>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="318"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="370"/>
         <source>HTTP/Network Error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>HTTP / 网络错误：%1</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="327"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="381"/>
         <source>JSON Parse Error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>JSON 解析错误：%1</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="342"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="389"/>
         <source>RPC Error (%1): %2</source>
-        <translation type="unfinished"></translation>
+        <translation>RPC 错误 (%1)：%2</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="429"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="397"/>
+        <source>Invalid JSON-RPC response.</source>
+        <translation>无效的 JSON-RPC 响应。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="532"/>
         <source>Virtual HUB &quot;%1&quot; created.</source>
-        <translation type="unfinished"></translation>
+        <translation>已创建虚拟 HUB“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="442"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="545"/>
         <source>Virtual HUB &quot;%1&quot; deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除虚拟 HUB“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="458"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="561"/>
         <source>Virtual HUB &quot;%1&quot; is now Online.</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB“%1”现已在线。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="459"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="562"/>
         <source>Virtual HUB &quot;%1&quot; is now Offline.</source>
-        <translation type="unfinished"></translation>
+        <translation>虚拟 HUB“%1”现已离线。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="580"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="683"/>
         <source>User &quot;%1&quot; updated.</source>
-        <translation type="unfinished"></translation>
+        <translation>已更新用户“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="581"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="684"/>
         <source>User &quot;%1&quot; created.</source>
-        <translation type="unfinished"></translation>
+        <translation>已创建用户“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="595"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="698"/>
         <source>User &quot;%1&quot; deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除用户“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="670"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="773"/>
         <source>Group &quot;%1&quot; updated.</source>
-        <translation type="unfinished"></translation>
+        <translation>已更新组“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="671"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="774"/>
         <source>Group &quot;%1&quot; created.</source>
-        <translation type="unfinished"></translation>
+        <translation>已创建组“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="685"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="788"/>
         <source>Group &quot;%1&quot; deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除组“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="800"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="903"/>
         <source>Local bridge between &quot;%1&quot; and &quot;%2&quot; added.</source>
-        <translation type="unfinished"></translation>
+        <translation>已在“%1”和“%2”之间添加本地网桥。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="818"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="921"/>
         <source>Local bridge between &quot;%1&quot; and &quot;%2&quot; deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除“%1”和“%2”之间的本地网桥。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="935"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1038"/>
         <source>TCP listener on port %1 added.</source>
-        <translation type="unfinished"></translation>
+        <translation>已在端口 %1 上添加 TCP 监听器。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="948"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1051"/>
         <source>TCP listener on port %1 deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除端口 %1 上的 TCP 监听器。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="964"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1067"/>
         <source>TCP listener on port %1 started.</source>
-        <translation type="unfinished"></translation>
+        <translation>已启动端口 %1 上的 TCP 监听器。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="965"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1068"/>
         <source>TCP listener on port %1 stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>已停止端口 %1 上的 TCP 监听器。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1043"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1146"/>
         <source>Server SSL certificate and private key imported.</source>
-        <translation type="unfinished"></translation>
+        <translation>已导入服务器 SSL 证书和私钥。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1056"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1159"/>
         <source>Self-signed server certificate regenerated.</source>
-        <translation type="unfinished"></translation>
+        <translation>已重新生成自签名服务器证书。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1101"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1195"/>
         <source>DDNS hostname changed to &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>DDNS 主机名已更改为“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1222"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1307"/>
         <source>Trusted CA certificate added.</source>
-        <translation type="unfinished"></translation>
+        <translation>已添加受信任的 CA 证书。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1236"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1321"/>
         <source>Trusted CA certificate deleted.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1255"/>
-        <source>SecureNAT enabled on &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1256"/>
-        <source>SecureNAT disabled on &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1338"/>
-        <source>User-Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除受信任的 CA 证书。</translation>
     </message>
     <message>
         <location filename="../src/core/SoftEtherRpcClient.cpp" line="1340"/>
+        <source>SecureNAT enabled on &quot;%1&quot;.</source>
+        <translation>已在“%1”上启用 SecureNAT。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1341"/>
+        <source>SecureNAT disabled on &quot;%1&quot;.</source>
+        <translation>已在“%1”上禁用 SecureNAT。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1414"/>
+        <source>User-Mode</source>
+        <translation>用户模式</translation>
+    </message>
+    <message>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1416"/>
         <source>Kernel-Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>内核模式</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1342"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1418"/>
         <source>Raw IP Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>原始 IP 模式</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1344"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1420"/>
         <source>%1 (DHCP: %2, TCP: %3, UDP: %4)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1（DHCP：%2，TCP：%3，UDP：%4）</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1353"/>
-        <source>Active</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1402"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1469"/>
         <source>SecureNAT options saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存 SecureNAT 选项。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1803"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1870"/>
         <source>Cascade connection &quot;%1&quot; updated.</source>
-        <translation type="unfinished"></translation>
+        <translation>已更新级联连接“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1804"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1871"/>
         <source>Cascade connection &quot;%1&quot; created.</source>
-        <translation type="unfinished"></translation>
+        <translation>已创建级联连接“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1818"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1885"/>
         <source>Cascade connection &quot;%1&quot; deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除级联连接“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1839"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1906"/>
         <source>Cascade connection &quot;%1&quot; set Online.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将级联连接“%1”设为在线。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1840"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1907"/>
         <source>Cascade connection &quot;%1&quot; set Offline.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将级联连接“%1”设为离线。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1873"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1940"/>
         <source>Connected to %1:%2
 Cipher: %3 | Protocol: %4
 RX: %5 B | TX: %6 B</source>
-        <translation type="unfinished"></translation>
+        <translation>已连接到 %1:%2
+加密算法：%3 · 协议：%4
+接收：%5 字节 · 发送：%6 字节</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1876"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1943"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>无</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1877"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1944"/>
         <source>Standard</source>
-        <translation type="unfinished"></translation>
+        <translation>标准</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1884"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1951"/>
         <source>Online (Connecting / Retrying... Session Status: %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>在线（正在连接 / 重试... 会话状态：%1）</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1893"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="233"/>
         <source>Offline (Cascade connection is currently stopped).</source>
-        <translation type="unfinished"></translation>
+        <translation>离线（级联连接当前已停止）。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1931"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1988"/>
         <source>Created L3 switch &apos;%1&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>已创建三层交换机“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1942"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1999"/>
         <source>Deleted L3 switch &apos;%1&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除三层交换机“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1953"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="2010"/>
         <source>Started L3 switch &apos;%1&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>已启动三层交换机“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="1964"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="2021"/>
         <source>Stopped L3 switch &apos;%1&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>已停止三层交换机“%1”。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="2001"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="2058"/>
         <source>Added virtual interface for HUB &apos;%1&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>已为 HUB“%1”添加虚拟接口。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="2013"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="2070"/>
         <source>Removed virtual interface for HUB &apos;%1&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>已移除 HUB“%1”的虚拟接口。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="2052"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="2109"/>
         <source>Added static route entry.</source>
-        <translation type="unfinished"></translation>
+        <translation>已添加静态路由条目。</translation>
     </message>
     <message>
-        <location filename="../src/core/SoftEtherRpcClient.cpp" line="2067"/>
+        <location filename="../src/core/SoftEtherRpcClient.cpp" line="2124"/>
         <source>Deleted static route entry.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除静态路由条目。</translation>
     </message>
 </context>
 </TS>

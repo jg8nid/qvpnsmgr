@@ -28,14 +28,16 @@ endif()
 # Internationalization setup (.qm output under <build>/translations)
 qt_standard_project_setup(
     I18N_SOURCE_LANGUAGE en
-    I18N_TRANSLATED_LANGUAGES ja de fr tr_TR zh_CN
+    I18N_TRANSLATED_LANGUAGES ja de fr tr zh_CN zh_TW
 )
 
 set(TS_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_ja.ts"
     "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_de.ts"
+    "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_fr.ts"
     "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_tr.ts"
     "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_zh_CN.ts"
+    "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_zh_TW.ts"
 )
 
 set_source_files_properties(${TS_FILES}
