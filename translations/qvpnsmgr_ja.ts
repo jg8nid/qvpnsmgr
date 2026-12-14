@@ -48,6 +48,30 @@
         <translation>言語設定を反映するには、qvpnsmgr を再起動してください。</translation>
     </message>
     <message>
+        <source>&amp;Help</source>
+        <translation>ヘルプ(&amp;H)</translation>
+    </message>
+    <message>
+        <source>About qvpnsmgr...</source>
+        <translation>qvpnsmgr について...</translation>
+    </message>
+    <message>
+        <source>About Qt...</source>
+        <translation>Qt について...</translation>
+    </message>
+    <message>
+        <source>About qvpnsmgr</source>
+        <translation>qvpnsmgr について</translation>
+    </message>
+    <message>
+        <source>SoftEther VPN Server Manager for Qt</source>
+        <translation>SoftEther VPN サーバー管理ツール（Qt 版）</translation>
+    </message>
+    <message>
+        <source>GitHub repository</source>
+        <translation>GitHub リポジトリ</translation>
+    </message>
+    <message>
         <source>E&amp;xit</source>
         <translation>終了(&amp;X)</translation>
     </message>

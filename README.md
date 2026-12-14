@@ -71,6 +71,8 @@ English is the source language and the fallback for untranslated text. The Japan
 2. Start or restart qvpnsmgr so it discovers the file.
 3. Open **Language** at the right end of the main toolbar and select a language. Choose **System Default** to follow your operating system's locale. Restart qvpnsmgr to apply your choice.
 
+Selecting a specific language also sets the application's locale and uses Qt dialogs, including the file picker, so they follow that language. Standard dialog text comes from Qt's installed `qtbase` translations. Missing translations fall back to English. **System Default** keeps the desktop's native dialog preferences.
+
 qvpnsmgr uses the first matching catalog in the following search order.
 
 | Location | Example |
