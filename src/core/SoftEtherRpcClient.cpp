@@ -5,6 +5,7 @@
 #include "SoftEtherErrorTable.h"
 
 #include <cstring>
+#include <memory>
 
 #include <QAbstractSocket>
 #include <QByteArray>
@@ -13,6 +14,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QList>
+#include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QSslConfiguration>
@@ -182,9 +184,27 @@ void writeSecurityPolicy(QJsonObject &params, const SecurityPolicy &p)
 
 } // namespace
 
-SoftEtherRpcClient::SoftEtherRpcClient(QObject *parent)
-    : QObject(parent), m_nam(new QNetworkAccessManager(this))
+// Qt can reuse TLS connections without emitting encrypted() again. Keep each
+// profile's connection pool and current pin together, even for dialogs holding
+// an older copy of the profile.
+struct SoftEtherRpcClient::ProfileConnection : QNetworkAccessManager
 {
+    ProfileConnection(const ServerProfile &profile, QObject *parent)
+        : QNetworkAccessManager(parent), fingerprint(profile.trustedCertSha256)
+    {
+    }
+
+    QString fingerprint;
+};
+
+SoftEtherRpcClient::SoftEtherRpcClient(QObject *parent) : QObject(parent)
+{
+}
+
+void SoftEtherRpcClient::closeConnection(const QString &profileId)
+{
+    if (auto *connection = m_connections.take(profileId))
+        connection->deleteLater();
 }
 
 QString SoftEtherRpcClient::formatSha256(const QSslCertificate &cert)
@@ -225,55 +245,74 @@ void SoftEtherRpcClient::callRpc(const ServerProfile &profile,
     payload["method"] = method;
     payload["params"] = params;
 
-    QNetworkReply *reply = m_nam->post(req, QJsonDocument(payload).toJson(QJsonDocument::Compact));
+    const QString profileId = profile.id;
+    auto *connection = m_connections.value(profileId);
+    if (!connection)
+    {
+        connection = new ProfileConnection(profile, this);
+        m_connections.insert(profileId, connection);
+    }
+    QNetworkReply *reply = connection->post(req, QJsonDocument(payload).toJson(QJsonDocument::Compact));
 
-    // Validate the TLS certificate fingerprint using trust on first use (TOFU).
+    // A certificate accepted in sslErrors must not prompt again in encrypted().
+    // Only the exact fingerprint approved for this reply may skip that check.
+    const auto verify = [this, profile, connection, approved = std::make_shared<QString>()]
+        (const QSslCertificate &cert, bool handshakeComplete)
+    {
+        if (cert.isNull() || m_connections.value(profile.id) != connection)
+            return false;
+
+        const QString sha256 = formatSha256(cert);
+        if (connection->fingerprint.compare(sha256, Qt::CaseInsensitive) == 0)
+            return true;
+
+        // Only a trusted first connection may establish a pin without asking.
+        const bool changed = !connection->fingerprint.isEmpty();
+        const bool trustedFirstUse = handshakeComplete && !changed && approved->isEmpty();
+        if (!trustedFirstUse && *approved != sha256)
+        {
+            ServerProfile current = profile;
+            current.trustedCertSha256 = connection->fingerprint;
+            if (!m_certVerifyCallback || !m_certVerifyCallback(current, cert, sha256, changed))
+                return false;
+            *approved = sha256;
+        }
+
+        if (handshakeComplete)
+        {
+            connection->fingerprint = sha256;
+            emit trustedFingerprintUpdated(profile.id, sha256);
+        }
+        return true;
+    };
+
     connect(reply, &QNetworkReply::sslErrors, this,
-        [this, reply, profile](const QList<QSslError> &errors)
+        [reply, verify](const QList<QSslError> &errors)
         {
             QSslCertificate peerCert = reply->sslConfiguration().peerCertificate();
             if (peerCert.isNull() && !errors.isEmpty())
             {
                 peerCert = errors.first().certificate();
             }
-            if (peerCert.isNull())
-            {
-                return;
-            }
-
-            const QString currentFp = formatSha256(peerCert);
-            if (!profile.trustedCertSha256.isEmpty() &&
-                profile.trustedCertSha256.compare(currentFp, Qt::CaseInsensitive) == 0)
-            {
+            if (verify(peerCert, false))
                 reply->ignoreSslErrors();
-                return;
-            }
-
-            const bool isMismatch = !profile.trustedCertSha256.isEmpty();
-            if (m_certVerifyCallback && m_certVerifyCallback(profile, peerCert, currentFp, isMismatch))
-            {
-                reply->ignoreSslErrors();
-            }
         });
 
-    // Persist the fingerprint once, after the TLS handshake succeeds.
+    // CA-validated certificates skip sslErrors. Check the saved pin before
+    // allowing Qt to send the RPC request, including its admin credentials.
     connect(reply, &QNetworkReply::encrypted, this,
-        [this, reply, profile]()
+        [reply, verify]()
         {
-            const QSslCertificate peerCert = reply->sslConfiguration().peerCertificate();
-            if (peerCert.isNull())
-                return;
-
-            const QString sha256 = formatSha256(peerCert);
-            if (profile.trustedCertSha256.compare(sha256, Qt::CaseInsensitive) != 0)
-                emit trustedFingerprintUpdated(profile.id, sha256);
+            if (!verify(reply->sslConfiguration().peerCertificate(), true))
+                reply->abort();
         });
 
-    const QString profileId = profile.id;
     connect(reply, &QNetworkReply::finished, this,
-        [this, reply, profileId, method, onSuccess, onError]()
+        [this, reply, profileId, connection, method, onSuccess, onError]()
         {
             reply->deleteLater();
+            if (m_connections.value(profileId) != connection)
+                return;
             if (reply->error() != QNetworkReply::NoError)
             {
                 emit rpcError(profileId, method, tr("HTTP/Network Error: %1").arg(reply->errorString()));

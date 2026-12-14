@@ -16,7 +16,7 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 ### Connection, Security & Internationalization
 * **Multi-Server Profile Management**: Save and organize multiple connection profiles supporting both **Server Admin Mode** and **Virtual HUB Admin Mode**.
 * **Client Connection Setting (`.vpn`) Import & Export**: Generate SoftEther VPN Client compatible `.vpn` connection files directly from server profiles or Virtual HUBs, and import existing `.vpn` files into connection profiles.
-* **TOFU (Trust On First Use) Certificate Verification**: Inspects and stores the SHA-256 fingerprint of self-signed server TLS certificates upon first connection and alerts you immediately if a certificate changes.
+* **Server certificate verification**: Saves the SHA-256 fingerprint per profile and asks for confirmation when the certificate changes, even if a trusted certificate authority issued the replacement.
 * **Language settings**: Open **Language** on the main toolbar and restart the application after choosing a language.
 
 ### Server-Wide Administration
@@ -176,7 +176,7 @@ sudo cmake --install build
    * Leave **Virtual HUB Name** empty to connect in **Server Admin Mode**.
    * Enter a specific Virtual HUB name to connect in **Virtual HUB Admin Mode**.
 3. **Verify Server Certificate**:
-   On first connection to a server using a self-signed certificate, review the displayed SHA-256 fingerprint and click **Yes** to trust and pin it to your local profile.
+   On first connection, qvpnsmgr saves a valid, trusted certificate's fingerprint automatically. For a self-signed or unverified certificate, verify the fingerprint before selecting **Yes**. If the certificate changes later, compare the saved and presented fingerprints and confirm the replacement with the server administrator. Selecting **No** stops the connection and keeps the previous fingerprint.
 4. **Configure VPN Azure (optional)**. In Server Admin Mode, open **Cert, DDNS & VPN Azure...** and select **VPN Azure**. Toggle **Enable VPN Azure Cloud Service** and click **Apply**. Use **Refresh Status** to check the relay connection. The **Dynamic DNS** tab controls the hostname used for `<hostname>.vpnazure.net`.
 
 ---

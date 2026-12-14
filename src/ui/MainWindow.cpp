@@ -335,7 +335,7 @@ MainWindow::MainWindow(QWidget *parent)
     splitter->setStretchFactor(1, 3);
     setCentralWidget(splitter);
 
-    // Self-signed certificate verification dialog (TOFU)
+    // Confirm unverified first connections and changes to any saved certificate.
     m_client->setCertVerifyCallback(
         [this](const ServerProfile &profile, const QSslCertificate &cert, const QString &sha256, bool isMismatch) -> bool
         {
@@ -347,25 +347,24 @@ MainWindow::MainWindow(QWidget *parent)
                                       : tr("Verify Server Certificate (First Connection)");
 
             const QString detail = isMismatch
-                                       ? tr("The certificate fingerprint for \"%1\" does not match the previously saved one. "
-                                            "A MITM attack may be occurring, or the server certificate was regenerated.")
-                                             .arg(profile.name)
-                                       : tr("Server \"%1\" presented a self-signed (or unverified) certificate.")
-                                             .arg(profile.name);
+                ? tr("The certificate for \"%1\" has changed. It may have been renewed, or someone "
+                     "may be impersonating the server. Verify the new fingerprint before continuing.").arg(profile.name)
+                : tr("Server \"%1\" presented a self-signed (or unverified) certificate.").arg(profile.name);
 
-            const QString msg = tr(
-                                    "%1\n\n"
-                                    "Common Name: %2\n"
-                                    "Expires: %3\n"
-                                    "SHA-256 Fingerprint:\n%4\n\n"
-                                    "Do you want to trust and save this certificate?")
-                                    .arg(detail, cn.isEmpty() ? tr("(None)") : cn, validTo, sha256);
+            QString msg = detail + "\n\n" + tr("Common Name: %1\nExpires: %2")
+                .arg(cn.isEmpty() ? tr("(None)") : cn, validTo);
+            if (isMismatch)
+                msg += "\n\n" + tr("Saved SHA-256 fingerprint:\n%1").arg(profile.trustedCertSha256);
+            msg += "\n\n" + tr("Presented SHA-256 fingerprint:\n%1").arg(sha256);
+            msg += "\n\n" + tr("Do you want to trust and save this certificate?");
 
-            const auto res = QMessageBox::warning(this, title, msg,
-                                                  QMessageBox::Yes | QMessageBox::No,
-                                                  isMismatch ? QMessageBox::No : QMessageBox::Yes);
+            QMessageBox dialog(QMessageBox::Warning, title, msg, QMessageBox::Yes | QMessageBox::No, this);
+            dialog.setTextFormat(Qt::PlainText);
+            dialog.setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+            dialog.setDefaultButton(isMismatch ? QMessageBox::No : QMessageBox::Yes);
+            const auto res = dialog.exec();
             auto session = m_sessions.find(profile.id);
-            if (res != QMessageBox::Yes && session != m_sessions.end() && !session->connected)
+            if (res != QMessageBox::Yes && session != m_sessions.end())
                 session->certificateRejected = true;
             return res == QMessageBox::Yes;
         });
@@ -452,13 +451,16 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_client, &SoftEtherRpcClient::rpcError, this,
         [this](const QString &profileId, const QString &method, const QString &err)
         {
-            if (!m_sessions.value(profileId).connected)
+            const auto session = m_sessions.value(profileId);
+            if (!session.connected || session.certificateRejected)
             {
-                const auto failed = m_sessions.take(profileId);
+                m_client->closeConnection(profileId);
+                m_sessions.remove(profileId);
                 reloadProfileList();
+                renderSelectedServerView();
                 updateActionStates();
                 // Declining the certificate already explains the handshake failure.
-                if (failed.certificateRejected)
+                if (session.certificateRejected)
                 {
                     statusBar()->clearMessage();
                     return;
@@ -741,11 +743,20 @@ void MainWindow::onEditProfile()
     ProfileDialog dlg(m_profiles[idx], this);
     if (dlg.exec() == QDialog::Accepted)
     {
-        m_profiles[idx] = dlg.profile();
+        const auto updated = dlg.profile();
+        const auto &previous = m_profiles[idx];
+        if (previous.host != updated.host || previous.port != updated.port ||
+            previous.trustedCertSha256 != updated.trustedCertSha256)
+        {
+            m_client->closeConnection(previous.id);
+            m_sessions.remove(previous.id);
+        }
+        m_profiles[idx] = updated;
         ProfileStore::saveAll(m_profiles);
         reloadProfileList();
         m_profileList->setCurrentRow(idx);
         renderSelectedServerView();
+        updateActionStates();
     }
 }
 
@@ -758,6 +769,7 @@ void MainWindow::onDeleteProfile()
     if (QMessageBox::question(this, tr("Confirm Delete"),
                               tr("Delete connection setting \"%1\"?").arg(m_profiles[idx].name)) == QMessageBox::Yes)
     {
+        m_client->closeConnection(m_profiles[idx].id);
         m_sessions.remove(m_profiles[idx].id);
         m_profiles.removeAt(idx);
         ProfileStore::saveAll(m_profiles);
@@ -798,6 +810,7 @@ void MainWindow::onDisconnectSelected()
         return;
 
     const QString serverName = p->name;
+    m_client->closeConnection(p->id);
     m_sessions.remove(p->id);
     reloadProfileList();
     renderSelectedServerView();
@@ -924,8 +937,9 @@ void MainWindow::onManageHub()
     HubManageDialog dlg(m_client, *p, hubName, this);
     dlg.exec();
 
-    // Refresh HUB summary counts (users/sessions) after closing the dialog
-    m_client->fetchEnumHub(*p);
+    // The user may have rejected a certificate change while the dialog was open.
+    if (m_sessions.value(p->id).connected)
+        m_client->fetchEnumHub(*p);
 }
 
 void MainWindow::onExportHubVpnFile()
@@ -1054,7 +1068,8 @@ void MainWindow::onLocalBridgeSettings()
     dlg.exec();
 
     // Refresh HUB summary (session/MAC table counts may change after bridge changes)
-    m_client->fetchEnumHub(*p);
+    if (m_sessions.value(p->id).connected)
+        m_client->fetchEnumHub(*p);
 }
 
 void MainWindow::onProtocolSettings()
@@ -1086,6 +1101,8 @@ void MainWindow::onConfigFileSettings()
     ConfigFileDialog dlg(m_client, *p, this);
     dlg.exec();
 
+    if (!m_sessions.value(p->id).connected)
+        return;
     m_client->fetchServerInfo(*p);
     m_client->fetchEnumHub(*p);
 }

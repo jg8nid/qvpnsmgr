@@ -9,8 +9,8 @@
 #include <functional>
 #include <utility>
 
+#include <QHash>
 #include <QJsonObject>
-#include <QNetworkAccessManager>
 #include <QObject>
 #include <QSslCertificate>
 #include <QString>
@@ -30,6 +30,7 @@ public:
     explicit SoftEtherRpcClient(QObject *parent = nullptr);
 
     void setCertVerifyCallback(CertVerifyCallback cb) { m_certVerifyCallback = std::move(cb); }
+    void closeConnection(const QString &profileId);
 
     // --- Server Information & Virtual HUB Management ---
     void fetchServerInfo(const ServerProfile &profile);
@@ -327,7 +328,8 @@ private:
                  std::function<void(const QJsonObject &result)> onSuccess,
                  std::function<bool(int code, const QString &message)> onError = nullptr);
 
-    QNetworkAccessManager *m_nam = nullptr;
+    struct ProfileConnection;
+    QHash<QString, ProfileConnection *> m_connections;
     CertVerifyCallback m_certVerifyCallback;
     int m_nextId = 1;
 };
