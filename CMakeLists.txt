@@ -18,6 +18,10 @@ include(GNUInstallDirs)
 # External dependencies
 find_package(Qt6 REQUIRED COMPONENTS Widgets Network LinguistTools)
 find_package(OpenSSL REQUIRED)
+option(QVPNSMGR_WITH_QTKEYCHAIN "Use QtKeychain for administrator passwords when available" ON)
+if(QVPNSMGR_WITH_QTKEYCHAIN)
+    find_package(Qt6Keychain QUIET)
+endif()
 
 # Internationalization setup (.qm output under <build>/translations)
 qt_standard_project_setup(
@@ -49,6 +53,8 @@ qt_add_executable(qvpnsmgr
     src/SoftEtherHubOptionTable.h
 
     # Core layer
+    src/core/PasswordStore.h
+    src/core/PasswordStore.cpp
     src/core/ServerProfile.h
     src/core/ServerProfile.cpp
     src/core/SoftEtherRpcClient.h
@@ -110,6 +116,14 @@ target_link_libraries(qvpnsmgr
         Qt6::Network
         OpenSSL::Crypto
 )
+
+if(QVPNSMGR_WITH_QTKEYCHAIN AND Qt6Keychain_FOUND)
+    target_link_libraries(qvpnsmgr PRIVATE qt6keychain)
+    target_compile_definitions(qvpnsmgr PRIVATE QVPNSMGR_HAS_QTKEYCHAIN)
+    message(STATUS "Administrator password storage: QtKeychain")
+else()
+    message(STATUS "Administrator password storage: prompt at connection time")
+endif()
 
 # FHS installation rules
 install(TARGETS qvpnsmgr

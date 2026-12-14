@@ -5,6 +5,7 @@
 
 #include "core/ServerProfile.h"
 
+#include <QComboBox>
 #include <QDialog>
 #include <QLabel>
 #include <QLineEdit>
@@ -30,6 +31,7 @@ private:
     QLineEdit *m_nameEdit = nullptr;
     QLineEdit *m_hostEdit = nullptr;
     QSpinBox *m_portSpin = nullptr;
+    QComboBox *m_passwordMode = nullptr;
     QLineEdit *m_passwordEdit = nullptr;
     QLineEdit *m_hubEdit = nullptr;
     QLabel *m_fingerprintLabel = nullptr;

@@ -8,6 +8,8 @@
 #include <QUuid>
 #include <QtGlobal>
 
+enum class PasswordMode { None, Prompt, Keychain, Legacy };
+
 // Connection profile representing a target SoftEther VPN Server (or specific Virtual HUB).
 struct ServerProfile
 {
@@ -15,7 +17,8 @@ struct ServerProfile
     QString name;
     QString host;
     quint16 port = 5555;
-    QString adminPassword;     // Sent as an empty X-VPNADMIN-PASSWORD header when unset
+    QString adminPassword;     // In memory only, never serialized by ProfileStore
+    PasswordMode passwordMode = PasswordMode::None;
     QString hubName;           // Empty for Server Admin Mode; target HUB name for HUB Admin Mode
     QString trustedCertSha256; // Colon-separated uppercase hex SHA-256 fingerprint for TOFU verification
 
@@ -33,7 +36,8 @@ class ProfileStore
 {
 public:
     static QList<ServerProfile> loadAll();
-    static void saveAll(const QList<ServerProfile> &profiles);
+    static QString legacyPassword(const QString &id);
+    static bool saveAll(const QList<ServerProfile> &profiles);
 };
 
 // --- SoftEther VPN Client Connection Setting File (.vpn) Import / Export ---

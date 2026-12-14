@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "ProfileDialog.h"
+#include "core/PasswordStore.h"
 
 #include <QCheckBox>
 #include <QDialogButtonBox>
@@ -37,9 +38,25 @@ ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
     m_portSpin->setValue(m_profile.port);
     m_portSpin->setToolTip(tr("Default: 5555 (443, 992, 1194 are also available)"));
 
-    m_passwordEdit = new QLineEdit(m_profile.adminPassword);
+    m_profile.adminPassword.clear();
+    m_passwordMode = new QComboBox();
+    if (profile.passwordMode == PasswordMode::Legacy || profile.passwordMode == PasswordMode::Keychain)
+        m_passwordMode->addItem(tr("Keep saved password"), -1);
+    if (PasswordStore::supported())
+        m_passwordMode->addItem(tr("Save in system keychain"), int(PasswordMode::Keychain));
+    m_passwordMode->addItem(tr("Ask on each connection"), int(PasswordMode::Prompt));
+    m_passwordMode->addItem(tr("No password"), int(PasswordMode::None));
+    if (!profile.host.isEmpty() && (profile.passwordMode == PasswordMode::Prompt ||
+                                    profile.passwordMode == PasswordMode::None))
+        m_passwordMode->setCurrentIndex(m_passwordMode->findData(int(profile.passwordMode)));
+
+    m_passwordEdit = new QLineEdit();
     m_passwordEdit->setEchoMode(QLineEdit::Password);
-    m_passwordEdit->setPlaceholderText(tr("Leave blank if no password is set"));
+    const auto updatePasswordField = [this] {
+        m_passwordEdit->setEnabled(m_passwordMode->currentData().toInt() == int(PasswordMode::Keychain));
+    };
+    connect(m_passwordMode, &QComboBox::currentIndexChanged, this, updatePasswordField);
+    updatePasswordField();
 
     m_hubEdit = new QLineEdit(m_profile.hubName);
     m_hubEdit->setPlaceholderText(tr("Leave blank for Server Admin Mode"));
@@ -66,6 +83,7 @@ ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
     form->addRow(tr("Setting Name:"), m_nameEdit);
     form->addRow(tr("Host Name / IP:"), m_hostEdit);
     form->addRow(tr("Port Number:"), m_portSpin);
+    form->addRow(tr("Password storage:"), m_passwordMode);
     form->addRow(tr("Admin Password:"), m_passwordEdit);
     form->addRow(tr("Virtual HUB Name:"), m_hubEdit);
     form->addRow(tr("Certificate SHA-256:"), m_fingerprintLabel);
@@ -77,7 +95,21 @@ ProfileDialog::ProfileDialog(const ServerProfile &profile, QWidget *parent)
     auto *vpnFileRow = new QHBoxLayout();
     auto *importVpnBtn = new QPushButton(tr("Import from .vpn..."));
     auto *exportVpnBtn = new QPushButton(tr("Export Client .vpn..."));
-    connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::accepted, this, [this] {
+        const auto updated = this->profile();
+        if (m_passwordMode->currentData().toInt() == -1 &&
+            (updated.host != m_profile.host || updated.port != m_profile.port || updated.hubName != m_profile.hubName))
+        {
+            QMessageBox::warning(this, windowTitle(), tr("Choose a new password option for the changed destination."));
+            return;
+        }
+        if (m_passwordEdit->isEnabled() && m_passwordEdit->text().isEmpty())
+        {
+            QMessageBox::warning(this, windowTitle(), tr("Enter a password or select No password."));
+            return;
+        }
+        accept();
+    });
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     connect(importVpnBtn, &QPushButton::clicked, this, &ProfileDialog::onImportVpnFile);
     connect(exportVpnBtn, &QPushButton::clicked, this, &ProfileDialog::onExportVpnFile);
@@ -96,7 +128,11 @@ ServerProfile ProfileDialog::profile() const
     p.name = raw.isEmpty() ? m_hostEdit->text().trimmed() : raw;
     p.host = m_hostEdit->text().trimmed();
     p.port = static_cast<quint16>(m_portSpin->value());
-    p.adminPassword = m_passwordEdit->text();
+    const int mode = m_passwordMode->currentData().toInt();
+    if (mode != -1)
+        p.passwordMode = static_cast<PasswordMode>(mode);
+    if (mode == int(PasswordMode::Keychain))
+        p.adminPassword = m_passwordEdit->text();
     p.hubName = m_hubEdit->text().trimmed();
     return p;
 }

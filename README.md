@@ -21,7 +21,7 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 
 ### Server-Wide Administration
 * **Server Overview & Detailed Statistics**: View product edition, version/build info, cluster mode, hostname, host OS details, and real-time server-wide traffic/resource statistics (`GetServerInfo`, `GetServerStatus`).
-* **Administrator Password**: Change the server-level administrator password and automatically sync the saved local profile (`SetServerPassword`).
+* **Administrator Password**: Change the server-level administrator password and update the system keychain for profiles using saved credentials (`SetServerPassword`).
 * **Local Bridge Management**: Create and delete local bridges between Virtual HUBs and physical/virtual NICs or Linux `tap` devices (`EnumLocalBridge`, `AddLocalBridge`, `DeleteLocalBridge`, `EnumEthernet`).
 * **TCP Listeners**: Add, remove, start, or stop TCP listening ports (e.g., `443`, `992`, `1194`, `5555`) with safeguards against locking out your active admin session (`EnumListener`, `CreateListener`, `EnableListener`, `DeleteListener`).
 * **VPN Protocol, Cipher & Special Listener Configuration**:
@@ -129,6 +129,7 @@ Submit the editable `.ts` file in a pull request. For a new language, also add i
   * `Qt6::Network`
   * `Qt6::LinguistTools` (for compiling `.ts` translation sources into `.qm` bundles)
 * **Library**: OpenSSL (including development headers)
+* **Optional** — QtKeychain for Qt 6 (`qtkeychain-qt6-dev` on Ubuntu). CMake detects it automatically. Pass `-DQVPNSMGR_WITH_QTKEYCHAIN=OFF` to build without it. A build linked to QtKeychain needs its runtime library. KWallet is optional.
 
 ### Installing Dependencies on Linux
 
@@ -172,7 +173,10 @@ sudo cmake --install build
 1. **Enable JSON-RPC on SoftEther VPN Server**:
    Ensure SoftEther VPN Server (v4.29+ / v5.x) is running and its HTTPS/JSON-RPC listener port (default `5555` or `443`) is reachable.
 2. **Create a Connection Profile**:
-   Launch `qvpnsmgr`, click **New Setting** (or import an existing `.vpn` connection file), and enter your server's hostname/IP, port, and administrator password.
+   Launch `qvpnsmgr`, click **New Setting** (or import an existing `.vpn` connection file), enter your server's hostname/IP and port, then choose how to handle the administrator password.
+   * **Save in system keychain** uses QtKeychain with a desktop password store such as KWallet or GNOME Keyring. If the store cannot be read, the app prompts for the password. New passwords are never saved in plaintext.
+   * Choose **Ask on each connection** for a session-only password or **No password** for an empty password.
+   * On the first connection to each older profile, the app tries to move its plaintext password to the keychain. If migration fails, the old value remains in the settings and the app prompts for the password. Select **Ask on each connection** and save the profile to discard the old value without migrating it.
    * Leave **Virtual HUB Name** empty to connect in **Server Admin Mode**.
    * Enter a specific Virtual HUB name to connect in **Virtual HUB Admin Mode**.
 3. **Verify Server Certificate**:

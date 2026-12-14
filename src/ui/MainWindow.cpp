@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
 #include "MainWindow.h"
+#include "core/PasswordStore.h"
 #include "ClusterAndSyslogDialog.h"
 #include "ConfigFileDialog.h"
 #include "HubManageDialog.h"
@@ -32,6 +33,7 @@
 #include <QHeaderView>
 #include <QIODevice>
 #include <QIcon>
+#include <QInputDialog>
 #include <QKeySequence>
 #include <QLineEdit>
 #include <QList>
@@ -382,18 +384,7 @@ MainWindow::MainWindow(QWidget *parent)
         });
 
     connect(m_client, &SoftEtherRpcClient::serverPasswordChanged, this,
-        [this](const QString &profileId, const QString &newPassword)
-        {
-            if (auto *p = findProfileById(profileId))
-            {
-                p->adminPassword = newPassword;
-                ProfileStore::saveAll(m_profiles);
-                QMessageBox::information(this, tr("Completed"),
-                                         tr("Server administrator password changed and local profile updated."));
-                m_client->fetchServerInfo(*p);
-                m_client->fetchEnumHub(*p);
-            }
-        });
+        &MainWindow::passwordChanged);
 
     connect(m_client, &SoftEtherRpcClient::hubOperationSucceeded, this,
         [this](const QString &profileId, const QString &message)
@@ -456,6 +447,8 @@ MainWindow::MainWindow(QWidget *parent)
             {
                 m_client->closeConnection(profileId);
                 m_sessions.remove(profileId);
+                if (auto *p = findProfileById(profileId))
+                    p->adminPassword.clear();
                 reloadProfileList();
                 renderSelectedServerView();
                 updateActionStates();
@@ -695,7 +688,7 @@ void MainWindow::updateActionStates()
     const bool hubMode = hasSelection && !p->hubName.isEmpty();
     const bool hasHubSelected = !selectedHubName().isEmpty();
 
-    m_connectAction->setEnabled(hasSelection && !m_sessions.contains(p->id));
+    m_connectAction->setEnabled(hasSelection && !m_passwordJobs.contains(p->id) && !m_sessions.contains(p->id));
     m_disconnectAction->setEnabled(connected);
     m_refreshAction->setEnabled(connected);
 
@@ -705,7 +698,7 @@ void MainWindow::updateActionStates()
     m_exportVpnBtn->setEnabled(connected && hasHubSelected);
     m_deleteHubBtn->setEnabled(connected && !hubMode && hasHubSelected);
 
-    m_changePwBtn->setEnabled(connected && !hubMode);
+    m_changePwBtn->setEnabled(connected && !hubMode && !m_passwordJobs.contains(p->id));
     m_localBridgeBtn->setEnabled(connected && !hubMode);
     m_protocolBtn->setEnabled(connected && !hubMode);
     m_certDdnsBtn->setEnabled(connected && !hubMode);
@@ -719,64 +712,167 @@ void MainWindow::updateActionStates()
 
 // --- Profile & Connection Management Slots ---
 
+void MainWindow::removePassword(const QString &id)
+{
+    m_passwordJobs.insert(id);
+    updateActionStates();
+    PasswordStore::remove(this, id, [this, id](bool ok) {
+        m_passwordJobs.remove(id);
+        updateActionStates();
+        if (!ok)
+            QMessageBox::warning(this, tr("Password storage"),
+                tr("Could not remove the system keychain entry for profile %1.").arg(id));
+    });
+}
+
+void MainWindow::passwordChanged(const QString &id, const QString &password)
+{
+    auto *p = findProfileById(id);
+    if (!p)
+        return;
+
+    const auto previous = p->passwordMode;
+    p->adminPassword = password;
+    // The old password is no longer valid, even if the keychain update fails.
+    p->passwordMode = password.isEmpty() ? PasswordMode::None : PasswordMode::Prompt;
+    ProfileStore::saveAll(m_profiles);
+    m_client->fetchServerInfo(*p);
+    m_client->fetchEnumHub(*p);
+
+    if (!password.isEmpty() && previous != PasswordMode::Prompt && PasswordStore::supported())
+    {
+        m_passwordJobs.insert(id);
+        updateActionStates();
+        PasswordStore::write(this, id, password, [this, id](bool ok) {
+            m_passwordJobs.remove(id);
+            updateActionStates();
+            if (ok)
+            {
+                if (auto *profile = findProfileById(id))
+                {
+                    profile->passwordMode = PasswordMode::Keychain;
+                    ProfileStore::saveAll(m_profiles);
+                }
+                QMessageBox::information(this, tr("Completed"),
+                    tr("Server administrator password changed and local profile updated."));
+            }
+            else
+                QMessageBox::warning(this, tr("Password storage"),
+                    tr("The server password changed, but could not be saved. Enter it on the next connection."));
+        });
+        return;
+    }
+    if (previous == PasswordMode::Keychain)
+        removePassword(id);
+    QMessageBox::information(this, tr("Completed"), tr("Server administrator password changed."));
+}
+
+void MainWindow::saveProfile(ServerProfile profile)
+{
+    if (profile.host.isEmpty())
+        return;
+
+    const QString id = profile.id;
+    const QString password = profile.adminPassword;
+    profile.adminPassword.clear();
+    const bool replacing = !password.isEmpty();
+    auto finish = [this, id, profile, replacing](bool ok) mutable {
+        if (replacing)
+        {
+            setEnabled(true);
+            statusBar()->clearMessage();
+        }
+        auto *old = findProfileById(id);
+        if (!ok && old)
+        {
+            updateActionStates();
+            QMessageBox::warning(this, tr("Password storage"),
+                tr("Could not save the password. The existing profile was left unchanged."));
+            return;
+        }
+        if (!ok)
+            profile.passwordMode = PasswordMode::Prompt;
+
+        const bool forget = old && old->passwordMode == PasswordMode::Keychain &&
+                            profile.passwordMode != PasswordMode::Keychain;
+        if (old)
+        {
+            if (replacing || old->passwordMode != profile.passwordMode || old->host != profile.host ||
+                old->port != profile.port || old->hubName != profile.hubName ||
+                old->trustedCertSha256 != profile.trustedCertSha256)
+            {
+                m_client->closeConnection(id);
+                m_sessions.remove(id);
+            }
+            else
+                profile.adminPassword = old->adminPassword;
+            *old = profile;
+        }
+        else
+            m_profiles.append(profile);
+
+        ProfileStore::saveAll(m_profiles);
+        reloadProfileList();
+        for (int i = 0; i < m_profiles.size(); ++i)
+            if (m_profiles[i].id == id)
+                m_profileList->setCurrentRow(i);
+        renderSelectedServerView();
+        updateActionStates();
+        if (forget)
+            removePassword(id);
+        if (!ok)
+            QMessageBox::warning(this, tr("Password storage"),
+                tr("Could not save the password. You will be asked on each connection."));
+    };
+    if (replacing)
+    {
+        // Appending a profile may invalidate references held by other dialogs.
+        statusBar()->showMessage(tr("Saving password..."));
+        setEnabled(false);
+        PasswordStore::write(this, id, password, finish);
+    }
+    else
+        finish(true);
+}
+
 void MainWindow::onAddProfile()
 {
     ProfileDialog dlg(ServerProfile::createNew(), this);
     if (dlg.exec() == QDialog::Accepted)
-    {
-        ServerProfile p = dlg.profile();
-        if (p.host.isEmpty())
-            return;
-        m_profiles.append(p);
-        ProfileStore::saveAll(m_profiles);
-        reloadProfileList();
-        m_profileList->setCurrentRow(m_profiles.size() - 1);
-    }
+        saveProfile(dlg.profile());
 }
 
 void MainWindow::onEditProfile()
 {
-    const int idx = currentProfileIndex();
-    if (idx < 0 || idx >= m_profiles.size())
+    const auto *p = currentProfile();
+    if (!p || m_passwordJobs.contains(p->id) ||
+        (m_sessions.contains(p->id) && !m_sessions.value(p->id).connected))
         return;
-
-    ProfileDialog dlg(m_profiles[idx], this);
+    ProfileDialog dlg(*p, this);
     if (dlg.exec() == QDialog::Accepted)
-    {
-        const auto updated = dlg.profile();
-        const auto &previous = m_profiles[idx];
-        if (previous.host != updated.host || previous.port != updated.port ||
-            previous.trustedCertSha256 != updated.trustedCertSha256)
-        {
-            m_client->closeConnection(previous.id);
-            m_sessions.remove(previous.id);
-        }
-        m_profiles[idx] = updated;
-        ProfileStore::saveAll(m_profiles);
-        reloadProfileList();
-        m_profileList->setCurrentRow(idx);
-        renderSelectedServerView();
-        updateActionStates();
-    }
+        saveProfile(dlg.profile());
 }
 
 void MainWindow::onDeleteProfile()
 {
-    const int idx = currentProfileIndex();
-    if (idx < 0 || idx >= m_profiles.size())
+    const auto *p = currentProfile();
+    if (!p || m_passwordJobs.contains(p->id))
+        return;
+    const QString id = p->id;
+    const bool forget = p->passwordMode == PasswordMode::Keychain;
+    if (QMessageBox::question(this, tr("Confirm Delete"),
+                              tr("Delete connection setting \"%1\"?").arg(p->name)) != QMessageBox::Yes)
         return;
 
-    if (QMessageBox::question(this, tr("Confirm Delete"),
-                              tr("Delete connection setting \"%1\"?").arg(m_profiles[idx].name)) == QMessageBox::Yes)
-    {
-        m_client->closeConnection(m_profiles[idx].id);
-        m_sessions.remove(m_profiles[idx].id);
-        m_profiles.removeAt(idx);
-        ProfileStore::saveAll(m_profiles);
-        reloadProfileList();
-        renderSelectedServerView();
-        updateActionStates();
-    }
+    m_client->closeConnection(id);
+    m_sessions.remove(id);
+    m_profiles.removeIf([&id](const ServerProfile &profile) { return profile.id == id; });
+    ProfileStore::saveAll(m_profiles);
+    reloadProfileList();
+    renderSelectedServerView();
+    updateActionStates();
+    if (forget)
+        removePassword(id);
 }
 
 void MainWindow::onProfileSelectionChanged()
@@ -797,10 +893,61 @@ void MainWindow::onConnectSelected()
         return;
     }
 
-    m_sessions.insert(p->id, ServerSessionState{});
+    const QString id = p->id;
+    if (m_passwordJobs.contains(id))
+        return;
+    const auto mode = p->passwordMode;
+    const auto name = p->name;
+    m_passwordJobs.insert(id);
     updateActionStates();
-    statusBar()->showMessage(tr("Connecting to %1...").arg(p->name));
-    m_client->fetchServerInfo(*p);
+    auto connectWithPassword = [this, id, name, mode](bool ok, QString password) {
+        if (!ok)
+        {
+            QString label = tr("Administrator password for %1").arg(name);
+            if (mode == PasswordMode::Legacy)
+                label += "\n" + tr("Migration failed. The old plaintext password remains in the settings.");
+            else if (mode == PasswordMode::Keychain)
+                label += "\n" + tr("Could not read the saved password.");
+            password = QInputDialog::getText(this, tr("Connect"), label, QLineEdit::Password, {}, &ok);
+        }
+
+        m_passwordJobs.remove(id);
+        auto *profile = findProfileById(id);
+        if (!ok || !profile)
+        {
+            updateActionStates();
+            return;
+        }
+        profile->adminPassword = password;
+        m_sessions.insert(id, ServerSessionState{});
+        updateActionStates();
+        statusBar()->showMessage(tr("Connecting to %1...").arg(name));
+        m_client->fetchServerInfo(*profile);
+    };
+
+    if (mode == PasswordMode::Keychain)
+        PasswordStore::read(this, id, connectWithPassword);
+    else if (mode == PasswordMode::Legacy)
+    {
+        const QString password = ProfileStore::legacyPassword(id);
+        if (password.isEmpty() || !PasswordStore::supported())
+            return connectWithPassword(false, {});
+        PasswordStore::write(this, id, password, [this, id, password, connectWithPassword](bool ok) {
+            if (ok)
+            {
+                if (auto *profile = findProfileById(id))
+                {
+                    profile->passwordMode = PasswordMode::Keychain;
+                    if (!ProfileStore::saveAll(m_profiles))
+                        QMessageBox::warning(this, tr("Password storage"),
+                            tr("The password was saved, but the old plaintext copy may still be in the settings."));
+                }
+            }
+            connectWithPassword(ok, ok ? password : QString());
+        });
+    }
+    else
+        connectWithPassword(mode == PasswordMode::None, {});
 }
 
 void MainWindow::onDisconnectSelected()
@@ -810,8 +957,11 @@ void MainWindow::onDisconnectSelected()
         return;
 
     const QString serverName = p->name;
-    m_client->closeConnection(p->id);
-    m_sessions.remove(p->id);
+    const QString id = p->id;
+    m_client->closeConnection(id);
+    m_sessions.remove(id);
+    if (auto *profile = findProfileById(id))
+        profile->adminPassword.clear();
     reloadProfileList();
     renderSelectedServerView();
     updateActionStates();

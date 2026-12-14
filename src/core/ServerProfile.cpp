@@ -6,6 +6,7 @@
 #include <QByteArray>
 #include <QDateTime>
 #include <QRegularExpression>
+#include <QHash>
 #include <QSettings>
 #include <QStringList>
 #include <QVariant>
@@ -87,7 +88,13 @@ QList<ServerProfile> ProfileStore::loadAll()
         p.name = settings.value("name").toString();
         p.host = settings.value("host").toString();
         p.port = static_cast<quint16>(settings.value("port", 5555).toUInt());
-        p.adminPassword = settings.value("adminPassword").toString();
+        const auto mode = settings.value("passwordMode").toString();
+        if (mode == "keychain")
+            p.passwordMode = PasswordMode::Keychain;
+        else if (mode == "prompt")
+            p.passwordMode = PasswordMode::Prompt;
+        else if (!settings.value("adminPassword").toString().isEmpty())
+            p.passwordMode = PasswordMode::Legacy;
         p.hubName = settings.value("hubName").toString();
         p.trustedCertSha256 = settings.value("trustedCertSha256").toString();
         list.append(p);
@@ -97,9 +104,34 @@ QList<ServerProfile> ProfileStore::loadAll()
     return list;
 }
 
-void ProfileStore::saveAll(const QList<ServerProfile> &profiles)
+// Array indices change when profiles are removed. Preserve only unmigrated
+// values already on disk, keyed by profile ID, never the session password.
+static QHash<QString, QString> legacyPasswords(QSettings &settings)
+{
+    QHash<QString, QString> passwords;
+    const int size = settings.beginReadArray("profiles");
+    for (int i = 0; i < size; ++i)
+    {
+        settings.setArrayIndex(i);
+        const QString password = settings.value("adminPassword").toString();
+        if (!password.isEmpty())
+            passwords.insert(settings.value("id").toString(), password);
+    }
+    settings.endArray();
+    return passwords;
+}
+
+QString ProfileStore::legacyPassword(const QString &id)
 {
     QSettings settings("qvpnsmgr", "qvpnsmgr");
+    return legacyPasswords(settings).value(id);
+}
+
+bool ProfileStore::saveAll(const QList<ServerProfile> &profiles)
+{
+    QSettings settings("qvpnsmgr", "qvpnsmgr");
+    const auto legacy = legacyPasswords(settings);
+    settings.remove("profiles");
     settings.beginWriteArray("profiles");
 
     for (int i = 0; i < profiles.size(); ++i)
@@ -111,13 +143,19 @@ void ProfileStore::saveAll(const QList<ServerProfile> &profiles)
         settings.setValue("name", p.name);
         settings.setValue("host", p.host);
         settings.setValue("port", p.port);
-        settings.setValue("adminPassword", p.adminPassword);
+        if (p.passwordMode == PasswordMode::Legacy && legacy.contains(p.id))
+            settings.setValue("adminPassword", legacy.value(p.id));
+        else if (p.passwordMode == PasswordMode::Keychain)
+            settings.setValue("passwordMode", "keychain");
+        else if (p.passwordMode != PasswordMode::None)
+            settings.setValue("passwordMode", "prompt");
         settings.setValue("hubName", p.hubName);
         settings.setValue("trustedCertSha256", p.trustedCertSha256);
     }
 
     settings.endArray();
     settings.sync();
+    return settings.status() == QSettings::NoError;
 }
 
 // --- VpnFileCodec ---

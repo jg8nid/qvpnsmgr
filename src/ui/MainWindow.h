@@ -15,6 +15,7 @@
 #include <QListWidget>
 #include <QMainWindow>
 #include <QPushButton>
+#include <QSet>
 #include <QString>
 #include <QTableWidget>
 
@@ -69,6 +70,9 @@ private:
     void showAbout();
     static void showLicense(QWidget *parent, const QString &path);
     void showServerStatus(const QString &profileId, const ServerStatusInfo &st);
+    void saveProfile(ServerProfile profile);
+    void removePassword(const QString &id);
+    void passwordChanged(const QString &id, const QString &password);
     void reloadProfileList();
     int currentProfileIndex() const;
     const ServerProfile *currentProfile() const;
@@ -81,6 +85,7 @@ private:
     // --- Core Client & State ---
     SoftEtherRpcClient *m_client = nullptr;
     QList<ServerProfile> m_profiles;
+    QSet<QString> m_passwordJobs;
     // An entry exists from the start of a connection attempt until failure or disconnect.
     QHash<QString, ServerSessionState> m_sessions;
 
