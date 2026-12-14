@@ -65,7 +65,7 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 
 **You can add or update a language without rebuilding qvpnsmgr.** At startup, qvpnsmgr discovers external Qt translation files named `qvpnsmgr_<locale>.qm`, such as `qvpnsmgr_es.qm` (Spanish) or `qvpnsmgr_pt_BR.qm` (Brazilian Portuguese).
 
-English is the source language and the fallback for untranslated text. The **Language** menu lists the translation catalogs found at startup.
+English is the source language and the fallback for untranslated text. The standard build includes Japanese, German, French, Turkish, Simplified Chinese and Traditional Chinese. The **Language** menu lists the translation catalogs found at startup.
 
 ### Install and select a language
 
@@ -73,9 +73,9 @@ English is the source language and the fallback for untranslated text. The **Lan
 2. Start or restart qvpnsmgr so it discovers the file.
 3. Open **Language** at the right end of the main toolbar and select a language. Choose **System Default** to follow your operating system's locale. Restart qvpnsmgr to apply your choice.
 
-Selecting a specific language also sets the application's locale and uses Qt dialogs, including the file picker, so they follow that language. Standard dialog text comes from Qt's installed `qtbase` translations. Missing translations fall back to English. **System Default** keeps the desktop's native dialog preferences.
+Selecting a specific language also sets the application's locale and uses Qt dialogs, including the file picker, so they follow that language. Standard dialog text comes from Qt's installed `qtbase` translations (see [Optional Linux packages](#optional-linux-packages)). Missing translations fall back to English. **System Default** keeps the desktop's native dialog preferences.
 
-qvpnsmgr uses the first matching catalog in the following search order.
+qvpnsmgr uses the first matching nonempty catalog in the following search order.
 
 | Location | Example |
 | --- | --- |
@@ -93,7 +93,11 @@ cp qvpnsmgr_es.qm "$dest/"
 
 ### Create or update a translation
 
-Use the Qt 6 Linguist tools from the repository root. If the commands are missing from your `PATH`, use the tools in your Qt 6 installation's `bin` directory (for example, `/usr/lib/qt6/bin/` on Debian).
+Run the commands below from the repository root using Qt 6 Linguist tools. On Ubuntu and Debian, select the Qt 6 tools for the current shell even if Qt 5 is also installed.
+
+```bash
+export PATH="/usr/lib/qt6/bin:$PATH"
+```
 
 1. Extract the English strings into an editable `.ts` catalog. Replace `es` in both the language code and filename with your target locale. Run the same command again to refresh an existing catalog.
 
@@ -101,7 +105,7 @@ Use the Qt 6 Linguist tools from the repository root. If the commands are missin
    lupdate src -source-language en -target-language es -ts translations/qvpnsmgr_es.ts
    ```
 
-   To refresh all catalogs registered in CMake, including RPC error messages and Virtual HUB option descriptions, run the following commands instead.
+   Both workflows include RPC error messages and Virtual HUB option descriptions. To refresh all catalogs registered in CMake at once, run these commands instead.
 
    ```bash
    cmake -S . -B build
@@ -119,25 +123,36 @@ Use the Qt 6 Linguist tools from the repository root. If the commands are missin
 
 Submit the editable `.ts` file in a pull request. For a new language, also add its locale to `I18N_TRANSLATED_LANGUAGES` and its `.ts` path to `TS_FILES` in `CMakeLists.txt`. This lets the standard build generate the `.qm` file in `build/translations/` and install it under `<prefix>/share/qvpnsmgr/translations/` by default. Leave generated `.qm` files out of the pull request.
 
+Linux desktop menus and software centers use separate metadata. When adding a language or changing these descriptions, update both files manually. For Spanish, use the following entries.
+
+* In [qvpnsmgr.desktop](resources/qvpnsmgr.desktop), add `GenericName[es]`, `Comment[es]` and `Keywords[es]`. End each keyword with a semicolon.
+* In the [AppStream metadata](resources/io.github.jg8nid.qvpnsmgr.metainfo.xml), add a `<summary xml:lang="es">` and a translated `<p xml:lang="es">` after each corresponding English paragraph. Keep the application name unchanged.
+
+Check the files with the optional validation tools listed below.
+
+```bash
+desktop-file-validate resources/qvpnsmgr.desktop
+appstreamcli validate --no-net resources/io.github.jg8nid.qvpnsmgr.metainfo.xml
+```
+
 ---
 
 ## 🛠️ Build Requirements
 
 * **Compiler**: C++20-compatible compiler (GCC 11+, Clang 14+, or MSVC 2022+)
 * **Build System**: CMake 3.22 or later
-* **Framework**: Qt 6.2 or later with the following modules:
+* **Framework**: Qt 6.7 or later for the [CMake i18n options](https://doc.qt.io/qt-6/qt-standard-project-setup.html), with the following modules:
   * `Qt6::Core`
   * `Qt6::Widgets`
   * `Qt6::Network`
-  * `Qt6::LinguistTools` (for compiling `.ts` translation sources into `.qm` bundles)
+  * `LinguistTools` (for compiling `.ts` translation sources into `.qm` bundles)
 * **Library**: OpenSSL (including development headers)
-* **Optional** — QtKeychain for Qt 6 (`qtkeychain-qt6-dev` on Ubuntu). CMake detects it automatically. Pass `-DQVPNSMGR_WITH_QTKEYCHAIN=OFF` to build without it. A build linked to QtKeychain needs its runtime library. KWallet is optional.
 
 ### Installing Dependencies on Linux
 
 **RHEL / AlmaLinux / Rocky Linux / Fedora:**
 ```bash
-sudo dnf install cmake gcc-c++ qt6-qtbase-devel qt6-qttools-devel openssl-devel
+sudo dnf install cmake gcc-c++ qt6-qtbase-devel qt6-qttools-devel qt6-linguist openssl-devel
 ```
 
 **Ubuntu / Debian:**
@@ -145,6 +160,20 @@ sudo dnf install cmake gcc-c++ qt6-qtbase-devel qt6-qttools-devel openssl-devel
 sudo apt update
 sudo apt install cmake g++ qt6-base-dev qt6-tools-dev qt6-tools-dev-tools libssl-dev
 ```
+
+Check that your distribution provides the Qt version listed above. On RHEL and derivatives, some packages may require EPEL or be unavailable for your release.
+
+### Optional Linux packages
+
+| Purpose | Ubuntu / Debian | Fedora |
+| --- | --- | --- |
+| Save administrator passwords (install before configuring CMake) | `qtkeychain-qt6-dev` | `qtkeychain-qt6-devel` |
+| Translate Qt standard dialogs at runtime | `qt6-translations-l10n` | `qt6-qttranslations` |
+| Validate desktop and AppStream metadata | `desktop-file-utils` and `appstream` | `desktop-file-utils` and `appstream` |
+
+CMake detects QtKeychain automatically. If you install it later, rerun CMake and rebuild. Look for `Administrator password storage: QtKeychain` in the configuration output. A linked build also needs the QtKeychain runtime library and a working password store such as KWallet or GNOME Keyring to save passwords. To disable integration, configure with `-DQVPNSMGR_WITH_QTKEYCHAIN=OFF`. You can still choose **Ask on each connection** or **No password**.
+
+The build dependencies above include the translation tools. On Ubuntu and Debian, translators who only need to edit and compile catalogs can install `qt6-l10n-tools` for `lupdate` and `lrelease` and `linguist-qt6` for the editor. On Fedora, install `qt6-linguist` for both.
 
 ---
 
