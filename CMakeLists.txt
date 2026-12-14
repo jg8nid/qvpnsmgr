@@ -109,6 +109,11 @@ set(LICENSE_FILES
     LICENSES/LGPL-3.0-only.txt
     LICENSES/GPL-3.0-only.txt
 )
+# Exclude embedded license texts from lupdate scanning.
+set_property(TARGET qvpnsmgr APPEND PROPERTY
+    QT_EXCLUDE_SOURCES_FROM_TRANSLATION
+    ${LICENSE_FILES}
+)
 qt_add_resources(qvpnsmgr "licenses"
     PREFIX "/"
     FILES ${LICENSE_FILES}
