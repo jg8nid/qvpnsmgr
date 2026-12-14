@@ -5254,27 +5254,27 @@ Are you sure you want to delete it?</source>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="62"/>
-        <source>The specified Virtual Network Adapter is being used by at least one VPN Connection Setting. 
+        <source>The specified Virtual Network Adapter is being used by at least one VPN Connection Setting.&#32;
 Either delete the VPN Connection Setting that is using this Virtual Network Adapter or change Virtual Network Adapter that this VPN Connection Setting is using.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="63"/>
-        <source>Cannot find the Virtual Network Adapter that the specified VPN Connection Setting is using. 
-Make sure this Virtual Network Adapter exists. Also make sure the Virtual Network Adapter device has not been disabled. 
+        <source>Cannot find the Virtual Network Adapter that the specified VPN Connection Setting is using.&#32;
+Make sure this Virtual Network Adapter exists. Also make sure the Virtual Network Adapter device has not been disabled.&#32;
 
 If you cannot resolve the problem, either change the Virtual Network Adapter being used by this VPN Connection Setting or create a new Virtual Network Adapter with the same name.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="64"/>
-        <source>The Virtual Network Adapter used by the specified VPN Connection Setting is already being used by another VPN Connection Setting. 
+        <source>The Virtual Network Adapter used by the specified VPN Connection Setting is already being used by another VPN Connection Setting.&#32;
 If there is another VPN Connection Setting that is using the same Virtual Network Adapter, disconnect that VPN Connection Setting.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="65"/>
-        <source>The Virtual Network Adapter being used by the specified VPN Connection Setting has been disabled. 
+        <source>The Virtual Network Adapter being used by the specified VPN Connection Setting has been disabled.&#32;
 Before using this VPN Connection Setting, enable the Virtual Network Adapter.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5565,7 +5565,7 @@ Before using this VPN Connection Setting, enable the Virtual Network Adapter.</s
     </message>
     <message>
         <location filename="../src/SoftEtherErrorTable.h" line="123"/>
-        <source>Unable to start this Virtual Layer 3 Switch. 
+        <source>Unable to start this Virtual Layer 3 Switch.&#32;
 
 To start the Virtual Layer 3 Switch, at least 1 virtual interface must be defined in the Virtual Layer 3 Switch.</source>
         <translation type="unfinished"></translation>
