@@ -67,6 +67,7 @@ private slots:
 
 private:
     void showAbout();
+    static void showLicense(QWidget *parent, const QString &path);
     void showServerStatus(const QString &profileId, const ServerStatusInfo &st);
     void reloadProfileList();
     int currentProfileIndex() const;

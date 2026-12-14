@@ -72,6 +72,14 @@
         <translation>GitHub リポジトリ</translation>
     </message>
     <message>
+        <source>qvpnsmgr uses Qt %1 under the GNU LGPLv3.</source>
+        <translation>qvpnsmgr は GNU LGPLv3 に基づき Qt %1 を使用しています。</translation>
+    </message>
+    <message>
+        <source>You may modify or replace the Qt libraries. Reverse engineering qvpnsmgr is not prohibited, including when debugging those changes.</source>
+        <translation>Qt ライブラリは改変・差し替えが可能です。これらの変更のデバッグを含め、qvpnsmgr のリバースエンジニアリングを禁止していません。</translation>
+    </message>
+    <message>
         <source>E&amp;xit</source>
         <translation>終了(&amp;X)</translation>
     </message>

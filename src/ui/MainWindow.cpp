@@ -17,12 +17,14 @@
 #include <QCheckBox>
 #include <QColor>
 #include <QCoreApplication>
+#include <QDesktopServices>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
 #include <QFont>
+#include <QFontDatabase>
 #include <QFormLayout>
 #include <QGridLayout>
 #include <QGroupBox>
@@ -38,6 +40,7 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPixmap>
+#include <QPlainTextEdit>
 #include <QRegularExpression>
 #include <QSet>
 #include <QSettings>
@@ -51,6 +54,7 @@
 #include <QStringList>
 #include <QToolBar>
 #include <QToolButton>
+#include <QUrl>
 #include <QVBoxLayout>
 #include <QVariant>
 #include <QWidget>
@@ -478,17 +482,72 @@ MainWindow::MainWindow(QWidget *parent)
 
 void MainWindow::showAbout()
 {
+    QDialog about(this);
+    about.setWindowTitle(tr("About qvpnsmgr"));
+    auto *layout = new QVBoxLayout(&about);
+    auto *row = new QHBoxLayout();
+    auto *icon = new QLabel();
+    icon->setPixmap(windowIcon().pixmap(64, 64));
+    row->addWidget(icon, 0, Qt::AlignTop);
+
     const QString text = QStringLiteral(
         "<h2>qvpnsmgr v%1</h2>"
-        "<p>%2<br>Qt %3</p>"
-        "<p>Copyright &copy; 2026 Mitsuyasu Ichimura<br>"
-        "<a href=\"https://www.apache.org/licenses/LICENSE-2.0\">Apache License 2.0</a></p>"
-        "<p><a href=\"https://github.com/jg8nid/qvpnsmgr\">%4</a></p>")
+        "<p>%2<br>Copyright &copy; 2026 Mitsuyasu Ichimura<br>"
+        "<a href=\"LICENSE\">Apache License 2.0</a> · "
+        "<a href=\"https://github.com/jg8nid/qvpnsmgr\">%3</a></p>"
+        "<p><b>%4</b><br>%5<br>"
+        "<a href=\"LICENSES/LGPL-3.0-only.txt\">GNU LGPLv3</a> · "
+        "<a href=\"LICENSES/GPL-3.0-only.txt\">GNU GPLv3</a></p>"
+        "<p>%6</p>")
         .arg(QCoreApplication::applicationVersion().toHtmlEscaped(),
              tr("SoftEther VPN Server Manager for Qt").toHtmlEscaped(),
-             QString::fromLatin1(qVersion()),
-             tr("GitHub repository").toHtmlEscaped());
-    QMessageBox::about(this, tr("About qvpnsmgr"), text);
+             tr("GitHub repository").toHtmlEscaped(),
+             tr("qvpnsmgr uses Qt %1 under the GNU LGPLv3.").arg(QString::fromLatin1(qVersion())).toHtmlEscaped(),
+             QString::fromUtf8(QT_COPYRIGHT).toHtmlEscaped(),
+             tr("You may modify or replace the Qt libraries. Reverse engineering qvpnsmgr is not prohibited, "
+                "including when debugging those changes.").toHtmlEscaped());
+    auto *details = new QLabel(text);
+    details->setWordWrap(true);
+    details->setTextInteractionFlags(Qt::TextBrowserInteraction);
+    connect(details, &QLabel::linkActivated, &about, [&about](const QString &link)
+        {
+            if (link.startsWith("https://"))
+                QDesktopServices::openUrl(QUrl(link));
+            else
+                showLicense(&about, link);
+        });
+    row->addWidget(details);
+    layout->addLayout(row);
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok);
+    connect(buttons, &QDialogButtonBox::accepted, &about, &QDialog::accept);
+    layout->addWidget(buttons);
+    about.exec();
+}
+
+void MainWindow::showLicense(QWidget *parent, const QString &path)
+{
+    QFile file(":/" + path);
+    if (!file.open(QIODevice::ReadOnly))
+    {
+        QMessageBox::warning(parent, tr("File Error"), file.errorString());
+        return;
+    }
+
+    QDialog dialog(parent);
+    dialog.setWindowTitle(path.section('/', -1));
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *text = new QPlainTextEdit();
+    text->setReadOnly(true);
+    text->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    text->setPlainText(QString::fromUtf8(file.readAll()));
+    layout->addWidget(text);
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addWidget(buttons);
+    dialog.resize(800, 560);
+    dialog.exec();
 }
 
 // --- Private View & Selection Helpers ---

@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(qvpnsmgr
-    VERSION 0.7.3
+    VERSION 0.7.4
     LANGUAGES CXX
 )
 
@@ -88,6 +88,17 @@ qt_add_resources(qvpnsmgr "icons"
     FILES resources/qvpnsmgr.svg
 )
 
+# Keep About's offline copies and the installed license texts in sync.
+set(LICENSE_FILES
+    LICENSE
+    LICENSES/LGPL-3.0-only.txt
+    LICENSES/GPL-3.0-only.txt
+)
+qt_add_resources(qvpnsmgr "licenses"
+    PREFIX "/"
+    FILES ${LICENSE_FILES}
+)
+
 target_include_directories(qvpnsmgr
     PRIVATE
         src
@@ -107,6 +118,10 @@ install(TARGETS qvpnsmgr
 
 install(FILES ${QM_FILES}
     DESTINATION "${CMAKE_INSTALL_DATADIR}/qvpnsmgr/translations"
+)
+
+install(FILES ${LICENSE_FILES}
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/${PROJECT_NAME}"
 )
 
 if(UNIX AND NOT APPLE)

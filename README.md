@@ -4,7 +4,7 @@
 
 It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin API** over HTTP/HTTPS, providing a native desktop management experience on Linux, macOS, and Windows with **complete administrative feature parity** alongside the Windows-only *SoftEther VPN Server Manager* (`vpnsmgr`)—leaving no core server or Virtual HUB management functions unimplemented.
 
-> **Current Version:** `0.7.3`<br>
+> **Current Version:** `0.7.4`<br>
 > **License:** Apache License 2.0
 
 ---
@@ -203,3 +203,11 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+### Qt licensing
+
+qvpnsmgr uses Qt 6 under the [GNU LGPLv3](LICENSES/LGPL-3.0-only.txt), which incorporates the [GNU GPLv3](LICENSES/GPL-3.0-only.txt). Qt is copyright © The Qt Company Ltd. and other contributors.
+
+You may modify the Qt libraries or replace them with interface-compatible versions. Reverse engineering qvpnsmgr is not prohibited, including when debugging those changes.
+
+Open **Help → About qvpnsmgr** to read both license texts and the application's [Apache License 2.0](LICENSE) offline. CMake also installs all three files in `<prefix>/share/licenses/qvpnsmgr/` by default.
