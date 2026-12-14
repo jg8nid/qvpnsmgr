@@ -66,6 +66,7 @@ private slots:
     void onLogViewer();
 
 private:
+    void showAbout();
     void showServerStatus(const QString &profileId, const ServerStatusInfo &st);
     void reloadProfileList();
     int currentProfileIndex() const;

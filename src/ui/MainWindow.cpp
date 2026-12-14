@@ -182,9 +182,16 @@ MainWindow::MainWindow(QWidget *parent)
     spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     toolbar->addWidget(spacer);
 
-    toolbar->addAction(langMenu->menuAction());
-    if (auto *button = qobject_cast<QToolButton *>(toolbar->widgetForAction(langMenu->menuAction())))
-        button->setPopupMode(QToolButton::InstantPopup);
+    auto *helpMenu = new QMenu(tr("&Help"), this);
+    helpMenu->addAction(tr("About qvpnsmgr..."), this, &MainWindow::showAbout);
+    helpMenu->addAction(tr("About Qt..."), this, [this]() { QMessageBox::aboutQt(this); });
+
+    for (auto *menu : {langMenu, helpMenu})
+    {
+        toolbar->addAction(menu->menuAction());
+        if (auto *button = qobject_cast<QToolButton *>(toolbar->widgetForAction(menu->menuAction())))
+            button->setPopupMode(QToolButton::InstantPopup);
+    }
     toolbar->addSeparator();
     auto *exitAction = toolbar->addAction(tr("E&xit"), this, &QWidget::close);
     exitAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q));
@@ -467,6 +474,21 @@ MainWindow::MainWindow(QWidget *parent)
         m_profileList->setCurrentRow(0);
     }
     updateActionStates();
+}
+
+void MainWindow::showAbout()
+{
+    const QString text = QStringLiteral(
+        "<h2>qvpnsmgr v%1</h2>"
+        "<p>%2<br>Qt %3</p>"
+        "<p>Copyright &copy; 2026 Mitsuyasu Ichimura<br>"
+        "<a href=\"https://www.apache.org/licenses/LICENSE-2.0\">Apache License 2.0</a></p>"
+        "<p><a href=\"https://github.com/jg8nid/qvpnsmgr\">%4</a></p>")
+        .arg(QCoreApplication::applicationVersion().toHtmlEscaped(),
+             tr("SoftEther VPN Server Manager for Qt").toHtmlEscaped(),
+             QString::fromLatin1(qVersion()),
+             tr("GitHub repository").toHtmlEscaped());
+    QMessageBox::about(this, tr("About qvpnsmgr"), text);
 }
 
 // --- Private View & Selection Helpers ---
