@@ -1551,6 +1551,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
 
+            if (m_statusLabel->text() == tr("Loading cascade connection settings..."))
+                m_statusLabel->clear();
             openLinkEditor(true, detail);
         });
 
@@ -1579,6 +1581,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id || user.hubName != m_hubName)
                 return;
 
+            if (m_statusLabel->text() == tr("Loading user details..."))
+                m_statusLabel->clear();
             openUserEditor(true, user);
         });
 
@@ -1588,6 +1592,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id || group.hubName != m_hubName)
                 return;
 
+            if (m_statusLabel->text() == tr("Loading group details..."))
+                m_statusLabel->clear();
             openGroupEditor(true, group);
         });
 
