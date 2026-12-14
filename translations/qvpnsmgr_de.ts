@@ -6829,4 +6829,12 @@ Empfangen: %5 B · Gesendet: %6 B</translation>
         <translation>Passwort ausblenden</translation>
     </message>
 </context>
+<context>
+    <name>QShortcut</name>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="87"/>
+        <source>Copy</source>
+        <translation>Kopieren</translation>
+    </message>
+</context>
 </TS>

@@ -6829,4 +6829,12 @@ Alınan: %5 B · Gönderilen: %6 B</translation>
         <translation>Parolayı gizle</translation>
     </message>
 </context>
+<context>
+    <name>QShortcut</name>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="87"/>
+        <source>Copy</source>
+        <translation>Kopyala</translation>
+    </message>
+</context>
 </TS>

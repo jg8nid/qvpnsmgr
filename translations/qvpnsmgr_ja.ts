@@ -6827,4 +6827,12 @@ RX: %5 B | TX: %6 B</source>
         <translation>パスワードを隠す</translation>
     </message>
 </context>
+<context>
+    <name>QShortcut</name>
+    <message>
+        <location filename="../src/ui/ProfileDialog.cpp" line="87"/>
+        <source>Copy</source>
+        <translation>コピー</translation>
+    </message>
+</context>
 </TS>
