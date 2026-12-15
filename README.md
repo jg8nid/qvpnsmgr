@@ -4,7 +4,7 @@
 
 It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin API** over HTTP/HTTPS, providing a native desktop management experience on Linux, macOS, and Windows with **complete administrative feature parity** alongside the Windows-only *SoftEther VPN Server Manager* (`vpnsmgr`)—leaving no core server or Virtual HUB management functions unimplemented.
 
-> **Current Version:** `1.0.0-rc.2`<br>
+> **Current Version:** `1.0.0-rc.3`<br>
 > **License:** Apache License 2.0
 
 ---
@@ -66,6 +66,10 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 **You can add or update a language without rebuilding qvpnsmgr.** At startup, qvpnsmgr discovers external Qt translation files named `qvpnsmgr_<locale>.qm`, such as `qvpnsmgr_es.qm` (Spanish) or `qvpnsmgr_pt_BR.qm` (Brazilian Portuguese).
 
 English is the source language and the fallback for untranslated text. The standard build includes Japanese, German, French, Turkish, Simplified Chinese and Traditional Chinese. The **Language** menu lists the translation catalogs found at startup.
+
+> **Translation notice**
+>
+> The translations included with qvpnsmgr were generated with AI assistance and may contain errors or unnatural phrasing. We welcome [translation improvements](#contribute-a-translation), especially from native speakers.
 
 ### Install and select a language
 
