@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "DialogStatus.h"
 #include "core/ServerProfile.h"
 #include "core/SoftEtherRpcClient.h"
 
@@ -37,6 +38,8 @@ private slots:
 
 private:
     void refreshAzureStatus();
+    void refreshDdnsStatus();
+    void updateRefreshButton();
     void showAzureUnavailable(const QString &message);
     void updateAzureHostname();
 
@@ -57,7 +60,7 @@ private:
     QPushButton *m_changeHostBtn = nullptr;
 
     // --- Footer Status Label ---
-    QLabel *m_statusLabel = nullptr;
+    DialogStatus *m_statusLabel = nullptr;
 
     // --- VPN Azure Tab Widgets ---
     QCheckBox *m_azureEnableCheck = nullptr;
@@ -66,5 +69,7 @@ private:
     QPushButton *m_azureApplyBtn = nullptr;
     QPushButton *m_azureRefreshBtn = nullptr;
     bool m_azureEnabled = false;
+    bool m_azurePending = false;
+    bool m_ddnsPending = false;
     QString m_ddnsHostName;
 };

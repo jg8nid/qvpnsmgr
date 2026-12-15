@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "DialogStatus.h"
 #include "core/ServerProfile.h"
 #include "core/SoftEtherRpcClient.h"
 
@@ -81,5 +82,5 @@ private:
     QPushButton *m_addRouteBtn = nullptr;
     QPushButton *m_delRouteBtn = nullptr;
 
-    QLabel *m_statusLabel = nullptr;
+    DialogStatus *m_statusLabel = nullptr;
 };

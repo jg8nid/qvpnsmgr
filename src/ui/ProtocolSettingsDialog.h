@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "DialogStatus.h"
 #include "core/ServerProfile.h"
 #include "core/SoftEtherRpcClient.h"
 
@@ -76,7 +77,7 @@ private:
     QPushButton *m_deleteListenerBtn = nullptr;
 
     // --- Footer Status Label ---
-    QLabel *m_statusLabel = nullptr;
+    DialogStatus *m_statusLabel = nullptr;
 
     // --- Cipher & Special Listener Widgets ---
     QComboBox *m_cipherCombo = nullptr;

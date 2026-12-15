@@ -260,7 +260,9 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
 
     // Bottom status & close
     auto *bottomRow = new QHBoxLayout();
-    m_statusLabel = new QLabel(tr("Loading protocol settings..."));
+    m_statusLabel = new DialogStatus(this);
+    m_statusLabel->follow(tabs);
+    m_statusLabel->showProgress(tr("Loading protocol settings..."));
     bottomRow->addWidget(m_statusLabel, 1);
     auto *closeBtn = new QPushButton(tr("Close"));
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
@@ -279,7 +281,6 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
             m_openVpnPortsEdit->setText(cfg.openVpnPortList);
             m_enableSstpCheck->setChecked(cfg.enableSstp);
             updateControlStates();
-            m_statusLabel->setText(tr("Protocol settings loaded."));
         });
 
     connect(m_client, &SoftEtherRpcClient::openVpnSstpConfigSaved, this,
@@ -288,7 +289,7 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id)
                 return;
 
-            m_statusLabel->setText(tr("OpenVPN / MS-SSTP settings saved."));
+            m_statusLabel->showMessage(tr("OpenVPN / MS-SSTP settings saved."), m_saveOpenVpnBtn);
             m_client->fetchOpenVpnSstpConfig(m_profile);
         });
 
@@ -298,6 +299,7 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id)
                 return;
 
+            m_statusLabel->finishProgress(tr("Generating OpenVPN sample configuration..."));
             if (zipData.isEmpty())
             {
                 QMessageBox::warning(this, tr("Error"), tr("Server returned empty OpenVPN configuration data."));
@@ -319,7 +321,7 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
             {
                 f.write(zipData);
                 f.close();
-                m_statusLabel->setText(tr("Saved OpenVPN sample config to %1").arg(filePath));
+                m_statusLabel->showMessage(tr("Saved OpenVPN sample config to %1").arg(filePath), m_saveOpenVpnBtn);
             }
             else
             {
@@ -340,7 +342,6 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
 
             const int idx = m_defaultHubCombo->findData(cfg.l2tpDefaultHub);
             m_defaultHubCombo->setCurrentIndex(idx >= 0 ? idx : 0);
-            m_statusLabel->setText(tr("Protocol settings loaded."));
         });
 
     connect(m_client, &SoftEtherRpcClient::ipsecServicesSaved, this,
@@ -349,7 +350,7 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id)
                 return;
 
-            m_statusLabel->setText(tr("L2TP / IPsec settings saved."));
+            m_statusLabel->showMessage(tr("L2TP / IPsec settings saved."), m_saveIpsecBtn);
             m_client->fetchIPsecServices(m_profile);
         });
 
@@ -359,6 +360,7 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id)
                 return;
 
+            m_statusLabel->finishProgress(tr("Loading protocol settings..."));
             m_listenerTable->setRowCount(listeners.size());
             for (int row = 0; row < listeners.size(); ++row)
             {
@@ -387,7 +389,7 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id)
                 return;
 
-            m_statusLabel->setText(message);
+            m_statusLabel->showMessage(message, m_listenerTable);
             m_client->fetchEnumListener(m_profile);
         });
 
@@ -415,7 +417,7 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id)
                 return;
 
-            m_statusLabel->setText(tr("Server encryption cipher list saved."));
+            m_statusLabel->showMessage(tr("Server encryption cipher list saved."), m_cipherCombo);
             m_client->fetchServerCipher(m_profile);
         });
 
@@ -436,16 +438,19 @@ ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id)
                 return;
 
-            m_statusLabel->setText(tr("Special listener settings saved."));
+            m_statusLabel->showMessage(tr("Special listener settings saved."), m_cipherCombo);
             m_client->fetchSpecialListener(m_profile);
         });
 
     updateControlStates();
     watchRpcStatus(m_client, m_profile.id, m_statusLabel,
-        {"GetOpenVpnSstpConfig", "SetOpenVpnSstpConfig", "MakeOpenVpnConfigFile", "GetIPsecServices",
-         "SetIPsecServices", "EnumListener", "CreateListener", "DeleteListener",
-         "EnableListener", "GetSpecialListener", "SetSpecialListener", "GetServerCipher",
-         "SetServerCipher"});
+        {"GetOpenVpnSstpConfig", "SetOpenVpnSstpConfig", "MakeOpenVpnConfigFile"}, m_saveOpenVpnBtn);
+    watchRpcStatus(m_client, m_profile.id, m_statusLabel,
+        {"GetIPsecServices", "SetIPsecServices"}, m_saveIpsecBtn);
+    watchRpcStatus(m_client, m_profile.id, m_statusLabel,
+        {"EnumListener", "CreateListener", "DeleteListener", "EnableListener"}, m_listenerTable);
+    watchRpcStatus(m_client, m_profile.id, m_statusLabel,
+        {"GetSpecialListener", "SetSpecialListener", "GetServerCipher", "SetServerCipher"}, m_cipherCombo);
     m_client->fetchEnumListener(m_profile);
     m_client->fetchOpenVpnSstpConfig(m_profile);
     m_client->fetchIPsecServices(m_profile);
@@ -499,13 +504,13 @@ void ProtocolSettingsDialog::onSaveOpenVpnSstp()
         return;
     }
 
-    m_statusLabel->setText(tr("Saving OpenVPN / MS-SSTP settings..."));
+    m_statusLabel->showProgress(tr("Saving OpenVPN / MS-SSTP settings..."));
     m_client->saveOpenVpnSstpConfig(m_profile, cfg);
 }
 
 void ProtocolSettingsDialog::onDownloadOvpn()
 {
-    m_statusLabel->setText(tr("Generating OpenVPN sample configuration..."));
+    m_statusLabel->showProgress(tr("Generating OpenVPN sample configuration..."));
     m_client->makeOpenVpnConfigFile(m_profile);
 }
 
@@ -526,7 +531,7 @@ void ProtocolSettingsDialog::onSaveIPsec()
         return;
     }
 
-    m_statusLabel->setText(tr("Saving L2TP / IPsec settings..."));
+    m_statusLabel->showProgress(tr("Saving L2TP / IPsec settings..."));
     m_client->saveIPsecServices(m_profile, cfg);
 }
 
@@ -601,7 +606,7 @@ void ProtocolSettingsDialog::onSaveCipher()
         return;
     }
 
-    m_statusLabel->setText(tr("Saving encryption cipher..."));
+    m_statusLabel->showProgress(tr("Saving encryption cipher..."));
     m_client->saveServerCipher(m_profile, cipher);
 }
 
@@ -611,6 +616,6 @@ void ProtocolSettingsDialog::onSaveSpecialListener()
     info.vpnOverIcmp = m_vpnOverIcmpCheck->isChecked();
     info.vpnOverDns = m_vpnOverDnsCheck->isChecked();
 
-    m_statusLabel->setText(tr("Saving special listener settings..."));
+    m_statusLabel->showProgress(tr("Saving special listener settings..."));
     m_client->saveSpecialListener(m_profile, info);
 }

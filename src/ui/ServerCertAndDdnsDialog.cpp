@@ -156,13 +156,14 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
     m_azureRefreshBtn = new QPushButton(tr("Refresh Status"));
     connect(m_azureRefreshBtn, &QPushButton::clicked, this, [this]()
         {
+            m_statusLabel->beginLoad({"GetAzureStatus", "GetDDnsClientStatus"}, true);
             refreshAzureStatus();
-            m_client->fetchDDnsStatus(m_profile);
+            refreshDdnsStatus();
         });
     connect(m_azureEnableCheck, &QCheckBox::clicked, this, [this](bool checked)
         {
             m_azureApplyBtn->setEnabled(checked != m_azureEnabled);
-            m_azureRefreshBtn->setEnabled(checked == m_azureEnabled);
+            updateRefreshButton();
         });
     azureBtnRow->addWidget(m_azureApplyBtn);
     azureBtnRow->addWidget(m_azureRefreshBtn);
@@ -177,7 +178,8 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
 
     // Bottom status & close
     auto *bottomRow = new QHBoxLayout();
-    m_statusLabel = new QLabel();
+    m_statusLabel = new DialogStatus(this);
+    m_statusLabel->follow(tabs);
     bottomRow->addWidget(m_statusLabel, 1);
     auto *closeBtn = new QPushButton(tr("Close"));
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
@@ -191,6 +193,7 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id)
                 return;
 
+            m_statusLabel->finishProgress(tr("Loading..."));
             m_currentCert = QSslCertificate(info.certDer, QSsl::Der);
             if (m_currentCert.isNull())
             {
@@ -231,7 +234,7 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id)
                 return;
 
-            m_statusLabel->setText(message);
+            m_statusLabel->showMessage(message, m_certDetailLabel);
             m_client->fetchServerCert(m_profile);
         });
 
@@ -260,7 +263,9 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
 
             m_ddnsIpv4Label->setText(v4Text);
             m_ddnsIpv6Label->setText(v6Text);
-            m_statusLabel->setText(tr("Certificate and DDNS information loaded."));
+            m_ddnsPending = false;
+            updateRefreshButton();
+            m_statusLabel->loaded("GetDDnsClientStatus");
         });
 
     connect(m_client, &SoftEtherRpcClient::ddnsHostnameChanged, this,
@@ -269,9 +274,9 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id)
                 return;
 
-            m_statusLabel->setText(message);
+            m_statusLabel->showMessage(message, m_ddnsFqdnLabel);
             m_ddnsNewHostEdit->setModified(false);
-            m_client->fetchDDnsStatus(m_profile);
+            refreshDdnsStatus();
         });
 
     connect(m_client, &SoftEtherRpcClient::ddnsNotSupported, this,
@@ -288,7 +293,9 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
             updateAzureHostname();
             m_ddnsNewHostEdit->setEnabled(false);
             m_changeHostBtn->setEnabled(false);
-            m_statusLabel->setText(tr("Certificate loaded (DDNS client is disabled on this server)."));
+            m_ddnsPending = false;
+            updateRefreshButton();
+            m_statusLabel->loaded("GetDDnsClientStatus");
         });
 
     connect(m_client, &SoftEtherRpcClient::azureStatusReceived, this,
@@ -297,11 +304,13 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id)
                 return;
 
+            m_statusLabel->loaded("GetAzureStatus");
             m_azureEnabled = st.isEnabled;
             m_azureEnableCheck->setChecked(st.isEnabled);
             m_azureEnableCheck->setEnabled(true);
             m_azureApplyBtn->setEnabled(false);
-            m_azureRefreshBtn->setEnabled(true);
+            m_azurePending = false;
+            updateRefreshButton();
             updateAzureHostname();
 
             if (!st.isEnabled)
@@ -322,7 +331,7 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id)
                 return;
 
-            m_statusLabel->setText(enabled ? tr("VPN Azure enabled.") : tr("VPN Azure disabled."));
+            m_statusLabel->showMessage(enabled ? tr("VPN Azure enabled.") : tr("VPN Azure disabled."), m_azureConnStatusLabel);
             refreshAzureStatus();
         });
 
@@ -334,7 +343,8 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
 
             showAzureUnavailable(tr("Unavailable. Check that the server is standalone "
                                     "and Dynamic DNS is enabled."));
-            m_statusLabel->setText(tr("VPN Azure is unavailable with this server configuration."));
+            m_statusLabel->loaded("GetAzureStatus", false);
+            m_statusLabel->finishProgress(tr("Updating VPN Azure settings..."));
         });
 
     connect(m_client, &SoftEtherRpcClient::rpcError, this,
@@ -343,10 +353,23 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
             if (failure.profileId != m_profile.id)
                 return;
 
-            if (failure.method.contains("ServerCert") || failure.method.contains("DDns"))
-                m_statusLabel->setText(rpcFailureSummary(failure));
+            m_statusLabel->loaded(failure.method, false);
+            if (failure.method == "GetServerCert")
+            {
+                m_certDetailLabel->setText(rpcFailureSummary(failure));
+                m_exportCertBtn->setEnabled(false);
+            }
+            if (failure.method.contains("ServerCert"))
+                m_statusLabel->showMessage(rpcFailureSummary(failure), m_certDetailLabel);
+            if (failure.method.contains("DDns"))
+                m_statusLabel->showMessage(rpcFailureSummary(failure), m_ddnsFqdnLabel);
             if (failure.method == "GetDDnsClientStatus")
             {
+                m_ddnsPending = false;
+                updateRefreshButton();
+                m_ddnsFqdnLabel->setText(rpcFailureSummary(failure));
+                m_ddnsIpv4Label->setText("-");
+                m_ddnsIpv6Label->setText("-");
                 m_ddnsHostName.clear();
                 updateAzureHostname();
                 return;
@@ -355,12 +378,12 @@ ServerCertAndDdnsDialog::ServerCertAndDdnsDialog(SoftEtherRpcClient *client,
                 return;
 
             showAzureUnavailable(tr("Status unknown. Refresh to try again."));
-            m_statusLabel->setText(tr("VPN Azure request failed."));
+            m_statusLabel->showMessage(tr("VPN Azure request failed."), m_azureConnStatusLabel);
         });
 
-    m_statusLabel->setText(tr("Loading..."));
+    m_statusLabel->showProgress(tr("Loading..."));
     m_client->fetchServerCert(m_profile);
-    m_client->fetchDDnsStatus(m_profile);
+    refreshDdnsStatus();
     refreshAzureStatus();
 }
 
@@ -386,7 +409,7 @@ void ServerCertAndDdnsDialog::onExportCert()
     {
         f.write(m_currentCert.toPem());
         f.close();
-        m_statusLabel->setText(tr("Saved server certificate to %1").arg(filePath));
+        m_statusLabel->showMessage(tr("Saved server certificate to %1").arg(filePath));
     }
     else
     {
@@ -432,7 +455,7 @@ void ServerCertAndDdnsDialog::onImportCert()
         return;
     }
 
-    m_statusLabel->setText(tr("Importing certificate and private key..."));
+    m_statusLabel->showProgress(tr("Importing certificate and private key..."));
     m_client->setServerCert(m_profile, certBytes, keyBytes);
 }
 
@@ -451,7 +474,7 @@ void ServerCertAndDdnsDialog::onRegenerateCert()
     if (!ok || cn.isEmpty())
         return;
 
-    m_statusLabel->setText(tr("Regenerating self-signed certificate..."));
+    m_statusLabel->showProgress(tr("Regenerating self-signed certificate..."));
     m_client->regenerateServerCert(m_profile, cn);
 }
 
@@ -466,8 +489,22 @@ void ServerCertAndDdnsDialog::onChangeDDnsHostname()
         return;
     }
 
-    m_statusLabel->setText(tr("Changing DDNS hostname..."));
+    m_statusLabel->showProgress(tr("Changing DDNS hostname..."));
     m_client->changeDDnsHostname(m_profile, newHost);
+}
+
+void ServerCertAndDdnsDialog::refreshDdnsStatus()
+{
+    m_ddnsPending = true;
+    updateRefreshButton();
+    m_client->fetchDDnsStatus(m_profile);
+}
+
+// Refresh also fetches the DDNS hostname. Neither reply alone completes it.
+void ServerCertAndDdnsDialog::updateRefreshButton()
+{
+    m_azureRefreshBtn->setEnabled(!m_azurePending && !m_ddnsPending &&
+                                  m_azureEnableCheck->isChecked() == m_azureEnabled);
 }
 
 // --- VPN Azure Slots ---
@@ -476,7 +513,8 @@ void ServerCertAndDdnsDialog::refreshAzureStatus()
 {
     m_azureEnableCheck->setEnabled(false);
     m_azureApplyBtn->setEnabled(false);
-    m_azureRefreshBtn->setEnabled(false);
+    m_azurePending = true;
+    updateRefreshButton();
     m_azureConnStatusLabel->setText(tr("Loading..."));
     m_client->fetchAzureStatus(m_profile);
 }
@@ -487,7 +525,8 @@ void ServerCertAndDdnsDialog::showAzureUnavailable(const QString &message)
     m_azureEnableCheck->setChecked(false);
     m_azureEnableCheck->setEnabled(false);
     m_azureApplyBtn->setEnabled(false);
-    m_azureRefreshBtn->setEnabled(true);
+    m_azurePending = false;
+    updateRefreshButton();
     m_azureConnStatusLabel->setText(message);
     updateAzureHostname();
 }
@@ -504,7 +543,8 @@ void ServerCertAndDdnsDialog::onApplyAzureSettings()
 {
     m_azureEnableCheck->setEnabled(false);
     m_azureApplyBtn->setEnabled(false);
-    m_azureRefreshBtn->setEnabled(false);
-    m_statusLabel->setText(tr("Updating VPN Azure settings..."));
+    m_azurePending = true;
+    updateRefreshButton();
+    m_statusLabel->showProgress(tr("Updating VPN Azure settings..."));
     m_client->saveAzureStatus(m_profile, m_azureEnableCheck->isChecked());
 }

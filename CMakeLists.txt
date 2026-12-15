@@ -8,7 +8,7 @@ project(qvpnsmgr
     LANGUAGES CXX
 )
 
-set(QVPNSMGR_VERSION_SUFFIX "-rc.1")
+set(QVPNSMGR_VERSION_SUFFIX "-rc.2")
 
 # C++20 standard, FHS path variables, and Qt MOC configuration
 set(CMAKE_CXX_STANDARD 20)
@@ -81,6 +81,7 @@ qt_add_executable(qvpnsmgr
     src/ui/LocalBridgeDialog.cpp
     src/ui/LogViewerDialog.h
     src/ui/LogViewerDialog.cpp
+    src/ui/DialogStatus.h
     src/ui/RpcStatus.h
     src/ui/MainWindow.h
     src/ui/MainWindow.cpp

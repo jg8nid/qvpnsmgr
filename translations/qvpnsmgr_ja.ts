@@ -184,16 +184,6 @@
         <translation>Syslog 転送</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="144"/>
-        <source>Loading settings...</source>
-        <translation>設定を読み込んでいます...</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="200"/>
-        <source>Loaded cluster and syslog settings.</source>
-        <translation>クラスターと Syslog の設定を読み込みました。</translation>
-    </message>
-    <message>
         <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="211"/>
         <source>Cluster settings applied. Server engine is restarting; refreshing in 2s...</source>
         <translation>クラスター設定を適用しました。サーバーを再起動中です。2 秒後に更新します...</translation>
@@ -459,11 +449,6 @@ The server will reload its configuration immediately.</source>
     </message>
     <message>
         <location filename="../src/ui/CrlDialog.cpp" line="141"/>
-        <source>Rules: %1</source>
-        <translation>失効条件：%1 件</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/CrlDialog.cpp" line="141"/>
         <source>Working...</source>
         <translation>処理中...</translation>
     </message>
@@ -556,6 +541,11 @@ The server will reload its configuration immediately.</source>
         <location filename="../src/ui/CrlDialog.cpp" line="236"/>
         <source>Specify at least one revocation criterion.</source>
         <translation>失効条件を 1 つ以上指定してください。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="121"/>
+        <source>Revocation rules updated.</source>
+        <translation>失効ルールを更新しました。</translation>
     </message>
 </context>
 <context>
@@ -817,9 +807,14 @@ The server will reload its configuration immediately.</source>
         <translation>RADIUS 認証のユーザーに外部 RADIUS サーバーを使用する</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="721"/>
-        <source>e.g. 192.168.1.10 or radius.example.com</source>
-        <translation>例：192.168.1.10 または radius.example.com</translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="724"/>
+        <source>Separate multiple hosts with commas (,) or semicolons (;). All servers share the UDP port, secret and retry interval.</source>
+        <translation>複数のホスト名や IP アドレスは半角カンマ（,）またはセミコロン（;）で区切ります。UDP ポート、共有シークレット、再試行間隔は全サーバー共通です。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2433"/>
+        <source>The RADIUS host list must fit in 255 bytes, including separators.</source>
+        <translation>RADIUS サーバーの一覧は、区切り文字を含めて 255 バイト以内で入力してください。</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="727"/>
@@ -1442,12 +1437,6 @@ The server will reload its configuration immediately.</source>
         <translation>閉じる</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1243"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1265"/>
-        <source>Loaded %1 user(s) and %2 group(s).</source>
-        <translation>ユーザー %1 件、グループ %2 件を読み込みました。</translation>
-    </message>
-    <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1335"/>
         <source>RADIUS settings saved.</source>
         <translation>RADIUS 設定を保存しました。</translation>
@@ -1527,11 +1516,6 @@ The server will reload its configuration immediately.</source>
         <location filename="../src/ui/HubManageDialog.cpp" line="1682"/>
         <source>IP table entry deleted.</source>
         <translation>IP テーブルの項目を削除しました。</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1711"/>
-        <source>Refreshing...</source>
-        <translation>更新中...</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1803"/>
@@ -2856,11 +2840,6 @@ Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a phy
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3705"/>
-        <source>Loaded %1 option(s).</source>
-        <translation>%1 件のオプションを読み込みました。</translation>
-    </message>
-    <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="3716"/>
         <source>Virtual HUB Admin Options saved.</source>
         <translation>仮想 HUB 管理オプションを保存しました。</translation>
@@ -2911,16 +2890,6 @@ Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a phy
         <translation>クリア</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3828"/>
-        <source>No login message configured.</source>
-        <translation>ログインメッセージは未設定です。</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3829"/>
-        <source>Loaded (%1 characters).</source>
-        <translation>読み込みました（%1 文字）。</translation>
-    </message>
-    <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="3838"/>
         <source>Virtual HUB login message saved.</source>
         <translation>仮想 HUB のログインメッセージを保存しました。</translation>
@@ -2929,6 +2898,21 @@ Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a phy
         <location filename="../src/ui/HubManageDialog.cpp" line="3850"/>
         <source>Saving message...</source>
         <translation>メッセージを保存しています...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="792"/>
+        <source>CA management is unavailable on this server.</source>
+        <translation>このサーバーでは認証局（CA）の管理を利用できません。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1309"/>
+        <source>Session %1 disconnected.</source>
+        <translation>セッション %1 を切断しました。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1441"/>
+        <source>SecureNAT is unavailable on this server.</source>
+        <translation>このサーバーでは SecureNAT を利用できません。</translation>
     </message>
 </context>
 <context>
@@ -3107,11 +3091,6 @@ Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a phy
         <translation>いいえ</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="203"/>
-        <source>Loaded %1 L3 switch(es).</source>
-        <translation>L3 スイッチを %1 件読み込みました。</translation>
-    </message>
-    <message>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="341"/>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="389"/>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="419"/>
@@ -3247,16 +3226,6 @@ Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a phy
         <translation>エラー / 停止中</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="127"/>
-        <source>Loaded %1 local bridge(s).</source>
-        <translation>ローカルブリッジを %1 件読み込みました。</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="168"/>
-        <source>Refreshing...</source>
-        <translation>更新中...</translation>
-    </message>
-    <message>
         <location filename="../src/ui/LocalBridgeDialog.cpp" line="199"/>
         <source>Input Error</source>
         <translation>入力エラー</translation>
@@ -3333,21 +3302,6 @@ Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a phy
         <location filename="../src/ui/LogViewerDialog.cpp" line="58"/>
         <source>Close</source>
         <translation>閉じる</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="70"/>
-        <source>Ready</source>
-        <translation>準備済み</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="104"/>
-        <source>Found %1 log file(s).</source>
-        <translation>ログファイルが %1 件見つかりました。</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="128"/>
-        <source>Fetching log file list...</source>
-        <translation>ログファイル一覧を取得しています...</translation>
     </message>
     <message>
         <location filename="../src/ui/LogViewerDialog.cpp" line="151"/>
@@ -4508,12 +4462,6 @@ Disable or delete port 443 if a web server (e.g. Apache/Nginx) uses it on this h
         <translation>閉じる</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="281"/>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="342"/>
-        <source>Protocol settings loaded.</source>
-        <translation>プロトコル設定を読み込みました。</translation>
-    </message>
-    <message>
         <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="290"/>
         <source>OpenVPN / MS-SSTP settings saved.</source>
         <translation>OpenVPN / MS-SSTP 設定を保存しました。</translation>
@@ -5126,19 +5074,9 @@ Are you sure you want to delete it?</source>
         <translation>（なし）</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="257"/>
-        <source>Certificate and DDNS information loaded.</source>
-        <translation>証明書と DDNS 情報を読み込みました。</translation>
-    </message>
-    <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="277"/>
         <source>&lt;i&gt;Disabled on server&lt;/i&gt;</source>
         <translation>&lt;i&gt;サーバー側で無効&lt;/i&gt;</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="285"/>
-        <source>Certificate loaded (DDNS client is disabled on this server).</source>
-        <translation>証明書を読み込みました（このサーバーでは DDNS クライアントが無効です）。</translation>
     </message>
     <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="303"/>
@@ -5169,11 +5107,6 @@ Are you sure you want to delete it?</source>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="329"/>
         <source>Unavailable. Check that the server is standalone and Dynamic DNS is enabled.</source>
         <translation>利用できません。サーバーがスタンドアロンで、ダイナミック DNS が有効か確認してください。</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="331"/>
-        <source>VPN Azure is unavailable with this server configuration.</source>
-        <translation>現在のサーバー構成では VPN Azure を利用できません。</translation>
     </message>
     <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="351"/>
@@ -6833,6 +6766,24 @@ RX: %5 B | TX: %6 B</source>
         <location filename="../src/ui/ProfileDialog.cpp" line="87"/>
         <source>Copy</source>
         <translation>コピー</translation>
+    </message>
+</context>
+<context>
+    <name>DialogStatus</name>
+    <message>
+        <location filename="../src/ui/DialogStatus.h" line="65"/>
+        <source>Refreshing...</source>
+        <translation>更新中...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DialogStatus.h" line="66"/>
+        <source>Loading...</source>
+        <translation>読み込み中...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DialogStatus.h" line="85"/>
+        <source>Refresh complete.</source>
+        <translation>更新が完了しました。</translation>
     </message>
 </context>
 </TS>

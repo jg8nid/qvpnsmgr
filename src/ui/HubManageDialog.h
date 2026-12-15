@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "DialogStatus.h"
 #include "core/ServerProfile.h"
 #include "core/SoftEtherRpcClient.h"
 
@@ -114,7 +115,7 @@ private:
     void openAccessItemEditor(bool isEdit);
     void openLinkEditor(bool isEdit, const LinkDetail &initial);
     void watchEditorErrors(QDialog *dialog, const QString &operation,
-                           QLabel *status, const QList<QWidget *> &controls);
+                           DialogStatus *status, const QList<QWidget *> &controls);
     void openHubOptionsDialog(bool isAdminOptions);
 
     SoftEtherRpcClient *m_client = nullptr;
@@ -182,7 +183,7 @@ private:
     QLineEdit *m_snatDhcpRoutesEdit = nullptr;
 
     // --- Footer Status Label ---
-    QLabel *m_statusLabel = nullptr;
+    DialogStatus *m_statusLabel = nullptr;
 
     // --- Cached Data Models ---
     HubProperties m_hubProps;

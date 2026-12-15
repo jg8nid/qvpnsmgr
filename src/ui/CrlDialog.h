@@ -5,7 +5,7 @@
 #include <QDialog>
 
 class QTableWidget;
-class QLabel;
+class DialogStatus;
 
 class CrlDialog final : public QDialog
 {
@@ -14,7 +14,7 @@ public:
     CrlDialog(SoftEtherRpcClient *client, const ServerProfile &profile, const QString &hub, QWidget *parent);
 
 private:
-    void reload();
+    void reload(bool manual = false);
     void setPending(const QString &method);
     void editEntry(std::optional<quint32> key, const CrlEntry &entry);
     void updateButtons();
@@ -24,7 +24,7 @@ private:
     QString m_hub;
     QString m_pending;
     QTableWidget *m_table;
-    QLabel *m_status;
+    DialogStatus *m_status;
     QPushButton *m_add;
     QPushButton *m_edit;
     QPushButton *m_delete;

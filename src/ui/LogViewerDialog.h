@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "DialogStatus.h"
 #include "core/ServerProfile.h"
 #include "core/SoftEtherRpcClient.h"
 
@@ -39,7 +40,7 @@ private:
     QPushButton *m_refreshBtn = nullptr;
     QPushButton *m_viewBtn = nullptr;
     QPushButton *m_saveBtn = nullptr;
-    QLabel *m_statusLabel = nullptr;
+    DialogStatus *m_statusLabel = nullptr;
 
     // --- Chunked Download State ---
     QString m_activeFilePath;

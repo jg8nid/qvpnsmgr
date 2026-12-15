@@ -272,7 +272,7 @@ signals:
     // --- SecureNAT Signals ---
     void secureNatOptionReceived(const QString &profileId, const QString &hubName, const SecureNatOption &opt);
     void secureNatStatusChanged(const QString &profileId, const QString &hubName, bool enabled, const QString &modeSummary);
-    void secureNatNotSupported(const QString &profileId, const QString &hubName);
+    void secureNatNotSupported(const QString &profileId, const QString &hubName, const QString &method);
     void secureNatOperationSucceeded(const QString &profileId, const QString &hubName, const QString &message);
 
     // --- Virtual HUB Properties & Source IP ACL Signals ---

@@ -21,6 +21,7 @@
 #include <QFormLayout>
 #include <QGridLayout>
 #include <QGroupBox>
+#include <QHash>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QIODevice>
@@ -30,6 +31,7 @@
 #include <QLocale>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QRegularExpression>
 #include <QScrollArea>
 #include <QSizePolicy>
 #include <QSpinBox>
@@ -499,7 +501,6 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     connect(m_hubStatusBtn, &QPushButton::clicked, this, &HubManageDialog::onShowHubStatus);
     topBar->addWidget(m_hubStatusBtn);
     auto *refreshBtn = new QPushButton(tr("Refresh"));
-    connect(refreshBtn, &QPushButton::clicked, this, &HubManageDialog::refreshAll);
     topBar->addWidget(refreshBtn);
     mainLayout->addLayout(topBar);
 
@@ -719,7 +720,11 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
 
     auto *radiusForm = new QFormLayout();
     m_radiusHostEdit = new QLineEdit();
-    m_radiusHostEdit->setPlaceholderText(tr("e.g. 192.168.1.10 or radius.example.com"));
+    m_radiusHostEdit->setPlaceholderText(QStringLiteral("radius.example.com, 192.168.1.10"));
+    auto *radiusHint = new QLabel(tr("Separate multiple hosts with commas (,) or semicolons (;). "
+                                     "All servers share the UDP port, secret and retry interval."));
+    radiusHint->setWordWrap(true);
+    m_radiusHostEdit->setAccessibleDescription(radiusHint->text());
     m_radiusPortSpin = new QSpinBox();
     m_radiusPortSpin->setRange(1, 65535);
     m_radiusPortSpin->setValue(1812);
@@ -732,6 +737,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     m_radiusRetrySpin->setSuffix(tr(" ms"));
 
     radiusForm->addRow(tr("RADIUS Server Host:"), m_radiusHostEdit);
+    radiusForm->addRow(QString(), radiusHint);
     radiusForm->addRow(tr("UDP Port:"), m_radiusPortSpin);
     radiusForm->addRow(tr("Shared Secret:"), m_radiusSecretEdit);
     radiusForm->addRow(tr("Retry Interval:"), m_radiusRetrySpin);
@@ -754,7 +760,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         });
     if (caps.radiusUnavailable)
     {
-        radiusBox->setToolTip(tr("RADIUS authentication is unavailable on this server."));
+        radiusLayout->addWidget(new QLabel(tr("RADIUS authentication is unavailable on this server.")));
         radiusBox->setEnabled(false);
     }
     authLayout->addWidget(radiusBox);
@@ -789,6 +795,9 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     connect(m_caTable, &QTableWidget::itemSelectionChanged,
         this, &HubManageDialog::updateButtonStates);
     caLayout->addWidget(m_caTable);
+    auto *caUnavailable = new QLabel(tr("CA management is unavailable on this server."));
+    caUnavailable->hide();
+    caLayout->addWidget(caUnavailable);
 
     authLayout->addWidget(caBox);
     addMultiRowTab(1, authTab, tr("Auth Settings"));
@@ -963,6 +972,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     dhcpForm->addRow(tr("DNS Server 2:"), m_snatDhcpDns2Edit);
     dhcpForm->addRow(tr("Domain Name:"), m_snatDhcpDomainEdit);
     dhcpForm->addRow(tr("Static Routing Table:"), m_snatDhcpRoutesEdit);
+    if (caps.pushRoutesUnavailable)
+        dhcpForm->addRow(new QLabel(m_snatDhcpRoutesEdit->toolTip()));
     dhcpLayout->addLayout(dhcpForm);
     snatLayout->addWidget(dhcpBox);
 
@@ -1092,7 +1103,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
 
     if (caps.sourceAclUnavailable)
     {
-        acTab->setToolTip(tr("Source IP access control is unavailable on this server."));
+        acLayout->addWidget(new QLabel(tr("Source IP access control is unavailable on this server.")));
         acTab->setEnabled(false);
     }
     addMultiRowTab(1, acTab, tr("Source IP ACL"));
@@ -1210,7 +1221,8 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
 
     // Bottom status & close
     auto *bottomRow = new QHBoxLayout();
-    m_statusLabel = new QLabel();
+    m_statusLabel = new DialogStatus(this);
+    m_statusLabel->follow(pageStack);
     bottomRow->addWidget(m_statusLabel, 1);
     auto *closeBtn = new QPushButton(tr("Close"));
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
@@ -1223,6 +1235,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
+            m_statusLabel->loaded("EnumUser");
 
             m_users = users;
             QLocale loc;
@@ -1238,7 +1251,6 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
                 m_userTable->setItem(row, 5, new QTableWidgetItem(loc.formattedDataSize(static_cast<qint64>(u.totalBytes()))));
             }
             updateButtonStates();
-            m_statusLabel->setText(tr("Loaded %1 user(s) and %2 group(s).").arg(m_users.size()).arg(m_groups.size()));
         });
 
     connect(m_client, &SoftEtherRpcClient::enumGroupReceived, this,
@@ -1246,6 +1258,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
+            m_statusLabel->loaded("EnumGroup");
 
             m_groups = groups;
             QLocale loc;
@@ -1260,7 +1273,6 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
                 m_groupTable->setItem(row, 4, new QTableWidgetItem(loc.formattedDataSize(static_cast<qint64>(g.totalBytes()))));
             }
             updateButtonStates();
-            m_statusLabel->setText(tr("Loaded %1 user(s) and %2 group(s).").arg(m_users.size()).arg(m_groups.size()));
         });
 
     connect(m_client, &SoftEtherRpcClient::enumSessionReceived, this,
@@ -1268,6 +1280,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
+            m_statusLabel->loaded("EnumSession");
 
             QLocale loc;
             m_sessionTable->setRowCount(sessions.size());
@@ -1285,14 +1298,22 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             updateButtonStates();
         });
 
-    connect(m_client, &SoftEtherRpcClient::hubSubOperationSucceeded, this,
-        [this](const QString &profileId, const QString &hub, const QString &message)
-        {
-            if (profileId != m_profile.id || hub != m_hubName)
-                return;
+    auto userChanged = [this](const QString &profileId, const QString &hub, const QString &message)
+    {
+        if (profileId != m_profile.id || hub != m_hubName)
+            return;
 
-            m_statusLabel->setText(message);
-            refreshAll();
+        m_statusLabel->showMessage(message, m_userTable);
+        refreshAll();
+    };
+    connect(m_client, &SoftEtherRpcClient::hubSubOperationSucceeded, this, userChanged);
+    connect(m_client, &SoftEtherRpcClient::userOperationSucceeded, this, userChanged);
+    connect(m_client, &SoftEtherRpcClient::sessionDeleted, this,
+        [this](const QString &id, const QString &hub, const QString &name) {
+            if (id != m_profile.id || hub != m_hubName)
+                return;
+            m_statusLabel->showMessage(tr("Session %1 disconnected.").arg(name), m_sessionTable);
+            m_client->fetchEnumSession(m_profile, m_hubName);
         });
 
     connect(m_client, &SoftEtherRpcClient::groupOperationSucceeded, this,
@@ -1301,7 +1322,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
 
-            m_statusLabel->setText(message);
+            m_statusLabel->showMessage(message, m_groupTable);
             refreshAll();
         });
 
@@ -1310,6 +1331,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
+            m_statusLabel->loaded("GetHubRadius");
 
             const bool enabled = !cfg.radiusServerName.isEmpty();
             m_useRadiusCheck->setChecked(enabled);
@@ -1330,15 +1352,17 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
 
-            m_statusLabel->setText(tr("RADIUS settings saved."));
+            m_statusLabel->showMessage(tr("RADIUS settings saved."), m_saveRadiusBtn);
             m_client->fetchHubRadius(m_profile, m_hubName);
         });
 
     connect(m_client, &SoftEtherRpcClient::enumHubCaReceived, this,
-        [this](const QString &profileId, const QString &hub, const QList<HubCaSummary> &caList)
+        [this, caUnavailable](const QString &profileId, const QString &hub, const QList<HubCaSummary> &caList)
         {
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
+            m_statusLabel->loaded("EnumCa");
+            caUnavailable->hide();
 
             m_caTable->setEnabled(true);
             m_addCaBtn->setEnabled(true);
@@ -1361,15 +1385,17 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
 
-            m_statusLabel->setText(message);
+            m_statusLabel->showMessage(message, m_caTable);
             m_client->fetchEnumHubCa(m_profile, m_hubName);
         });
 
     connect(m_client, &SoftEtherRpcClient::hubCaNotSupported, this,
-        [this](const QString &profileId, const QString &hub)
+        [this, caUnavailable](const QString &profileId, const QString &hub)
         {
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
+            m_statusLabel->loaded("EnumCa");
+            caUnavailable->show();
 
             m_caList.clear();
             m_caTable->setRowCount(0);
@@ -1379,13 +1405,13 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         });
 
     connect(m_client, &SoftEtherRpcClient::secureNatOptionReceived, this,
-        [this, snatTab, snatScroll](const QString &profileId, const QString &hub, const SecureNatOption &opt)
+        [this, snatScroll](const QString &profileId, const QString &hub, const SecureNatOption &opt)
         {
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
+            m_statusLabel->loaded("GetSecureNATOption");
 
             snatScroll->setEnabled(true);
-            snatTab->setEnabled(true);
 
             m_snatMacEdit->setText(opt.macAddress);
             m_snatIpEdit->setText(opt.ipAddress);
@@ -1410,12 +1436,14 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         });
 
     connect(m_client, &SoftEtherRpcClient::secureNatNotSupported, this,
-        [this, snatTab](const QString &profileId, const QString &hub)
+        [this, snatTab](const QString &profileId, const QString &hub, const QString &method)
         {
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
 
+            m_statusLabel->loaded(method);
             snatTab->setEnabled(false);
+            m_snatStateLabel->setText(tr("SecureNAT is unavailable on this server."));
         });
 
     connect(m_client, &SoftEtherRpcClient::secureNatOperationSucceeded, this,
@@ -1424,7 +1452,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
 
-            m_statusLabel->setText(message);
+            m_statusLabel->showMessage(message, m_snatStateLabel);
             m_client->fetchSecureNatOption(m_profile, m_hubName);
             m_client->fetchSecureNatStatus(m_profile, m_hubName);
         });
@@ -1433,6 +1461,9 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         [this](const QString &profileId, const QString &hub, bool enabled, const QString &modeSummary)
         {
             if (profileId != m_profile.id || hub != m_hubName)
+                return;
+            m_statusLabel->loaded("GetSecureNatStatus");
+            if (!m_snatStateLabel->isEnabled())
                 return;
 
             m_enableSnatBtn->setEnabled(!enabled);
@@ -1454,6 +1485,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
+            m_statusLabel->loaded("GetHub");
 
             m_hubProps = props;
             m_maxSessionSpin->setValue(static_cast<int>(props.maxSession));
@@ -1469,7 +1501,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
 
-            m_statusLabel->setText(tr("Virtual HUB properties saved."));
+            m_statusLabel->showMessage(tr("Virtual HUB properties saved."), m_saveHubPropsBtn);
             m_client->fetchHub(m_profile, m_hubName);
         });
 
@@ -1478,6 +1510,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
+            m_statusLabel->loaded("GetAcList");
 
             m_acList = items;
             rebuildAcTable();
@@ -1490,7 +1523,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
 
-            m_statusLabel->setText(tr("Source IP access control list saved."));
+            m_statusLabel->showMessage(tr("Source IP access control list saved."), m_acTable);
             m_client->fetchAcList(m_profile, m_hubName);
         });
 
@@ -1499,6 +1532,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
+            m_statusLabel->loaded("EnumAccess");
 
             m_accessList = items;
             rebuildAccessTable();
@@ -1511,7 +1545,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
 
-            m_statusLabel->setText(tr("Packet filter access list saved."));
+            m_statusLabel->showMessage(tr("Packet filter access list saved."), m_accessTable);
             m_client->fetchEnumAccess(m_profile, m_hubName);
         });
 
@@ -1520,6 +1554,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
+            m_statusLabel->loaded("EnumLink");
 
             m_links = links;
             m_linkTable->setRowCount(links.size());
@@ -1549,8 +1584,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
 
-            if (m_statusLabel->text() == tr("Loading cascade connection settings..."))
-                m_statusLabel->clear();
+            m_statusLabel->finishProgress(tr("Loading cascade connection settings..."));
             openLinkEditor(true, detail);
         });
 
@@ -1569,7 +1603,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
 
-            m_statusLabel->setText(message);
+            m_statusLabel->showMessage(message, m_linkTable);
             m_client->fetchEnumLink(m_profile, m_hubName);
         });
 
@@ -1579,8 +1613,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id || user.hubName != m_hubName)
                 return;
 
-            if (m_statusLabel->text() == tr("Loading user details..."))
-                m_statusLabel->clear();
+            m_statusLabel->finishProgress(tr("Loading user details..."));
             openUserEditor(true, user);
         });
 
@@ -1590,8 +1623,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id || group.hubName != m_hubName)
                 return;
 
-            if (m_statusLabel->text() == tr("Loading group details..."))
-                m_statusLabel->clear();
+            m_statusLabel->finishProgress(tr("Loading group details..."));
             openGroupEditor(true, group);
         });
 
@@ -1602,6 +1634,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (pid != m_profile.id || hub != m_hubName)
                 return;
+            m_statusLabel->loaded("GetHubLog");
             m_saveHubLogBtn->setEnabled(true);
             m_saveSecLogCheck->setChecked(cfg.saveSecurityLog);
             int sIdx = m_secLogSwitchCombo->findData(static_cast<int>(cfg.securityLogSwitchType));
@@ -1626,7 +1659,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (pid != m_profile.id || hub != m_hubName)
                 return;
-            m_statusLabel->setText(tr("Virtual HUB log settings saved."));
+            m_statusLabel->showMessage(tr("Virtual HUB log settings saved."), m_saveHubLogBtn);
         });
 
     connect(m_client, &SoftEtherRpcClient::enumMacTableReceived, this,
@@ -1634,6 +1667,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (profileId != m_profile.id || hubName != m_hubName)
                 return;
+            m_statusLabel->loaded("EnumMacTable");
             m_macEntries = entries;
             m_macTable->setRowCount(entries.size());
             for (int row = 0; row < entries.size(); ++row)
@@ -1654,7 +1688,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (profileId != m_profile.id || hubName != m_hubName)
                 return;
-            m_statusLabel->setText(tr("MAC table entry deleted."));
+            m_statusLabel->showMessage(tr("MAC table entry deleted."), m_macTable);
             m_client->fetchEnumMacTable(m_profile, m_hubName);
         });
 
@@ -1663,6 +1697,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (profileId != m_profile.id || hubName != m_hubName)
                 return;
+            m_statusLabel->loaded("EnumIpTable");
             m_ipEntries = entries;
             m_ipTable->setRowCount(entries.size());
             for (int row = 0; row < entries.size(); ++row)
@@ -1683,7 +1718,7 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         {
             if (profileId != m_profile.id || hubName != m_hubName)
                 return;
-            m_statusLabel->setText(tr("IP table entry deleted."));
+            m_statusLabel->showMessage(tr("IP table entry deleted."), m_ipTable);
             m_client->fetchEnumIpTable(m_profile, m_hubName);
         });
 
@@ -1693,10 +1728,34 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
     connect(m_client, &SoftEtherRpcClient::hubStatusReceived,
         this, &HubManageDialog::showHubStatus);
 
-    connect(m_client, &SoftEtherRpcClient::rpcError, this, [this](const RpcFailure &failure) {
+    // refreshAll() sends requests for every page concurrently.
+    QHash<QString, QWidget *> errorPages;
+    auto registerPage = [&errorPages](QWidget *control, const QStringList &methods) {
+        for (const auto &method : methods)
+            errorPages.insert(method, control);
+    };
+    registerPage(m_userTable, {"EnumUser", "GetUser", "CreateUser", "SetUser", "DeleteUser"});
+    registerPage(m_groupTable, {"EnumGroup", "GetGroup", "CreateGroup", "SetGroup", "DeleteGroup"});
+    registerPage(m_sessionTable, {"EnumSession", "GetSessionStatus", "DeleteSession"});
+    registerPage(m_macTable, {"EnumMacTable", "DeleteMacTable"});
+    registerPage(m_ipTable, {"EnumIpTable", "DeleteIpTable"});
+    registerPage(m_caTable, {"GetHubRadius", "SetHubRadius", "EnumCa", "AddCa", "DeleteCa"});
+    registerPage(m_saveHubLogBtn, {"GetHubLog", "SetHubLog"});
+    registerPage(m_snatStateLabel, {"GetSecureNATOption", "SetSecureNATOption", "GetSecureNatStatus",
+                                    "EnableSecureNat", "DisableSecureNat"});
+    registerPage(m_saveHubPropsBtn, {"GetHub", "SetHub", "GetHubExtOptions", "SetHubExtOptions",
+                                     "GetHubAdminOptions", "SetHubAdminOptions", "GetHubMsg", "SetHubMsg"});
+    registerPage(m_acTable, {"GetAcList", "SetAcList"});
+    registerPage(m_accessTable, {"EnumAccess", "SetAccessList"});
+    registerPage(m_linkTable, {"EnumLink", "GetLink", "CreateLink", "SetLink", "DeleteLink",
+                               "SetLinkOnline", "SetLinkOffline", "GetLinkStatus"});
+    connect(m_client, &SoftEtherRpcClient::rpcError, this, [this, errorPages](const RpcFailure &failure) {
         if (failure.profileId != m_profile.id || failure.hub != m_hubName)
             return;
-        m_statusLabel->setText(rpcFailureSummary(failure));
+        // GetHubStatus is the first step of fetchSecureNatStatus().
+        m_statusLabel->loaded(failure.method == "GetHubStatus" ? "GetSecureNatStatus" : failure.method, false);
+        if (failure.method == "GetHubStatus" || errorPages.contains(failure.method))
+            m_statusLabel->showMessage(rpcFailureSummary(failure), errorPages.value(failure.method));
         if (failure.method == "GetHubStatus" || failure.method == "GetSecureNatStatus")
         {
             m_snatStateLabel->setText(tr("Status unknown. Refresh to try again."));
@@ -1705,14 +1764,22 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
         }
     });
     updateButtonStates();
-    refreshAll();
+    auto loadHub = [this, refreshBtn, snatTab](bool manual) {
+        snatTab->setEnabled(true);
+        m_statusLabel->beginLoad({"EnumUser", "EnumGroup", "EnumSession", "GetHubRadius", "EnumCa",
+                                  "GetSecureNATOption", "GetSecureNatStatus", "GetHub", "GetAcList",
+                                  "EnumAccess", "EnumLink", "GetHubLog", "EnumMacTable", "EnumIpTable"},
+                                 manual, refreshBtn);
+        refreshAll();
+    };
+    connect(refreshBtn, &QPushButton::clicked, this, [loadHub] { loadHub(true); });
+    loadHub(false);
 }
 
 // --- Common State & Refresh Slots ---
 
 void HubManageDialog::refreshAll()
 {
-    m_statusLabel->setText(tr("Refreshing..."));
     m_client->fetchEnumUser(m_profile, m_hubName);
     m_client->fetchEnumGroup(m_profile, m_hubName);
     m_client->fetchEnumSession(m_profile, m_hubName);
@@ -1804,7 +1871,7 @@ void HubManageDialog::onEditUser()
     if (row < 0 || row >= m_users.size())
         return;
 
-    m_statusLabel->setText(tr("Loading user details..."));
+    m_statusLabel->showProgress(tr("Loading user details..."));
     m_client->fetchUser(m_profile, m_hubName, m_users[row].name);
 }
 
@@ -2210,7 +2277,7 @@ void HubManageDialog::onEditGroup()
     if (row < 0 || row >= m_groups.size())
         return;
 
-    m_statusLabel->setText(tr("Loading group details..."));
+    m_statusLabel->showProgress(tr("Loading group details..."));
     m_client->fetchGroup(m_profile, m_hubName, m_groups[row].name);
 }
 
@@ -2353,9 +2420,17 @@ void HubManageDialog::onSaveRadius()
     if (m_useRadiusCheck->isChecked())
     {
         cfg.radiusServerName = m_radiusHostEdit->text().trimmed();
-        if (cfg.radiusServerName.isEmpty())
+        // SoftEther's ParseToken also accepts spaces and tabs between hosts.
+        if (!cfg.radiusServerName.contains(QRegularExpression(QStringLiteral("[^,;\\s]"))))
         {
             QMessageBox::warning(this, tr("Input Error"), tr("Please enter a RADIUS server host name or IP."));
+            return;
+        }
+        // SoftEther 4.44 stores the entire list in RadiusServerName[MAX_HOST_NAME_LEN + 1].
+        if (cfg.radiusServerName.toUtf8().size() > 255)
+        {
+            QMessageBox::warning(this, tr("Input Error"),
+                                 tr("The RADIUS host list must fit in 255 bytes, including separators."));
             return;
         }
         cfg.radiusPort = static_cast<quint32>(m_radiusPortSpin->value());
@@ -2370,7 +2445,7 @@ void HubManageDialog::onSaveRadius()
         cfg.radiusRetryInterval = 500;
     }
 
-    m_statusLabel->setText(tr("Saving RADIUS settings..."));
+    m_statusLabel->showProgress(tr("Saving RADIUS settings..."));
     m_client->saveHubRadius(m_profile, m_hubName, cfg);
 }
 
@@ -2478,7 +2553,7 @@ void HubManageDialog::onSaveSecureNatOption()
     if (opt.applyDhcpPushRoutes)
         opt.dhcpPushRoutes = m_snatDhcpRoutesEdit->text().trimmed();
 
-    m_statusLabel->setText(tr("Saving SecureNAT settings..."));
+    m_statusLabel->showProgress(tr("Saving SecureNAT settings..."));
     m_client->saveSecureNatOption(m_profile, m_hubName, opt);
 }
 
@@ -2512,8 +2587,10 @@ void HubManageDialog::onShowSecureNatTables()
     auto *btnRow = new QHBoxLayout();
     auto *refreshBtn = new QPushButton(tr("Refresh"), dlg);
     auto *closeBtn = new QPushButton(tr("Close"), dlg);
+    auto *status = new DialogStatus(dlg);
+    status->follow(tabs);
+    btnRow->addWidget(status, 1);
     btnRow->addWidget(refreshBtn);
-    btnRow->addStretch();
     btnRow->addWidget(closeBtn);
     layout->addLayout(btnRow);
 
@@ -2535,7 +2612,7 @@ void HubManageDialog::onShowSecureNatTables()
     };
 
     connect(m_client, &SoftEtherRpcClient::enumNatReceived, dlg,
-        [this, natTable, protoName](const QString &profileId, const QString &hubName, const QList<NatTableEntry> &entries)
+        [this, status, natTable, protoName](const QString &profileId, const QString &hubName, const QList<NatTableEntry> &entries)
         {
             if (profileId != m_profile.id || hubName != m_hubName)
                 return;
@@ -2552,10 +2629,11 @@ void HubManageDialog::onShowSecureNatTables()
                 natTable->setItem(r, 6, new QTableWidgetItem(e.lastCommTime));
             }
             natTable->resizeColumnsToContents();
+            status->loaded("EnumNat");
         });
 
     connect(m_client, &SoftEtherRpcClient::enumDhcpReceived, dlg,
-        [this, dhcpTable](const QString &profileId, const QString &hubName, const QList<DhcpLeaseEntry> &entries)
+        [this, status, dhcpTable](const QString &profileId, const QString &hubName, const QList<DhcpLeaseEntry> &entries)
         {
             if (profileId != m_profile.id || hubName != m_hubName)
                 return;
@@ -2570,17 +2648,27 @@ void HubManageDialog::onShowSecureNatTables()
                 dhcpTable->setItem(r, 4, new QTableWidgetItem(e.expireTime));
             }
             dhcpTable->resizeColumnsToContents();
+            status->loaded("EnumDhcp");
         });
 
-    auto fetchBoth = [this]()
+    connect(m_client, &SoftEtherRpcClient::rpcError, dlg,
+        [this, status, natTable, dhcpTable](const RpcFailure &failure) {
+            if (failure.profileId != m_profile.id || failure.hub != m_hubName ||
+                (failure.method != "EnumNat" && failure.method != "EnumDhcp"))
+                return;
+            status->loaded(failure.method, false);
+            status->showMessage(rpcFailureSummary(failure), failure.method == "EnumNat" ? natTable : dhcpTable);
+        });
+    auto fetchBoth = [this, status, refreshBtn](bool manual)
     {
+        status->beginLoad({"EnumNat", "EnumDhcp"}, manual, refreshBtn);
         m_client->fetchEnumNat(m_profile, m_hubName);
         m_client->fetchEnumDhcp(m_profile, m_hubName);
     };
-    connect(refreshBtn, &QPushButton::clicked, dlg, fetchBoth);
+    connect(refreshBtn, &QPushButton::clicked, dlg, [fetchBoth] { fetchBoth(true); });
     connect(closeBtn, &QPushButton::clicked, dlg, &QDialog::accept);
 
-    fetchBoth();
+    fetchBoth(false);
     dlg->exec();
 }
 
@@ -2610,7 +2698,7 @@ void HubManageDialog::onSaveHubProperties()
         props.adminPasswordPlainText.clear();
     }
 
-    m_statusLabel->setText(tr("Saving Virtual HUB properties..."));
+    m_statusLabel->showProgress(tr("Saving Virtual HUB properties..."));
     m_client->saveHub(m_profile, props);
 }
 
@@ -2707,7 +2795,7 @@ void HubManageDialog::onMoveAcItemDown()
 
 void HubManageDialog::onSaveAcList()
 {
-    m_statusLabel->setText(tr("Saving Source IP access control list..."));
+    m_statusLabel->showProgress(tr("Saving Source IP access control list..."));
     m_client->saveAcList(m_profile, m_hubName, m_acList);
 }
 
@@ -2939,7 +3027,7 @@ void HubManageDialog::onMoveAccessItemDown()
 
 void HubManageDialog::onSaveAccessList()
 {
-    m_statusLabel->setText(tr("Saving packet filter access list..."));
+    m_statusLabel->showProgress(tr("Saving packet filter access list..."));
     m_client->saveAccessList(m_profile, m_hubName, m_accessList);
 }
 
@@ -3191,7 +3279,7 @@ void HubManageDialog::onEditLink()
     if (row < 0 || row >= m_links.size())
         return;
 
-    m_statusLabel->setText(tr("Loading cascade connection settings..."));
+    m_statusLabel->showProgress(tr("Loading cascade connection settings..."));
     m_client->fetchLink(m_profile, m_hubName, m_links[row].accountName);
 }
 
@@ -3574,19 +3662,19 @@ void HubManageDialog::onEditHubAdminOptions()
 
 // A failed load must leave saving disabled. A failed write keeps edits for retry.
 void HubManageDialog::watchEditorErrors(QDialog *dialog, const QString &operation,
-                                         QLabel *status, const QList<QWidget *> &controls)
+                                         DialogStatus *status, const QList<QWidget *> &controls)
 {
     connect(m_client, &SoftEtherRpcClient::rpcError, dialog,
         [this, operation, status, controls](const RpcFailure &failure) {
             if (failure.profileId != m_profile.id || failure.hub != m_hubName)
                 return;
             if (failure.method == "Get" + operation)
-                status->setText(tr("Load failed. Close and reopen to retry."));
+                status->showMessage(tr("Load failed. Close and reopen to retry."));
             else if (failure.method == "Set" + operation)
             {
                 for (auto *control : controls)
                     control->setEnabled(true);
-                status->setText(tr("Save failed. Your changes are still here."));
+                status->showMessage(tr("Save failed. Your changes are still here."));
             }
         });
 }
@@ -3629,7 +3717,8 @@ void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
     layout->addWidget(table, 1);
 
     auto *bottomRow = new QHBoxLayout();
-    auto *statusLbl = new QLabel(tr("Loading options..."), dlg);
+    auto *statusLbl = new DialogStatus(dlg);
+    statusLbl->showProgress(tr("Loading options..."));
     bottomRow->addWidget(statusLbl, 1);
 
     auto *saveBtn = new QPushButton(tr("Save"), dlg);
@@ -3703,7 +3792,7 @@ void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
         *itemsPtr = items;
         populateTable();
         saveBtn->setEnabled(true);
-        statusLbl->setText(tr("Loaded %1 option(s).").arg(items.size()));
+        statusLbl->clear();
     };
 
     if (isAdminOptions)
@@ -3714,7 +3803,7 @@ void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
             {
                 if (profileId != m_profile.id || hub != m_hubName)
                     return;
-                m_statusLabel->setText(tr("Virtual HUB Admin Options saved."));
+                m_statusLabel->showMessage(tr("Virtual HUB Admin Options saved."), m_saveHubPropsBtn);
                 dlg->accept();
             });
     }
@@ -3726,7 +3815,7 @@ void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
             {
                 if (profileId != m_profile.id || hub != m_hubName)
                     return;
-                m_statusLabel->setText(tr("Virtual HUB Extended Options saved."));
+                m_statusLabel->showMessage(tr("Virtual HUB Extended Options saved."), m_saveHubPropsBtn);
                 dlg->accept();
             });
     }
@@ -3757,7 +3846,7 @@ void HubManageDialog::openHubOptionsDialog(bool isAdminOptions)
 
             saveBtn->setEnabled(false);
             table->setEnabled(false);
-            statusLbl->setText(tr("Saving options..."));
+            statusLbl->showProgress(tr("Saving options..."));
             if (isAdminOptions)
                 m_client->saveHubAdminOptions(m_profile, m_hubName, updated);
             else
@@ -3799,7 +3888,8 @@ void HubManageDialog::onEditHubMsg()
     layout->addWidget(msgEdit, 1);
 
     auto *bottomRow = new QHBoxLayout();
-    auto *statusLbl = new QLabel(tr("Loading message..."), dlg);
+    auto *statusLbl = new DialogStatus(dlg);
+    statusLbl->showProgress(tr("Loading message..."));
     bottomRow->addWidget(statusLbl, 1);
 
     auto *clearBtn = new QPushButton(tr("Clear"), dlg);
@@ -3826,8 +3916,7 @@ void HubManageDialog::onEditHubMsg()
             msgEdit->setEnabled(true);
             clearBtn->setEnabled(true);
             saveBtn->setEnabled(true);
-            statusLbl->setText(message.isEmpty() ? tr("No login message configured.")
-                                                 : tr("Loaded (%1 characters).").arg(message.size()));
+            statusLbl->clear();
         });
 
     connect(m_client, &SoftEtherRpcClient::hubMsgSaved, dlg,
@@ -3836,7 +3925,7 @@ void HubManageDialog::onEditHubMsg()
             if (profileId != m_profile.id || hub != m_hubName)
                 return;
 
-            m_statusLabel->setText(tr("Virtual HUB login message saved."));
+            m_statusLabel->showMessage(tr("Virtual HUB login message saved."), m_saveHubPropsBtn);
             dlg->accept();
         });
 
@@ -3848,7 +3937,7 @@ void HubManageDialog::onEditHubMsg()
             msgEdit->setEnabled(false);
             clearBtn->setEnabled(false);
             saveBtn->setEnabled(false);
-            statusLbl->setText(tr("Saving message..."));
+            statusLbl->showProgress(tr("Saving message..."));
             m_client->saveHubMsg(m_profile, m_hubName, msgEdit->toPlainText());
         });
 

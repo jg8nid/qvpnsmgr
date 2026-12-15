@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "CrlDialog.h"
+#include "DialogStatus.h"
 
 #include <QCryptographicHash>
 #include <QDialogButtonBox>
@@ -55,7 +56,7 @@ CrlDialog::CrlDialog(SoftEtherRpcClient *client, const ServerProfile &profile,
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     layout->addWidget(m_table);
-    m_status = new QLabel;
+    m_status = new DialogStatus(this);
     layout->addWidget(m_status);
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);
     m_add = buttons->addButton(tr("Add..."), QDialogButtonBox::ActionRole);
@@ -64,7 +65,7 @@ CrlDialog::CrlDialog(SoftEtherRpcClient *client, const ServerProfile &profile,
     m_refresh = buttons->addButton(tr("Refresh"), QDialogButtonBox::ActionRole);
     layout->addWidget(buttons);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-    connect(m_refresh, &QPushButton::clicked, this, &CrlDialog::reload);
+    connect(m_refresh, &QPushButton::clicked, this, [this] { reload(true); });
     connect(m_table, &QTableWidget::itemSelectionChanged, this, &CrlDialog::updateButtons);
     connect(m_table, &QTableWidget::cellDoubleClicked, m_edit, &QPushButton::click);
     connect(m_add, &QPushButton::clicked, this, [this] { editEntry(std::nullopt, {}); });
@@ -102,6 +103,7 @@ CrlDialog::CrlDialog(SoftEtherRpcClient *client, const ServerProfile &profile,
                 m_table->setItem(row, 0, item);
             }
             setPending({});
+            m_status->loaded("EnumCrl");
         });
     connect(client, &SoftEtherRpcClient::crlReceived, this,
         [this](const QString &id, const QString &hubName, quint32 key, const CrlEntry &entry) {
@@ -114,7 +116,10 @@ CrlDialog::CrlDialog(SoftEtherRpcClient *client, const ServerProfile &profile,
         [this](const QString &id, const QString &hubName) {
             // SetCrl replaces the server object, so its key may change.
             if (id == m_profile.id && hubName == m_hub)
+            {
                 reload();
+                m_status->showMessage(tr("Revocation rules updated."));
+            }
         });
     connect(client, &SoftEtherRpcClient::rpcError, this,
         [this](const RpcFailure &failure)
@@ -122,14 +127,16 @@ CrlDialog::CrlDialog(SoftEtherRpcClient *client, const ServerProfile &profile,
             if (failure.profileId == m_profile.id && failure.hub == m_hub && failure.method == m_pending)
             {
                 setPending({});
-                m_status->setText(tr("Request failed. Refresh the list and try again."));
+                m_status->loaded(failure.method, false);
+                m_status->showMessage(tr("Request failed. Refresh the list and try again."));
             }
         });
     reload();
 }
 
-void CrlDialog::reload()
+void CrlDialog::reload(bool manual)
 {
+    m_status->beginLoad({"EnumCrl"}, manual);
     setPending("EnumCrl");
     m_table->setRowCount(0);
     m_client->fetchCrlList(m_profile, m_hub);
@@ -138,7 +145,10 @@ void CrlDialog::reload()
 void CrlDialog::setPending(const QString &method)
 {
     m_pending = method;
-    m_status->setText(method.isEmpty() ? tr("Rules: %1").arg(m_table->rowCount()) : tr("Working..."));
+    if (method.isEmpty())
+        m_status->finishProgress(tr("Working..."));
+    else if (method != "EnumCrl")
+        m_status->showProgress(tr("Working..."));
     updateButtons();
 }
 

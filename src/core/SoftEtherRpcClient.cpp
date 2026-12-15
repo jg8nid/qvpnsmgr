@@ -244,7 +244,7 @@ bool SoftEtherRpcClient::handleExpectedError(const RpcFailure &failure, const QS
     if (method == "GetDDnsClientStatus")
         emit ddnsNotSupported(id);
     else if (method == "GetSecureNATOption" || method == "GetSecureNatStatus")
-        emit secureNatNotSupported(id, failure.hub);
+        emit secureNatNotSupported(id, failure.hub, method);
     else if (method == "EnumCa")
         emit hubCaNotSupported(id, failure.hub);
     else if (method == "GetAzureStatus" || method == "SetAzureStatus")

@@ -87,7 +87,7 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), m_client(new SoftEtherRpcClient(this))
 {
     setWindowTitle(tr("qvpnsmgr - SoftEther VPN Server Manager"));
-    resize(1060, 640);
+    resize(1240, 640);
 
     // Populate the language menu from the available Qt translation catalogs.
     auto *langMenu = new QMenu(tr("&Language"), this);
@@ -215,6 +215,9 @@ MainWindow::MainWindow(QWidget *parent)
     leftLayout->addWidget(new QLabel(QString("<b>%1</b>").arg(tr("Connection Settings"))));
 
     m_profileList = new QListWidget();
+    m_profileList->setMinimumWidth(170);
+    m_profileList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_profileList->setTextElideMode(Qt::ElideRight);
     m_profileList->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_profileList, &QListWidget::currentRowChanged,
         this, &MainWindow::onProfileSelectionChanged);
@@ -300,7 +303,9 @@ MainWindow::MainWindow(QWidget *parent)
 
     // Virtual HUB header and action buttons
     auto *hubHeaderLayout = new QHBoxLayout();
-    hubHeaderLayout->addWidget(new QLabel(QString("<b>%1</b>").arg(tr("Virtual HUBs (EnumHub)"))));
+    auto *hubTitle = new QLabel(QString("<b>%1</b>").arg(tr("Virtual HUBs (EnumHub)")));
+    hubTitle->setWordWrap(true);
+    hubHeaderLayout->addWidget(hubTitle);
     hubHeaderLayout->addStretch();
 
     m_manageHubBtn = new QPushButton(tr("Manage Virtual HUB..."));
@@ -336,8 +341,11 @@ MainWindow::MainWindow(QWidget *parent)
 
     splitter->addWidget(leftWidget);
     splitter->addWidget(rightWidget);
-    splitter->setStretchFactor(0, 1);
-    splitter->setStretchFactor(1, 3);
+    // Keep the profile pane at the user's chosen width when resizing the window.
+    splitter->setCollapsible(0, false);
+    splitter->setStretchFactor(0, 0);
+    splitter->setStretchFactor(1, 1);
+    splitter->setSizes({280, width() - 280});
     setCentralWidget(splitter);
 
     // Confirm unverified first connections and changes to any saved certificate.
@@ -619,6 +627,7 @@ void MainWindow::reloadProfileList()
                                  ? tr("%1 (%2:%3) [Connected]").arg(p.name, p.host).arg(p.port)
                                  : QString("%1 (%2:%3)").arg(p.name, p.host).arg(p.port);
         auto *item = new QListWidgetItem(isConnected ? onlineIcon : offlineIcon, text);
+        item->setToolTip(text.toHtmlEscaped().prepend("<qt>").append("</qt>"));
         QFont f = item->font();
         f.setBold(isConnected);
         item->setFont(f);

@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "DialogStatus.h"
 #include "core/ServerProfile.h"
 #include "core/SoftEtherRpcClient.h"
 
@@ -66,5 +67,5 @@ private:
     QSpinBox *m_syslogPortSpin = nullptr;
     QPushButton *m_saveSyslogBtn = nullptr;
 
-    QLabel *m_statusLabel = nullptr;
+    DialogStatus *m_statusLabel = nullptr;
 };

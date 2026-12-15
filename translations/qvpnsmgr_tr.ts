@@ -184,16 +184,6 @@
         <translation>Syslog iletimi</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="144"/>
-        <source>Loading settings...</source>
-        <translation>Ayarlar yükleniyor…</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="200"/>
-        <source>Loaded cluster and syslog settings.</source>
-        <translation>Küme ve Syslog ayarları yüklendi.</translation>
-    </message>
-    <message>
         <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="211"/>
         <source>Cluster settings applied. Server engine is restarting; refreshing in 2s...</source>
         <translation>Küme ayarları uygulandı. Sunucu yeniden başlatılıyor. 2 saniye sonra yenilenecek…</translation>
@@ -459,11 +449,6 @@ Sunucu yapılandırmayı hemen yeniden yükleyecek.</translation>
     </message>
     <message>
         <location filename="../src/ui/CrlDialog.cpp" line="141"/>
-        <source>Rules: %1</source>
-        <translation>Kural sayısı: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/CrlDialog.cpp" line="141"/>
         <source>Working...</source>
         <translation>İşlem sürüyor…</translation>
     </message>
@@ -556,6 +541,11 @@ Sunucu yapılandırmayı hemen yeniden yükleyecek.</translation>
         <location filename="../src/ui/CrlDialog.cpp" line="236"/>
         <source>Specify at least one revocation criterion.</source>
         <translation>En az bir iptal ölçütü belirtin.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="121"/>
+        <source>Revocation rules updated.</source>
+        <translation>İptal kuralları güncellendi.</translation>
     </message>
 </context>
 <context>
@@ -766,9 +756,14 @@ Sunucu yapılandırmayı hemen yeniden yükleyecek.</translation>
         <translation>RADIUS ile kimlik doğrulayan kullanıcılar için harici RADIUS sunucusu kullan</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="721"/>
-        <source>e.g. 192.168.1.10 or radius.example.com</source>
-        <translation>Örn. 192.168.1.10 veya radius.example.com</translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="724"/>
+        <source>Separate multiple hosts with commas (,) or semicolons (;). All servers share the UDP port, secret and retry interval.</source>
+        <translation>Birden fazla sunucuyu virgül (,) veya noktalı virgül (;) ile ayırın. UDP bağlantı noktası, paylaşılan gizli anahtar ve yeniden deneme aralığı tüm sunucular için ortaktır.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2433"/>
+        <source>The RADIUS host list must fit in 255 bytes, including separators.</source>
+        <translation>RADIUS sunucu listesi ayırıcılar dahil 255 baytı aşamaz.</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="727"/>
@@ -1417,12 +1412,6 @@ Sunucu yapılandırmayı hemen yeniden yükleyecek.</translation>
         <translation>Kapat</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1243"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1265"/>
-        <source>Loaded %1 user(s) and %2 group(s).</source>
-        <translation>%1 kullanıcı ve %2 grup yüklendi.</translation>
-    </message>
-    <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1335"/>
         <source>RADIUS settings saved.</source>
         <translation>RADIUS ayarları kaydedildi.</translation>
@@ -1507,11 +1496,6 @@ Sunucu yapılandırmayı hemen yeniden yükleyecek.</translation>
         <location filename="../src/ui/HubManageDialog.cpp" line="1698"/>
         <source>Status unknown. Refresh to try again.</source>
         <translation>Durum bilinmiyor. Yeniden denemek için yenileyin.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1711"/>
-        <source>Refreshing...</source>
-        <translation>Yenileniyor…</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1803"/>
@@ -2856,11 +2840,6 @@ Uyarı: Bu sanal HUB, etkin bir DHCP sunucusu bulunan fiziksel bir yerel ağa k�
         <translation>İptal</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3705"/>
-        <source>Loaded %1 option(s).</source>
-        <translation>%1 seçenek yüklendi.</translation>
-    </message>
-    <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="3716"/>
         <source>Virtual HUB Admin Options saved.</source>
         <translation>Sanal HUB yönetim seçenekleri kaydedildi.</translation>
@@ -2911,16 +2890,6 @@ Uyarı: Bu sanal HUB, etkin bir DHCP sunucusu bulunan fiziksel bir yerel ağa k�
         <translation>Temizle</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3828"/>
-        <source>No login message configured.</source>
-        <translation>Giriş iletisi yapılandırılmamış.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3829"/>
-        <source>Loaded (%1 characters).</source>
-        <translation>Yüklendi (%1 karakter).</translation>
-    </message>
-    <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="3838"/>
         <source>Virtual HUB login message saved.</source>
         <translation>Sanal HUB giriş iletisi kaydedildi.</translation>
@@ -2929,6 +2898,21 @@ Uyarı: Bu sanal HUB, etkin bir DHCP sunucusu bulunan fiziksel bir yerel ağa k�
         <location filename="../src/ui/HubManageDialog.cpp" line="3850"/>
         <source>Saving message...</source>
         <translation>İleti kaydediliyor…</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="792"/>
+        <source>CA management is unavailable on this server.</source>
+        <translation>Bu sunucuda sertifika yetkilisi yönetimi kullanılamıyor.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1309"/>
+        <source>Session %1 disconnected.</source>
+        <translation>%1 oturumunun bağlantısı kesildi.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1441"/>
+        <source>SecureNAT is unavailable on this server.</source>
+        <translation>Bu sunucuda SecureNAT kullanılamıyor.</translation>
     </message>
 </context>
 <context>
@@ -3107,11 +3091,6 @@ Uyarı: Bu sanal HUB, etkin bir DHCP sunucusu bulunan fiziksel bir yerel ağa k�
         <translation>Hayır</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="203"/>
-        <source>Loaded %1 L3 switch(es).</source>
-        <translation>%1 L3 anahtarı yüklendi.</translation>
-    </message>
-    <message>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="341"/>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="389"/>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="419"/>
@@ -3247,16 +3226,6 @@ Uyarı: Bu sanal HUB, etkin bir DHCP sunucusu bulunan fiziksel bir yerel ağa k�
         <translation>Hata / Etkin değil</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="127"/>
-        <source>Loaded %1 local bridge(s).</source>
-        <translation>%1 yerel köprü yüklendi.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="168"/>
-        <source>Refreshing...</source>
-        <translation>Yenileniyor…</translation>
-    </message>
-    <message>
         <location filename="../src/ui/LocalBridgeDialog.cpp" line="199"/>
         <source>Input Error</source>
         <translation>Giriş hatası</translation>
@@ -3333,21 +3302,6 @@ Uyarı: Bu sanal HUB, etkin bir DHCP sunucusu bulunan fiziksel bir yerel ağa k�
         <location filename="../src/ui/LogViewerDialog.cpp" line="58"/>
         <source>Close</source>
         <translation>Kapat</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="70"/>
-        <source>Ready</source>
-        <translation>Hazır</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="104"/>
-        <source>Found %1 log file(s).</source>
-        <translation>%1 günlük dosyası bulundu.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="128"/>
-        <source>Fetching log file list...</source>
-        <translation>Günlük dosyası listesi alınıyor…</translation>
     </message>
     <message>
         <location filename="../src/ui/LogViewerDialog.cpp" line="151"/>
@@ -4510,12 +4464,6 @@ Bu makinede bir web sunucusu (ör. Apache/Nginx) 443 numaralı portu kullanıyor
         <translation>Kapat</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="281"/>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="342"/>
-        <source>Protocol settings loaded.</source>
-        <translation>Protokol ayarları yüklendi.</translation>
-    </message>
-    <message>
         <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="290"/>
         <source>OpenVPN / MS-SSTP settings saved.</source>
         <translation>OpenVPN / MS-SSTP ayarları kaydedildi.</translation>
@@ -5128,19 +5076,9 @@ Silmek istediğinizden emin misiniz?</translation>
         <translation>(Yok)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="263"/>
-        <source>Certificate and DDNS information loaded.</source>
-        <translation>Sertifika ve DDNS bilgileri yüklendi.</translation>
-    </message>
-    <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="283"/>
         <source>&lt;i&gt;Disabled on server&lt;/i&gt;</source>
         <translation>&lt;i&gt;Sunucuda devre dışı&lt;/i&gt;</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="291"/>
-        <source>Certificate loaded (DDNS client is disabled on this server).</source>
-        <translation>Sertifika yüklendi (bu sunucuda DDNS istemcisi devre dışı).</translation>
     </message>
     <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="309"/>
@@ -5171,11 +5109,6 @@ Silmek istediğinizden emin misiniz?</translation>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="335"/>
         <source>Unavailable. Check that the server is standalone and Dynamic DNS is enabled.</source>
         <translation>Kullanılamıyor. Sunucunun bağımsız ve dinamik DNS’in etkin olduğundan emin olun.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="337"/>
-        <source>VPN Azure is unavailable with this server configuration.</source>
-        <translation>Bu sunucu yapılandırmasında VPN Azure kullanılamıyor.</translation>
     </message>
     <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="357"/>
@@ -6835,6 +6768,24 @@ Alınan: %5 B · Gönderilen: %6 B</translation>
         <location filename="../src/ui/ProfileDialog.cpp" line="87"/>
         <source>Copy</source>
         <translation>Kopyala</translation>
+    </message>
+</context>
+<context>
+    <name>DialogStatus</name>
+    <message>
+        <location filename="../src/ui/DialogStatus.h" line="65"/>
+        <source>Refreshing...</source>
+        <translation>Yenileniyor...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DialogStatus.h" line="66"/>
+        <source>Loading...</source>
+        <translation>Yükleniyor...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DialogStatus.h" line="85"/>
+        <source>Refresh complete.</source>
+        <translation>Yenileme tamamlandı.</translation>
     </message>
 </context>
 </TS>

@@ -184,16 +184,6 @@
         <translation>Syslog-Weiterleitung</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="144"/>
-        <source>Loading settings...</source>
-        <translation>Einstellungen werden geladen …</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="200"/>
-        <source>Loaded cluster and syslog settings.</source>
-        <translation>Cluster- und Syslog-Einstellungen geladen.</translation>
-    </message>
-    <message>
         <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="211"/>
         <source>Cluster settings applied. Server engine is restarting; refreshing in 2s...</source>
         <translation>Clustereinstellungen übernommen. Der Server startet neu. Aktualisierung in 2 Sekunden …</translation>
@@ -459,11 +449,6 @@ Der Server lädt die Konfiguration sofort neu.</translation>
     </message>
     <message>
         <location filename="../src/ui/CrlDialog.cpp" line="141"/>
-        <source>Rules: %1</source>
-        <translation>Regeln: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/CrlDialog.cpp" line="141"/>
         <source>Working...</source>
         <translation>In Bearbeitung …</translation>
     </message>
@@ -556,6 +541,11 @@ Der Server lädt die Konfiguration sofort neu.</translation>
         <location filename="../src/ui/CrlDialog.cpp" line="236"/>
         <source>Specify at least one revocation criterion.</source>
         <translation>Geben Sie mindestens ein Sperrkriterium an.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="121"/>
+        <source>Revocation rules updated.</source>
+        <translation>Sperrregeln aktualisiert.</translation>
     </message>
 </context>
 <context>
@@ -766,9 +756,14 @@ Der Server lädt die Konfiguration sofort neu.</translation>
         <translation>Externen RADIUS-Server für Benutzer mit RADIUS-Authentifizierung verwenden</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="721"/>
-        <source>e.g. 192.168.1.10 or radius.example.com</source>
-        <translation>z. B. 192.168.1.10 oder radius.example.com</translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="724"/>
+        <source>Separate multiple hosts with commas (,) or semicolons (;). All servers share the UDP port, secret and retry interval.</source>
+        <translation>Trennen Sie mehrere Hosts durch Kommas (,) oder Semikolons (;). UDP-Port, gemeinsames Geheimnis und Wiederholungsintervall gelten für alle Server.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2433"/>
+        <source>The RADIUS host list must fit in 255 bytes, including separators.</source>
+        <translation>Die Liste der RADIUS-Hosts darf einschließlich der Trennzeichen höchstens 255 Byte lang sein.</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="727"/>
@@ -1417,12 +1412,6 @@ Der Server lädt die Konfiguration sofort neu.</translation>
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1243"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1265"/>
-        <source>Loaded %1 user(s) and %2 group(s).</source>
-        <translation>%1 Benutzer und %2 Gruppen geladen.</translation>
-    </message>
-    <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1335"/>
         <source>RADIUS settings saved.</source>
         <translation>RADIUS-Einstellungen gespeichert.</translation>
@@ -1507,11 +1496,6 @@ Der Server lädt die Konfiguration sofort neu.</translation>
         <location filename="../src/ui/HubManageDialog.cpp" line="1698"/>
         <source>Status unknown. Refresh to try again.</source>
         <translation>Status unbekannt. Aktualisieren Sie die Ansicht, um es erneut zu versuchen.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1711"/>
-        <source>Refreshing...</source>
-        <translation>Aktualisierung läuft …</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1803"/>
@@ -2856,11 +2840,6 @@ Warnung: Aktivieren Sie SecureNAT nicht, wenn dieser HUB bereits mit einem physi
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3705"/>
-        <source>Loaded %1 option(s).</source>
-        <translation>Geladene Optionen: %1</translation>
-    </message>
-    <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="3716"/>
         <source>Virtual HUB Admin Options saved.</source>
         <translation>Verwaltungsoptionen für den virtuellen HUB gespeichert.</translation>
@@ -2911,16 +2890,6 @@ Warnung: Aktivieren Sie SecureNAT nicht, wenn dieser HUB bereits mit einem physi
         <translation>Leeren</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3828"/>
-        <source>No login message configured.</source>
-        <translation>Keine Anmeldenachricht eingerichtet.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3829"/>
-        <source>Loaded (%1 characters).</source>
-        <translation>Geladen (%1 Zeichen).</translation>
-    </message>
-    <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="3838"/>
         <source>Virtual HUB login message saved.</source>
         <translation>Anmeldenachricht des virtuellen HUBs gespeichert.</translation>
@@ -2929,6 +2898,21 @@ Warnung: Aktivieren Sie SecureNAT nicht, wenn dieser HUB bereits mit einem physi
         <location filename="../src/ui/HubManageDialog.cpp" line="3850"/>
         <source>Saving message...</source>
         <translation>Nachricht wird gespeichert …</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="792"/>
+        <source>CA management is unavailable on this server.</source>
+        <translation>Die Verwaltung von Zertifizierungsstellen ist auf diesem Server nicht verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1309"/>
+        <source>Session %1 disconnected.</source>
+        <translation>Sitzung %1 getrennt.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1441"/>
+        <source>SecureNAT is unavailable on this server.</source>
+        <translation>SecureNAT ist auf diesem Server nicht verfügbar.</translation>
     </message>
 </context>
 <context>
@@ -3107,11 +3091,6 @@ Warnung: Aktivieren Sie SecureNAT nicht, wenn dieser HUB bereits mit einem physi
         <translation>Nein</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="203"/>
-        <source>Loaded %1 L3 switch(es).</source>
-        <translation>%1 L3-Switches geladen.</translation>
-    </message>
-    <message>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="341"/>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="389"/>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="419"/>
@@ -3247,16 +3226,6 @@ Warnung: Aktivieren Sie SecureNAT nicht, wenn dieser HUB bereits mit einem physi
         <translation>Fehler / Inaktiv</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="127"/>
-        <source>Loaded %1 local bridge(s).</source>
-        <translation>%1 lokale Bridges geladen.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="168"/>
-        <source>Refreshing...</source>
-        <translation>Aktualisierung läuft …</translation>
-    </message>
-    <message>
         <location filename="../src/ui/LocalBridgeDialog.cpp" line="199"/>
         <source>Input Error</source>
         <translation>Eingabefehler</translation>
@@ -3333,21 +3302,6 @@ Warnung: Aktivieren Sie SecureNAT nicht, wenn dieser HUB bereits mit einem physi
         <location filename="../src/ui/LogViewerDialog.cpp" line="58"/>
         <source>Close</source>
         <translation>Schließen</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="70"/>
-        <source>Ready</source>
-        <translation>Bereit</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="104"/>
-        <source>Found %1 log file(s).</source>
-        <translation>%1 Protokolldateien gefunden.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="128"/>
-        <source>Fetching log file list...</source>
-        <translation>Protokolldateiliste wird abgerufen …</translation>
     </message>
     <message>
         <location filename="../src/ui/LogViewerDialog.cpp" line="151"/>
@@ -4510,12 +4464,6 @@ Deaktivieren oder löschen Sie Port 443, wenn ein Webserver wie Apache oder Ngin
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="281"/>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="342"/>
-        <source>Protocol settings loaded.</source>
-        <translation>Protokolleinstellungen geladen.</translation>
-    </message>
-    <message>
         <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="290"/>
         <source>OpenVPN / MS-SSTP settings saved.</source>
         <translation>OpenVPN- und MS-SSTP-Einstellungen gespeichert.</translation>
@@ -5128,19 +5076,9 @@ Möchten Sie ihn wirklich löschen?</translation>
         <translation>(Keine)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="263"/>
-        <source>Certificate and DDNS information loaded.</source>
-        <translation>Zertifikat und DDNS-Informationen geladen.</translation>
-    </message>
-    <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="283"/>
         <source>&lt;i&gt;Disabled on server&lt;/i&gt;</source>
         <translation>&lt;i&gt;Auf dem Server deaktiviert&lt;/i&gt;</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="291"/>
-        <source>Certificate loaded (DDNS client is disabled on this server).</source>
-        <translation>Zertifikat geladen (DDNS-Client auf diesem Server deaktiviert).</translation>
     </message>
     <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="309"/>
@@ -5171,11 +5109,6 @@ Möchten Sie ihn wirklich löschen?</translation>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="335"/>
         <source>Unavailable. Check that the server is standalone and Dynamic DNS is enabled.</source>
         <translation>Nicht verfügbar. Prüfen Sie, ob der Server als Einzelserver läuft und dynamisches DNS aktiviert ist.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="337"/>
-        <source>VPN Azure is unavailable with this server configuration.</source>
-        <translation>VPN Azure ist mit dieser Serverkonfiguration nicht verfügbar.</translation>
     </message>
     <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="357"/>
@@ -6835,6 +6768,24 @@ Empfangen: %5 B · Gesendet: %6 B</translation>
         <location filename="../src/ui/ProfileDialog.cpp" line="87"/>
         <source>Copy</source>
         <translation>Kopieren</translation>
+    </message>
+</context>
+<context>
+    <name>DialogStatus</name>
+    <message>
+        <location filename="../src/ui/DialogStatus.h" line="65"/>
+        <source>Refreshing...</source>
+        <translation>Wird aktualisiert...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DialogStatus.h" line="66"/>
+        <source>Loading...</source>
+        <translation>Wird geladen...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DialogStatus.h" line="85"/>
+        <source>Refresh complete.</source>
+        <translation>Aktualisierung abgeschlossen.</translation>
     </message>
 </context>
 </TS>

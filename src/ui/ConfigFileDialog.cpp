@@ -67,7 +67,7 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
 
     // --- Footer & Signal Wiring ---
     auto *bottomRow = new QHBoxLayout();
-    m_statusLabel = new QLabel();
+    m_statusLabel = new DialogStatus(this);
     bottomRow->addWidget(m_statusLabel, 1);
     auto *closeBtn = new QPushButton(tr("Close"));
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
@@ -84,6 +84,7 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
 
             m_downloadBtn->setEnabled(true);
 
+            m_statusLabel->finishProgress(tr("Downloading configuration from server..."));
             if (fileData.isEmpty())
             {
                 QMessageBox::warning(this, tr("Error"), tr("Server returned empty configuration data."));
@@ -106,7 +107,7 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
 
             if (savePath.isEmpty())
             {
-                m_statusLabel->setText(tr("Download canceled."));
+                m_statusLabel->showMessage(tr("Download canceled."));
                 return;
             }
 
@@ -115,7 +116,7 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
             {
                 f.write(fileData);
                 f.close();
-                m_statusLabel->setText(tr("Saved configuration file (%1 bytes) to %2")
+                m_statusLabel->showMessage(tr("Saved configuration file (%1 bytes) to %2")
                                            .arg(fileData.size())
                                            .arg(savePath));
             }
@@ -134,7 +135,7 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
             }
 
             m_uploadBtn->setEnabled(true);
-            m_statusLabel->setText(tr("Configuration uploaded. Server is reloading settings..."));
+            m_statusLabel->showMessage(tr("Configuration uploaded. Server is reloading settings..."));
             QMessageBox::information(
                 this,
                 tr("Configuration Uploaded"),
@@ -155,7 +156,7 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
             {
                 m_downloadBtn->setEnabled(true);
                 m_uploadBtn->setEnabled(true);
-                m_statusLabel->setText(tr("Operation failed."));
+                m_statusLabel->showMessage(tr("Operation failed."));
             }
         });
 }
@@ -164,7 +165,7 @@ ConfigFileDialog::ConfigFileDialog(SoftEtherRpcClient *client,
 void ConfigFileDialog::onDownloadConfig()
 {
     m_downloadBtn->setEnabled(false);
-    m_statusLabel->setText(tr("Downloading configuration from server..."));
+    m_statusLabel->showProgress(tr("Downloading configuration from server..."));
     m_client->fetchConfig(m_profile);
 }
 
@@ -216,6 +217,6 @@ void ConfigFileDialog::onUploadConfig()
     }
 
     m_uploadBtn->setEnabled(false);
-    m_statusLabel->setText(tr("Uploading configuration to server..."));
+    m_statusLabel->showProgress(tr("Uploading configuration to server..."));
     m_client->uploadConfig(m_profile, data);
 }

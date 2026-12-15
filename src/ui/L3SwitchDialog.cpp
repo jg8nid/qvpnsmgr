@@ -141,7 +141,9 @@ L3SwitchDialog::L3SwitchDialog(SoftEtherRpcClient *client,
 
     // --- Footer ---
     auto *footerLayout = new QHBoxLayout();
-    m_statusLabel = new QLabel(tr("Loading L3 switches..."), this);
+    m_statusLabel = new DialogStatus(this);
+    m_statusLabel->follow(tabs);
+    m_statusLabel->showProgress(tr("Loading L3 switches..."));
     auto *buttonBox = new QDialogButtonBox(QDialogButtonBox::Close, this);
     connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::accept);
     footerLayout->addWidget(m_statusLabel, 1);
@@ -200,7 +202,7 @@ L3SwitchDialog::L3SwitchDialog(SoftEtherRpcClient *client,
                 m_ifTable->setRowCount(0);
                 m_routeTable->setRowCount(0);
             }
-            m_statusLabel->setText(tr("Loaded %1 L3 switch(es).").arg(list.size()));
+            m_statusLabel->finishProgress(tr("Loading L3 switches..."));
             updateButtonStates();
         });
 
@@ -209,7 +211,7 @@ L3SwitchDialog::L3SwitchDialog(SoftEtherRpcClient *client,
         {
             if (pid != m_profile.id)
                 return;
-            m_statusLabel->setText(msg);
+            m_statusLabel->showMessage(msg);
             refreshSwitches();
         });
 
@@ -235,7 +237,7 @@ L3SwitchDialog::L3SwitchDialog(SoftEtherRpcClient *client,
         {
             if (pid != m_profile.id)
                 return;
-            m_statusLabel->setText(msg);
+            m_statusLabel->showMessage(msg, m_ifTable);
             refreshSwitches();
             if (!swName.isEmpty())
                 m_client->fetchEnumL3If(m_profile, swName);
@@ -264,15 +266,18 @@ L3SwitchDialog::L3SwitchDialog(SoftEtherRpcClient *client,
         {
             if (pid != m_profile.id)
                 return;
-            m_statusLabel->setText(msg);
+            m_statusLabel->showMessage(msg, m_routeTable);
             refreshSwitches();
             if (!swName.isEmpty())
                 m_client->fetchEnumL3Table(m_profile, swName);
         });
 
     watchRpcStatus(m_client, m_profile.id, m_statusLabel,
-        {"EnumL3Switch", "AddL3Switch", "DelL3Switch", "StartL3Switch", "StopL3Switch", "EnumL3If",
-         "AddL3If", "DelL3If", "EnumL3Table", "AddL3Table", "DelL3Table"});
+        {"EnumL3Switch", "AddL3Switch", "DelL3Switch", "StartL3Switch", "StopL3Switch"});
+    watchRpcStatus(m_client, m_profile.id, m_statusLabel,
+        {"EnumL3If", "AddL3If", "DelL3If"}, m_ifTable);
+    watchRpcStatus(m_client, m_profile.id, m_statusLabel,
+        {"EnumL3Table", "AddL3Table", "DelL3Table"}, m_routeTable);
 
     updateButtonStates();
     refreshSwitches();

@@ -184,16 +184,6 @@
         <translation>Syslog 轉發</translation>
     </message>
     <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="144"/>
-        <source>Loading settings...</source>
-        <translation>正在載入設定...</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="200"/>
-        <source>Loaded cluster and syslog settings.</source>
-        <translation>已載入叢集和 Syslog 設定。</translation>
-    </message>
-    <message>
         <location filename="../src/ui/ClusterAndSyslogDialog.cpp" line="211"/>
         <source>Cluster settings applied. Server engine is restarting; refreshing in 2s...</source>
         <translation>已應用叢集設定。伺服器正在重啟，2 秒後重新整理...</translation>
@@ -459,11 +449,6 @@ The server will reload its configuration immediately.</source>
     </message>
     <message>
         <location filename="../src/ui/CrlDialog.cpp" line="141"/>
-        <source>Rules: %1</source>
-        <translation>規則數：%1</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/CrlDialog.cpp" line="141"/>
         <source>Working...</source>
         <translation>正在處理...</translation>
     </message>
@@ -556,6 +541,11 @@ The server will reload its configuration immediately.</source>
         <location filename="../src/ui/CrlDialog.cpp" line="236"/>
         <source>Specify at least one revocation criterion.</source>
         <translation>請指定至少一個吊銷條件。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/CrlDialog.cpp" line="121"/>
+        <source>Revocation rules updated.</source>
+        <translation>已更新撤銷規則。</translation>
     </message>
 </context>
 <context>
@@ -766,9 +756,14 @@ The server will reload its configuration immediately.</source>
         <translation>對使用 RADIUS 身份驗證的使用者使用外部 RADIUS 伺服器</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="721"/>
-        <source>e.g. 192.168.1.10 or radius.example.com</source>
-        <translation>例如 192.168.1.10 或 radius.example.com</translation>
+        <location filename="../src/ui/HubManageDialog.cpp" line="724"/>
+        <source>Separate multiple hosts with commas (,) or semicolons (;). All servers share the UDP port, secret and retry interval.</source>
+        <translation>多個主機名稱或 IP 位址請用半形逗號 (,) 或分號 (;) 分隔。所有伺服器共用 UDP 連接埠、共用密鑰和重試間隔。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="2433"/>
+        <source>The RADIUS host list must fit in 255 bytes, including separators.</source>
+        <translation>RADIUS 伺服器清單（含分隔符號）不得超過 255 位元組。</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="727"/>
@@ -1417,12 +1412,6 @@ The server will reload its configuration immediately.</source>
         <translation>關閉</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1243"/>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1265"/>
-        <source>Loaded %1 user(s) and %2 group(s).</source>
-        <translation>已載入 %1 個使用者和 %2 個組。</translation>
-    </message>
-    <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1335"/>
         <source>RADIUS settings saved.</source>
         <translation>已儲存 RADIUS 設定。</translation>
@@ -1507,11 +1496,6 @@ The server will reload its configuration immediately.</source>
         <location filename="../src/ui/HubManageDialog.cpp" line="1698"/>
         <source>Status unknown. Refresh to try again.</source>
         <translation>狀態未知。請重新整理後重試。</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="1711"/>
-        <source>Refreshing...</source>
-        <translation>正在重新整理...</translation>
     </message>
     <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="1803"/>
@@ -2856,11 +2840,6 @@ Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a phy
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3705"/>
-        <source>Loaded %1 option(s).</source>
-        <translation>已載入 %1 個選項。</translation>
-    </message>
-    <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="3716"/>
         <source>Virtual HUB Admin Options saved.</source>
         <translation>已儲存虛擬 HUB 管理選項。</translation>
@@ -2911,16 +2890,6 @@ Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a phy
         <translation>清空</translation>
     </message>
     <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3828"/>
-        <source>No login message configured.</source>
-        <translation>未設定登入訊息。</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/HubManageDialog.cpp" line="3829"/>
-        <source>Loaded (%1 characters).</source>
-        <translation>已載入（%1 個字元）。</translation>
-    </message>
-    <message>
         <location filename="../src/ui/HubManageDialog.cpp" line="3838"/>
         <source>Virtual HUB login message saved.</source>
         <translation>已儲存虛擬 HUB 登入訊息。</translation>
@@ -2929,6 +2898,21 @@ Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a phy
         <location filename="../src/ui/HubManageDialog.cpp" line="3850"/>
         <source>Saving message...</source>
         <translation>正在儲存訊息...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="792"/>
+        <source>CA management is unavailable on this server.</source>
+        <translation>此伺服器不支援憑證授權單位管理。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1309"/>
+        <source>Session %1 disconnected.</source>
+        <translation>已中斷工作階段 %1 的連線。</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/HubManageDialog.cpp" line="1441"/>
+        <source>SecureNAT is unavailable on this server.</source>
+        <translation>此伺服器不支援 SecureNAT。</translation>
     </message>
 </context>
 <context>
@@ -3107,11 +3091,6 @@ Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a phy
         <translation>否</translation>
     </message>
     <message>
-        <location filename="../src/ui/L3SwitchDialog.cpp" line="203"/>
-        <source>Loaded %1 L3 switch(es).</source>
-        <translation>已載入 %1 臺三層交換機。</translation>
-    </message>
-    <message>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="341"/>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="389"/>
         <location filename="../src/ui/L3SwitchDialog.cpp" line="419"/>
@@ -3247,16 +3226,6 @@ Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a phy
         <translation>錯誤 / 未執行</translation>
     </message>
     <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="127"/>
-        <source>Loaded %1 local bridge(s).</source>
-        <translation>已載入 %1 個本地網橋。</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LocalBridgeDialog.cpp" line="168"/>
-        <source>Refreshing...</source>
-        <translation>正在重新整理...</translation>
-    </message>
-    <message>
         <location filename="../src/ui/LocalBridgeDialog.cpp" line="199"/>
         <source>Input Error</source>
         <translation>輸入錯誤</translation>
@@ -3333,21 +3302,6 @@ Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a phy
         <location filename="../src/ui/LogViewerDialog.cpp" line="58"/>
         <source>Close</source>
         <translation>關閉</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="70"/>
-        <source>Ready</source>
-        <translation>就緒</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="104"/>
-        <source>Found %1 log file(s).</source>
-        <translation>找到 %1 個日誌檔案。</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/LogViewerDialog.cpp" line="128"/>
-        <source>Fetching log file list...</source>
-        <translation>正在獲取日誌檔案列表...</translation>
     </message>
     <message>
         <location filename="../src/ui/LogViewerDialog.cpp" line="151"/>
@@ -4510,12 +4464,6 @@ Disable or delete port 443 if a web server (e.g. Apache/Nginx) uses it on this h
         <translation>關閉</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="281"/>
-        <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="342"/>
-        <source>Protocol settings loaded.</source>
-        <translation>已載入協議設定。</translation>
-    </message>
-    <message>
         <location filename="../src/ui/ProtocolSettingsDialog.cpp" line="290"/>
         <source>OpenVPN / MS-SSTP settings saved.</source>
         <translation>已儲存 OpenVPN / MS-SSTP 設定。</translation>
@@ -5136,19 +5084,9 @@ Are you sure you want to delete it?</source>
         <translation>（無）</translation>
     </message>
     <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="263"/>
-        <source>Certificate and DDNS information loaded.</source>
-        <translation>已載入證書和 DDNS 資訊。</translation>
-    </message>
-    <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="283"/>
         <source>&lt;i&gt;Disabled on server&lt;/i&gt;</source>
         <translation>&lt;i&gt;伺服器已停用此功能&lt;/i&gt;</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="291"/>
-        <source>Certificate loaded (DDNS client is disabled on this server).</source>
-        <translation>已載入證書（此伺服器已停用 DDNS 客戶端）。</translation>
     </message>
     <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="309"/>
@@ -5179,11 +5117,6 @@ Are you sure you want to delete it?</source>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="335"/>
         <source>Unavailable. Check that the server is standalone and Dynamic DNS is enabled.</source>
         <translation>不可用。請檢查伺服器是否以獨立模式執行，並確認已啟用動態 DNS。</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="337"/>
-        <source>VPN Azure is unavailable with this server configuration.</source>
-        <translation>當前伺服器配置無法使用 VPN Azure。</translation>
     </message>
     <message>
         <location filename="../src/ui/ServerCertAndDdnsDialog.cpp" line="357"/>
@@ -6835,6 +6768,24 @@ RX: %5 B | TX: %6 B</source>
     <message>
         <source>Hide password</source>
         <translation>隱藏密碼</translation>
+    </message>
+</context>
+<context>
+    <name>DialogStatus</name>
+    <message>
+        <location filename="../src/ui/DialogStatus.h" line="65"/>
+        <source>Refreshing...</source>
+        <translation>正在重新整理...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DialogStatus.h" line="66"/>
+        <source>Loading...</source>
+        <translation>正在載入...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DialogStatus.h" line="85"/>
+        <source>Refresh complete.</source>
+        <translation>重新整理完成。</translation>
     </message>
 </context>
 </TS>

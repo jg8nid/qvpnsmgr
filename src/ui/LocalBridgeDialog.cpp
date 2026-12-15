@@ -31,7 +31,10 @@ LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
     listHeader->addWidget(new QLabel(QString("<b>%1</b>").arg(tr("Configured Local Bridges"))));
     listHeader->addStretch();
     auto *refreshBtn = new QPushButton(tr("Refresh"));
-    connect(refreshBtn, &QPushButton::clicked, this, &LocalBridgeDialog::refreshAll);
+    connect(refreshBtn, &QPushButton::clicked, this, [this, refreshBtn] {
+        m_statusLabel->beginLoad({"EnumLocalBridge", "EnumEthernet"}, true, refreshBtn);
+        refreshAll();
+    });
     listHeader->addWidget(refreshBtn);
     mainLayout->addLayout(listHeader);
 
@@ -93,7 +96,7 @@ LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
 
     // Bottom status & close
     auto *bottomRow = new QHBoxLayout();
-    m_statusLabel = new QLabel();
+    m_statusLabel = new DialogStatus(this);
     bottomRow->addWidget(m_statusLabel, 1);
     auto *closeBtn = new QPushButton(tr("Close"));
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
@@ -124,7 +127,7 @@ LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
                 m_bridgeTable->setItem(row, 3, new QTableWidgetItem(statusStr));
             }
             updateControlStates();
-            m_statusLabel->setText(tr("Loaded %1 local bridge(s).").arg(bridges.size()));
+            m_statusLabel->loaded("EnumLocalBridge");
         });
 
     connect(m_client, &SoftEtherRpcClient::enumEthernetReceived, this,
@@ -133,6 +136,7 @@ LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id)
                 return;
 
+            m_statusLabel->loaded("EnumEthernet");
             m_nicCombo->clear();
             for (const auto &d : devices)
             {
@@ -150,7 +154,7 @@ LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
             if (profileId != m_profile.id)
                 return;
 
-            m_statusLabel->setText(message);
+            m_statusLabel->showMessage(message);
             m_tapEdit->clear();
             m_client->fetchEnumLocalBridge(m_profile);
         });
@@ -158,6 +162,7 @@ LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
     watchRpcStatus(m_client, m_profile.id, m_statusLabel,
         {"EnumLocalBridge", "EnumEthernet", "AddLocalBridge", "DeleteLocalBridge"});
     updateControlStates();
+    m_statusLabel->beginLoad({"EnumLocalBridge", "EnumEthernet"}, false, refreshBtn);
     refreshAll();
 }
 
@@ -165,7 +170,6 @@ LocalBridgeDialog::LocalBridgeDialog(SoftEtherRpcClient *client,
 
 void LocalBridgeDialog::refreshAll()
 {
-    m_statusLabel->setText(tr("Refreshing..."));
     m_client->fetchEnumLocalBridge(m_profile);
     m_client->fetchEnumEthernet(m_profile);
 }

@@ -67,7 +67,7 @@ LogViewerDialog::LogViewerDialog(SoftEtherRpcClient *client,
     btnLayout->addWidget(closeBtn);
     mainLayout->addLayout(btnLayout);
 
-    m_statusLabel = new QLabel(tr("Ready"), this);
+    m_statusLabel = new DialogStatus(this);
     mainLayout->addWidget(m_statusLabel);
 
     connect(m_refreshBtn, &QPushButton::clicked, this, &LogViewerDialog::onRefreshList);
@@ -102,7 +102,7 @@ LogViewerDialog::LogViewerDialog(SoftEtherRpcClient *client,
             }
             for (int column = 0; column < 3; ++column)
                 m_fileTable->resizeColumnToContents(column);
-            m_statusLabel->setText(tr("Found %1 log file(s).").arg(files.size()));
+            m_statusLabel->loaded("EnumLogFile");
         });
 
     connect(m_client, &SoftEtherRpcClient::logFileChunkReceived,
@@ -119,14 +119,16 @@ LogViewerDialog::LogViewerDialog(SoftEtherRpcClient *client,
         }
         else if (failure.method != "EnumLogFile")
             return;
-        m_statusLabel->setText(rpcFailureSummary(failure));
+        m_statusLabel->loaded(failure.method, false);
+        m_statusLabel->showMessage(rpcFailureSummary(failure));
     });
-    onRefreshList();
+    m_statusLabel->beginLoad({"EnumLogFile"}, false, m_refreshBtn);
+    m_client->fetchEnumLogFile(m_profile);
 }
 
 void LogViewerDialog::onRefreshList()
 {
-    m_statusLabel->setText(tr("Fetching log file list..."));
+    m_statusLabel->beginLoad({"EnumLogFile"}, true, m_refreshBtn);
     m_client->fetchEnumLogFile(m_profile);
 }
 
@@ -149,7 +151,7 @@ void LogViewerDialog::handleLogFileChunk(const QString &profileId, const QString
     {
         m_downloadBuffer.append(data);
         const quint32 nextOffset = offset + static_cast<quint32>(data.size());
-        m_statusLabel->setText(tr("Downloading %1... (%2 / %3 bytes)")
+        m_statusLabel->showProgress(tr("Downloading %1... (%2 / %3 bytes)")
                                    .arg(m_activeFilePath)
                                    .arg(m_downloadBuffer.size())
                                    .arg(m_expectedSize));
@@ -160,7 +162,7 @@ void LogViewerDialog::handleLogFileChunk(const QString &profileId, const QString
         }
     }
 
-    m_statusLabel->setText(tr("Loaded %1 (%2 bytes).").arg(m_activeFilePath).arg(m_downloadBuffer.size()));
+    m_statusLabel->showMessage(tr("Loaded %1 (%2 bytes).").arg(m_activeFilePath).arg(m_downloadBuffer.size()));
     m_logPreview->setPlainText(QString::fromUtf8(m_downloadBuffer));
 
     if (m_saveAfterDownload)
@@ -176,7 +178,7 @@ void LogViewerDialog::handleLogFileChunk(const QString &profileId, const QString
             {
                 out.write(m_downloadBuffer);
                 out.close();
-                m_statusLabel->setText(tr("Saved to %1").arg(savePath));
+                m_statusLabel->showMessage(tr("Saved to %1").arg(savePath));
             }
             else
             {
@@ -199,6 +201,6 @@ void LogViewerDialog::startDownload(bool saveAfterDownload)
     m_downloadBuffer.clear();
     m_saveAfterDownload = saveAfterDownload;
 
-    m_statusLabel->setText(tr("Downloading %1...").arg(m_activeFilePath));
+    m_statusLabel->showProgress(tr("Downloading %1...").arg(m_activeFilePath));
     m_client->readLogFile(m_profile, m_activeServerName, m_activeFilePath, 0);
 }

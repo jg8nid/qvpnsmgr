@@ -131,7 +131,7 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
     if (caps.syslogUnavailable)
     {
         syslogGroup->setEnabled(false);
-        syslogTab->setToolTip(tr("Syslog forwarding is unavailable on this server."));
+        syslogLayout->addWidget(new QLabel(tr("Syslog forwarding is unavailable on this server.")));
     }
     syslogLayout->addWidget(syslogGroup);
     syslogLayout->addStretch();
@@ -141,7 +141,9 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
 
     // --- Footer & Signal Wiring ---
     auto *footerLayout = new QHBoxLayout();
-    m_statusLabel = new QLabel(tr("Loading settings..."), this);
+    m_statusLabel = new DialogStatus(this);
+    m_statusLabel->follow(tabs);
+    m_statusLabel->beginLoad({"GetFarmSetting", "GetSysLog", "ClusterStatus"}, false, m_refreshClusterBtn);
     auto *buttonBox = new QDialogButtonBox(QDialogButtonBox::Close, this);
     connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::accept);
     footerLayout->addWidget(m_statusLabel, 1);
@@ -156,8 +158,10 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
         this, &ClusterAndSyslogDialog::updateClusterControlStates);
     connect(m_saveClusterBtn, &QPushButton::clicked,
         this, &ClusterAndSyslogDialog::onSaveFarmSetting);
-    connect(m_refreshClusterBtn, &QPushButton::clicked,
-        this, &ClusterAndSyslogDialog::onRefreshClusterStatus);
+    connect(m_refreshClusterBtn, &QPushButton::clicked, this, [this] {
+        m_statusLabel->beginLoad({"ClusterStatus"}, true, m_refreshClusterBtn);
+        onRefreshClusterStatus();
+    });
 
     connect(m_syslogTypeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
         this, &ClusterAndSyslogDialog::updateSyslogControlStates);
@@ -197,7 +201,7 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
 
             updateClusterControlStates();
             onRefreshClusterStatus();
-            m_statusLabel->setText(tr("Loaded cluster and syslog settings."));
+            m_statusLabel->loaded("GetFarmSetting");
         });
 
     connect(m_client, &SoftEtherRpcClient::farmSettingSaved, this,
@@ -207,13 +211,12 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
             {
                 return;
             }
-            m_statusLabel->setText(
-                tr("Cluster settings applied. Server engine is restarting; refreshing in 2s..."));
+            m_statusLabel->showMessage(
+                tr("Cluster settings applied. Server engine is restarting; refreshing in 2s..."), m_saveClusterBtn);
             QTimer::singleShot(2000, this,
                 [this]()
                 {
                     m_client->fetchFarmSetting(m_profile);
-                    onRefreshClusterStatus();
                 });
         });
 
@@ -224,6 +227,7 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
             {
                 return;
             }
+            m_statusLabel->loaded("ClusterStatus");
             m_memberTable->setRowCount(members.size());
             for (int i = 0; i < members.size(); ++i)
             {
@@ -244,6 +248,7 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
             {
                 return;
             }
+            m_statusLabel->loaded("ClusterStatus");
             m_memberConnStatusLabel->setText(
                 tr("Member Uplink: %1:%2 | State: %3 | Last Error: %4 | Connected: %5")
                     .arg(st.ipAddress)
@@ -260,6 +265,7 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
             {
                 return;
             }
+            m_statusLabel->loaded("GetSysLog");
             const int idx = m_syslogTypeCombo->findData(static_cast<int>(cfg.saveType));
             if (idx >= 0)
             {
@@ -277,12 +283,18 @@ ClusterAndSyslogDialog::ClusterAndSyslogDialog(SoftEtherRpcClient *client,
             {
                 return;
             }
-            m_statusLabel->setText(tr("Syslog settings saved."));
+            m_statusLabel->showMessage(tr("Syslog settings saved."), m_saveSyslogBtn);
         });
 
+    connect(m_client, &SoftEtherRpcClient::rpcError, this, [this](const RpcFailure &failure) {
+        if (failure.profileId == m_profile.id && (failure.method == "GetFarmSetting" ||
+            failure.method == "EnumFarmMember" || failure.method == "GetFarmConnectionStatus"))
+            m_statusLabel->loaded("ClusterStatus", false);
+    });
     watchRpcStatus(m_client, m_profile.id, m_statusLabel,
-        {"GetFarmSetting", "SetFarmSetting", "EnumFarmMember", "GetFarmConnectionStatus", "GetSysLog",
-         "SetSysLog"});
+        {"GetFarmSetting", "SetFarmSetting", "EnumFarmMember", "GetFarmConnectionStatus"},
+        m_saveClusterBtn);
+    watchRpcStatus(m_client, m_profile.id, m_statusLabel, {"GetSysLog", "SetSysLog"}, m_saveSyslogBtn);
 
     m_client->fetchFarmSetting(m_profile);
     m_client->fetchSysLog(m_profile);
@@ -367,6 +379,7 @@ void ClusterAndSyslogDialog::onRefreshClusterStatus()
     {
         m_memberTable->setRowCount(0);
         m_memberConnStatusLabel->setText(tr("Mode: Standalone (Clustering disabled)"));
+        m_statusLabel->loaded("ClusterStatus");
     }
 }
 
