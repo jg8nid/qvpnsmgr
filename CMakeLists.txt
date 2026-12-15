@@ -8,7 +8,7 @@ project(qvpnsmgr
     LANGUAGES CXX
 )
 
-set(QVPNSMGR_VERSION_SUFFIX "-rc.3")
+set(QVPNSMGR_VERSION_SUFFIX "-rc.4")
 
 # C++20 standard, FHS path variables, and Qt MOC configuration
 set(CMAKE_CXX_STANDARD 20)
@@ -18,36 +18,14 @@ set(CMAKE_AUTOMOC ON)
 include(GNUInstallDirs)
 
 # External dependencies
-find_package(Qt6 REQUIRED COMPONENTS Widgets Network LinguistTools)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Network LinguistTools)
 find_package(OpenSSL REQUIRED)
 option(QVPNSMGR_WITH_QTKEYCHAIN "Use QtKeychain for administrator passwords when available" ON)
 if(QVPNSMGR_WITH_QTKEYCHAIN)
     find_package(Qt6Keychain QUIET)
 endif()
 
-# Internationalization setup (.qm output under <build>/translations)
-qt_standard_project_setup(
-    I18N_SOURCE_LANGUAGE en
-    I18N_TRANSLATED_LANGUAGES ja de fr tr zh_CN zh_TW
-)
-
-set(TS_FILES
-    "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_ja.ts"
-    "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_de.ts"
-    "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_fr.ts"
-    "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_tr.ts"
-    "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_zh_CN.ts"
-    "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_zh_TW.ts"
-)
-
-set_source_files_properties(${TS_FILES}
-    PROPERTIES OUTPUT_LOCATION "${CMAKE_CURRENT_BINARY_DIR}/translations"
-)
-
-qt_add_translations(qvpnsmgr
-    TS_FILES ${TS_FILES}
-    QM_FILES_OUTPUT_VARIABLE QM_FILES
-)
+qt_standard_project_setup()
 
 # Application target and sources
 qt_add_executable(qvpnsmgr
@@ -58,6 +36,7 @@ qt_add_executable(qvpnsmgr
     src/SoftEtherHubOptionTable.h
 
     # Core layer
+    src/core/TranslationPaths.h
     src/core/PasswordStore.h
     src/core/PasswordStore.cpp
     src/core/ServerProfile.h
@@ -94,6 +73,26 @@ qt_add_executable(qvpnsmgr
     src/ui/ServerCertAndDdnsDialog.cpp
 )
 
+# Keep one locale list for catalog updates, compilation and installation.
+set(QVPNSMGR_LOCALES ja de fr tr zh_CN zh_TW)
+set(TS_FILES)
+foreach(locale IN LISTS QVPNSMGR_LOCALES)
+    list(APPEND TS_FILES "${CMAKE_CURRENT_SOURCE_DIR}/translations/qvpnsmgr_${locale}.ts")
+endforeach()
+
+# Scan only application sources. Embedded license texts are not C++ input.
+add_custom_target(qvpnsmgr_lupdate
+    COMMAND Qt6::lupdate src -source-language en -ts ${TS_FILES}
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    VERBATIM
+)
+add_custom_target(update_translations DEPENDS qvpnsmgr_lupdate)
+
+set_source_files_properties(${TS_FILES} PROPERTIES
+    OUTPUT_LOCATION "${CMAKE_CURRENT_BINARY_DIR}/translations"
+)
+qt_add_lrelease(qvpnsmgr TS_FILES ${TS_FILES} QM_FILES_OUTPUT_VARIABLE QM_FILES)
+
 target_compile_definitions(qvpnsmgr PRIVATE
     QVPNSMGR_VERSION="${PROJECT_VERSION}${QVPNSMGR_VERSION_SUFFIX}"
 )
@@ -109,11 +108,6 @@ set(LICENSE_FILES
     LICENSE
     LICENSES/LGPL-3.0-only.txt
     LICENSES/GPL-3.0-only.txt
-)
-# Exclude embedded license texts from lupdate scanning.
-set_property(TARGET qvpnsmgr APPEND PROPERTY
-    QT_EXCLUDE_SOURCES_FROM_TRANSLATION
-    ${LICENSE_FILES}
 )
 qt_add_resources(qvpnsmgr "licenses"
     PREFIX "/"

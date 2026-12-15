@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
+#include "core/TranslationPaths.h"
 #include "ui/MainWindow.h"
 
 #include <QApplication>
@@ -12,7 +13,6 @@
 #include <QLocale>
 #include <QPushButton>
 #include <QSettings>
-#include <QStandardPaths>
 #include <QString>
 #include <QStringList>
 #include <QTranslator>
@@ -78,15 +78,7 @@ void installAppTranslator(QApplication &app, QTranslator &appTranslator, const Q
         return;
     }
 
-    QStringList searchDirs;
-    for (const QString &base : QStandardPaths::standardLocations(QStandardPaths::AppDataLocation))
-    {
-        searchDirs << base + QStringLiteral("/translations");
-    }
-    searchDirs << QCoreApplication::applicationDirPath() + QStringLiteral("/translations")
-               << QStringLiteral(":/i18n");
-
-    for (const QString &dir : searchDirs)
+    for (const QString &dir : translationSearchPaths())
     {
         // A valid but empty catalog must not hide translations in later directories.
         if (appTranslator.load(locale, "qvpnsmgr", "_", dir) && !appTranslator.isEmpty())

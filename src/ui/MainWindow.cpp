@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (c) 2026 Mitsuyasu Ichimura (mitsu@topazium.site)
 
+#include "core/TranslationPaths.h"
 #include "MainWindow.h"
 #include "PasswordEdit.h"
 #include "RpcStatus.h"
@@ -53,7 +54,6 @@
 #include <QSpinBox>
 #include <QSplitter>
 #include <QSslCertificate>
-#include <QStandardPaths>
 #include <QStatusBar>
 #include <QString>
 #include <QStringList>
@@ -115,18 +115,10 @@ MainWindow::MainWindow(QWidget *parent)
     addLangAction(tr("System Default"), "system");
     addLangAction("English", "en");
 
-    QStringList searchDirs;
-    for (const QString &base : QStandardPaths::standardLocations(QStandardPaths::AppDataLocation))
-    {
-        searchDirs << base + QStringLiteral("/translations");
-    }
-    searchDirs << QCoreApplication::applicationDirPath() + QStringLiteral("/translations")
-               << QStringLiteral(":/i18n");
-
     QSet<QString> discoveredCodes;
     const QRegularExpression re("^qvpnsmgr_(.+)\\.qm$");
 
-    for (const QString &dirPath : searchDirs)
+    for (const QString &dirPath : translationSearchPaths())
     {
         QDir i18nDir(dirPath);
         if (!i18nDir.exists())
@@ -549,6 +541,11 @@ void MainWindow::showAbout()
     icon->setPixmap(windowIcon().pixmap(64, 64));
     row->addWidget(icon, 0, Qt::AlignTop);
 
+#ifdef QT_COPYRIGHT
+    const QString qtCopyright = QString::fromUtf8(QT_COPYRIGHT);
+#else
+    const QString qtCopyright = QStringLiteral("Copyright (C) The Qt Company Ltd. and other contributors.");
+#endif
     const QString text = QStringLiteral(
         "<h2>qvpnsmgr v%1</h2>"
         "<p>%2<br>Copyright &copy; 2026 Mitsuyasu Ichimura<br>"
@@ -562,7 +559,7 @@ void MainWindow::showAbout()
              tr("SoftEther VPN Server Manager for Qt").toHtmlEscaped(),
              tr("GitHub repository").toHtmlEscaped(),
              tr("qvpnsmgr uses Qt %1 under the GNU LGPLv3.").arg(QString::fromLatin1(qVersion())).toHtmlEscaped(),
-             QString::fromUtf8(QT_COPYRIGHT).toHtmlEscaped(),
+             qtCopyright.toHtmlEscaped(),
              tr("You may modify or replace the Qt libraries. Reverse engineering qvpnsmgr is not prohibited, "
                 "including when debugging those changes.").toHtmlEscaped());
     auto *details = new QLabel(text);

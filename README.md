@@ -4,7 +4,7 @@
 
 It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin API** over HTTP/HTTPS, providing a native desktop management experience on Linux, macOS, and Windows with **complete administrative feature parity** alongside the Windows-only *SoftEther VPN Server Manager* (`vpnsmgr`)—leaving no core server or Virtual HUB management functions unimplemented.
 
-> **Current Version:** `1.0.0-rc.3`<br>
+> **Current Version:** `1.0.0-rc.4`<br>
 > **License:** Apache License 2.0
 
 ---
@@ -125,7 +125,9 @@ export PATH="/usr/lib/qt6/bin:$PATH"
 
 ### Contribute a translation
 
-Submit the editable `.ts` file in a pull request. For a new language, also add its locale to `I18N_TRANSLATED_LANGUAGES` and its `.ts` path to `TS_FILES` in `CMakeLists.txt`. This lets the standard build generate the `.qm` file in `build/translations/` and install it under `<prefix>/share/qvpnsmgr/translations/` by default. Leave generated `.qm` files out of the pull request.
+Submit the editable `translations/qvpnsmgr_<locale>.ts` file in a pull request. For a new language, add the locale code to `QVPNSMGR_LOCALES` in `CMakeLists.txt` and rerun CMake. The standard build generates the `.qm` file in `build/translations/` and installs it under `<prefix>/share/qvpnsmgr/translations/` by default. Leave generated `.qm` files out of the pull request.
+
+To compile all registered catalogs without building the application, run `cmake --build build --target release_translations`. The `update_translations` target scans only `src/` and updates the editable catalogs.
 
 Linux desktop menus and software centers use separate metadata. When adding a language or changing these descriptions, update both files manually. For Spanish, use the following entries.
 
@@ -145,7 +147,7 @@ appstreamcli validate --no-net resources/io.github.jg8nid.qvpnsmgr.metainfo.xml
 
 * **Compiler**: C++20-compatible compiler (GCC 11+, Clang 14+, or MSVC 2022+)
 * **Build System**: CMake 3.22 or later
-* **Framework**: Qt 6.7 or later for the [CMake i18n options](https://doc.qt.io/qt-6/qt-standard-project-setup.html), with the following modules:
+* **Framework**: Qt 6.4 or later with the following modules:
   * `Qt6::Core`
   * `Qt6::Widgets`
   * `Qt6::Network`
