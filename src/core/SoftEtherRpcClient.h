@@ -36,7 +36,8 @@ public:
     using CertVerifyCallback = std::function<bool(const ServerProfile &profile,
                                                   const QSslCertificate &cert,
                                                   const QString &sha256Fingerprint,
-                                                  bool isMismatch)>;
+                                                  bool certificateChanged,
+                                                  bool hostnameMismatch)>;
 
     explicit SoftEtherRpcClient(QObject *parent = nullptr);
 

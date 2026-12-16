@@ -3347,6 +3347,14 @@ Uyarı: Bu sanal HUB, etkin bir DHCP sunucusu bulunan fiziksel bir yerel ağa k�
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Server Certificate Name Mismatch</source>
+        <translation>Sunucu sertifikasının adı eşleşmiyor</translation>
+    </message>
+    <message>
+        <source>The certificate does not match the server name or IP address &quot;%1&quot;. Verify the fingerprint before continuing.</source>
+        <translation>Sertifika, “%1” sunucu adıyla veya IP adresiyle eşleşmiyor. Devam etmeden önce parmak izini doğrulayın.</translation>
+    </message>
+    <message>
         <location filename="../src/ui/MainWindow.cpp" line="88"/>
         <source>qvpnsmgr - SoftEther VPN Server Manager</source>
         <translation>qvpnsmgr – SoftEther VPN Sunucu Yöneticisi</translation>

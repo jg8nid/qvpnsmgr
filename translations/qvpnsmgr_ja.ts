@@ -3347,6 +3347,14 @@ Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a phy
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Server Certificate Name Mismatch</source>
+        <translation>サーバー証明書の名前が一致しません</translation>
+    </message>
+    <message>
+        <source>The certificate does not match the server name or IP address &quot;%1&quot;. Verify the fingerprint before continuing.</source>
+        <translation>証明書は接続先のホスト名または IP アドレス「%1」と一致しません。続行する前に指紋を確認してください。</translation>
+    </message>
+    <message>
         <source>Set Server Admin Password</source>
         <translation>サーバー管理者パスワードの設定</translation>
     </message>

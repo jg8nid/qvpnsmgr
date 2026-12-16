@@ -3347,6 +3347,14 @@ Warnung: Aktivieren Sie SecureNAT nicht, wenn dieser HUB bereits mit einem physi
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Server Certificate Name Mismatch</source>
+        <translation>Serverzertifikat passt nicht zum Servernamen</translation>
+    </message>
+    <message>
+        <source>The certificate does not match the server name or IP address &quot;%1&quot;. Verify the fingerprint before continuing.</source>
+        <translation>Das Zertifikat passt nicht zum Servernamen oder zur IP-Adresse „%1“. Prüfen Sie den Fingerabdruck, bevor Sie fortfahren.</translation>
+    </message>
+    <message>
         <location filename="../src/ui/MainWindow.cpp" line="88"/>
         <source>qvpnsmgr - SoftEther VPN Server Manager</source>
         <translation>qvpnsmgr – SoftEther VPN Server-Manager</translation>

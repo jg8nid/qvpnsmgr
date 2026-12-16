@@ -3347,6 +3347,14 @@ Attention, si ce HUB est déjà relié par un pont à un réseau local physique 
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Server Certificate Name Mismatch</source>
+        <translation>Le nom du certificat du serveur ne correspond pas</translation>
+    </message>
+    <message>
+        <source>The certificate does not match the server name or IP address &quot;%1&quot;. Verify the fingerprint before continuing.</source>
+        <translation>Le certificat ne correspond pas au nom ou à l’adresse IP du serveur « %1 ». Vérifiez l’empreinte avant de continuer.</translation>
+    </message>
+    <message>
         <location filename="../src/ui/MainWindow.cpp" line="88"/>
         <source>qvpnsmgr - SoftEther VPN Server Manager</source>
         <translation>qvpnsmgr – Gestionnaire de serveurs VPN SoftEther</translation>

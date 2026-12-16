@@ -3347,6 +3347,14 @@ Warning: Do not enable SecureNAT if this Virtual HUB is already bridged to a phy
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Server Certificate Name Mismatch</source>
+        <translation>伺服器憑證名稱不符</translation>
+    </message>
+    <message>
+        <source>The certificate does not match the server name or IP address &quot;%1&quot;. Verify the fingerprint before continuing.</source>
+        <translation>憑證與伺服器名稱或 IP 位址「%1」不符。請先核對指紋，再繼續。</translation>
+    </message>
+    <message>
         <location filename="../src/ui/MainWindow.cpp" line="88"/>
         <source>qvpnsmgr - SoftEther VPN Server Manager</source>
         <translation>qvpnsmgr - SoftEther VPN 伺服器管理器</translation>

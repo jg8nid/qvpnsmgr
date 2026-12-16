@@ -342,23 +342,31 @@ MainWindow::MainWindow(QWidget *parent)
 
     // Confirm unverified first connections and changes to any saved certificate.
     m_client->setCertVerifyCallback(
-        [this](const ServerProfile &profile, const QSslCertificate &cert, const QString &sha256, bool isMismatch) -> bool
+        [this](const ServerProfile &profile, const QSslCertificate &cert, const QString &sha256,
+               bool certificateChanged, bool hostnameMismatch) -> bool
         {
             const QString cn = cert.subjectInfo(QSslCertificate::CommonName).join(", ");
             const QString validTo = cert.expiryDate().toString(Qt::ISODate);
 
-            const QString title = isMismatch
-                                      ? tr("Warning: Server Certificate Changed!")
-                                      : tr("Verify Server Certificate (First Connection)");
+            const bool warn = certificateChanged || hostnameMismatch;
+            const QString title = certificateChanged
+                ? tr("Warning: Server Certificate Changed!")
+                : hostnameMismatch ? tr("Server Certificate Name Mismatch")
+                                   : tr("Verify Server Certificate (First Connection)");
 
-            const QString detail = isMismatch
+            const QString detail = certificateChanged
                 ? tr("The certificate for \"%1\" has changed. It may have been renewed, or someone "
                      "may be impersonating the server. Verify the new fingerprint before continuing.").arg(profile.name)
                 : tr("Server \"%1\" presented a self-signed (or unverified) certificate.").arg(profile.name);
 
-            QString msg = detail + "\n\n" + tr("Common Name: %1\nExpires: %2")
-                .arg(cn.isEmpty() ? tr("(None)") : cn, validTo);
-            if (isMismatch)
+            QString msg;
+            if (certificateChanged || !hostnameMismatch)
+                msg += detail + "\n\n";
+            if (hostnameMismatch)
+                msg += tr("The certificate does not match the server name or IP address \"%1\". Verify the fingerprint before continuing.")
+                    .arg(profile.host) + "\n\n";
+            msg += tr("Common Name: %1\nExpires: %2").arg(cn.isEmpty() ? tr("(None)") : cn, validTo);
+            if (certificateChanged)
                 msg += "\n\n" + tr("Saved SHA-256 fingerprint:\n%1").arg(profile.trustedCertSha256);
             msg += "\n\n" + tr("Presented SHA-256 fingerprint:\n%1").arg(sha256);
             msg += "\n\n" + tr("Do you want to trust and save this certificate?");
@@ -366,7 +374,7 @@ MainWindow::MainWindow(QWidget *parent)
             QMessageBox dialog(QMessageBox::Warning, title, msg, QMessageBox::Yes | QMessageBox::No, this);
             dialog.setTextFormat(Qt::PlainText);
             dialog.setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
-            dialog.setDefaultButton(isMismatch ? QMessageBox::No : QMessageBox::Yes);
+            dialog.setDefaultButton(warn ? QMessageBox::No : QMessageBox::Yes);
             const auto res = dialog.exec();
             auto session = m_sessions.find(profile.id);
             if (res != QMessageBox::Yes && session != m_sessions.end())

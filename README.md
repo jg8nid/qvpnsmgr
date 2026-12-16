@@ -4,7 +4,7 @@
 
 It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin API** over HTTP/HTTPS, providing a native desktop management experience on Linux, macOS, and Windows with **complete administrative feature parity** alongside the Windows-only *SoftEther VPN Server Manager* (`vpnsmgr`)—leaving no core server or Virtual HUB management functions unimplemented.
 
-> **Current Version:** `1.0.0-rc.6`<br>
+> **Current Version:** `1.0.0-rc.7`<br>
 > **License:** Apache License 2.0
 
 ---

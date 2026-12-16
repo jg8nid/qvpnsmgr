@@ -195,6 +195,7 @@ struct SoftEtherRpcClient::ProfileConnection : QNetworkAccessManager
     }
 
     QString fingerprint;
+    std::pair<QString, QString> approvedHostnameMismatch; // Host and fingerprint for this connection pool.
 };
 
 SoftEtherRpcClient::SoftEtherRpcClient(QObject *parent) : QObject(parent)
@@ -296,25 +297,31 @@ void SoftEtherRpcClient::callRpc(const ServerProfile &profile,
     // A certificate accepted in sslErrors must not prompt again in encrypted().
     // Only the exact fingerprint approved for this reply may skip that check.
     const auto verify = [this, profile, connection, approved = std::make_shared<QString>()]
-        (const QSslCertificate &cert, bool handshakeComplete)
+        (const QSslCertificate &cert, bool handshakeComplete, bool hostnameMismatch)
     {
         if (cert.isNull() || m_connections.value(profile.id) != connection)
             return false;
 
         const QString sha256 = formatSha256(cert);
-        if (connection->fingerprint.compare(sha256, Qt::CaseInsensitive) == 0)
+        const bool matchesPin = connection->fingerprint.compare(sha256, Qt::CaseInsensitive) == 0;
+        const auto peerIdentity = std::make_pair(profile.host, sha256);
+        if (matchesPin && (!hostnameMismatch || connection->approvedHostnameMismatch == peerIdentity))
             return true;
 
         // Only a trusted first connection may establish a pin without asking.
-        const bool changed = !connection->fingerprint.isEmpty();
+        const bool changed = !matchesPin && !connection->fingerprint.isEmpty();
         const bool trustedFirstUse = handshakeComplete && !changed && approved->isEmpty();
         if (!trustedFirstUse && *approved != sha256)
         {
             ServerProfile current = profile;
             current.trustedCertSha256 = connection->fingerprint;
-            if (!m_certVerifyCallback || !m_certVerifyCallback(current, cert, sha256, changed))
+            if (!m_certVerifyCallback ||
+                !m_certVerifyCallback(current, cert, sha256, changed, hostnameMismatch) ||
+                m_connections.value(profile.id) != connection)
                 return false;
             *approved = sha256;
+            if (hostnameMismatch)
+                connection->approvedHostnameMismatch = peerIdentity;
         }
 
         if (handshakeComplete)
@@ -333,8 +340,14 @@ void SoftEtherRpcClient::callRpc(const ServerProfile &profile,
             {
                 peerCert = errors.first().certificate();
             }
-            if (verify(peerCert, false))
-                reply->ignoreSslErrors();
+            bool hostnameMismatch = false;
+            for (const auto &error : errors)
+            {
+                if (error.error() == QSslError::HostNameMismatch)
+                    hostnameMismatch = true;
+            }
+            if (verify(peerCert, false, hostnameMismatch))
+                reply->ignoreSslErrors(errors);
         });
 
     // CA-validated certificates skip sslErrors. Check the saved pin before
@@ -342,7 +355,7 @@ void SoftEtherRpcClient::callRpc(const ServerProfile &profile,
     connect(reply, &QNetworkReply::encrypted, this,
         [reply, verify]()
         {
-            if (!verify(reply->sslConfiguration().peerCertificate(), true))
+            if (!verify(reply->sslConfiguration().peerCertificate(), true, false))
                 reply->abort();
         });
 
