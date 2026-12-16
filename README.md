@@ -16,7 +16,7 @@ It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin A
 ### Connection, Security & Internationalization
 * **Multi-Server Profile Management**: Save and organize multiple connection profiles supporting both **Server Admin Mode** and **Virtual HUB Admin Mode**.
 * **Client Connection Setting (`.vpn`) Import & Export**: Generate SoftEther VPN Client compatible `.vpn` connection files directly from server profiles or Virtual HUBs, and import existing `.vpn` files into connection profiles.
-* **Server certificate verification**: Saves the SHA-256 fingerprint per profile and asks for confirmation when the certificate changes, even if a trusted certificate authority issued the replacement.
+* **Server certificate verification**: Saves the SHA-256 fingerprint per profile and asks for confirmation when the certificate changes, even if a trusted certificate authority issued the replacement. It also warns when the connection hostname or IP address does not match the certificate, even if the saved fingerprint matches.
 * **Language settings**: Open **Language** on the main toolbar and restart the application after choosing a language.
 
 ### Server-Wide Administration
@@ -217,7 +217,9 @@ sudo cmake --install build
    * Leave **Virtual HUB Name** empty to connect in **Server Admin Mode**.
    * Enter a specific Virtual HUB name to connect in **Virtual HUB Admin Mode**.
 3. **Verify Server Certificate**:
-   On first connection, qvpnsmgr saves a valid, trusted certificate's fingerprint automatically. For a self-signed or unverified certificate, verify the fingerprint before selecting **Yes**. If the certificate changes later, compare the saved and presented fingerprints and confirm the replacement with the server administrator. Selecting **No** stops the connection and keeps the previous fingerprint.
+   On first connection, qvpnsmgr saves the fingerprint automatically when the certificate is trusted and matches the connection address. For a self-signed or unverified certificate, verify the fingerprint before selecting **Yes**. If the certificate changes later, compare the saved and presented fingerprints and confirm the replacement with the server administrator.
+
+   If the hostname or IP address does not match the certificate, check the address in the profile and verify the displayed SHA-256 fingerprint before continuing. **No** is the default for a name mismatch. Selecting **Yes** accepts the name mismatch for the current connection only. Selecting **No** stops the connection and keeps the previous fingerprint.
 4. **Set the administrator password if prompted**. In server administration mode, qvpnsmgr requires a password when the server accepts an empty one. Canceling disconnects you. A server with no password may accept any supplied password, so after successful authentication with a nonempty password, qvpnsmgr checks once whether an empty password also works. This may produce an authentication failure in the server log. Virtual HUB administration skips this check.
 5. **Configure VPN Azure (optional)**. In Server Admin Mode, open **Cert, DDNS & VPN Azure...** and select **VPN Azure**. Toggle **Enable VPN Azure Cloud Service** and click **Apply**. Use **Refresh Status** to check the relay connection. The **Dynamic DNS** tab controls the hostname used for `<hostname>.vpnazure.net`.
 
