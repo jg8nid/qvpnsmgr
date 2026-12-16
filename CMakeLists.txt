@@ -8,7 +8,7 @@ project(qvpnsmgr
     LANGUAGES CXX
 )
 
-set(QVPNSMGR_VERSION_SUFFIX "-rc.4")
+set(QVPNSMGR_VERSION_SUFFIX "-rc.5")
 
 # C++20 standard, FHS path variables, and Qt MOC configuration
 set(CMAKE_CXX_STANDARD 20)
@@ -18,14 +18,16 @@ set(CMAKE_AUTOMOC ON)
 include(GNUInstallDirs)
 
 # External dependencies
-find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Network LinguistTools)
+find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets Network LinguistTools)
 find_package(OpenSSL REQUIRED)
 option(QVPNSMGR_WITH_QTKEYCHAIN "Use QtKeychain for administrator passwords when available" ON)
 if(QVPNSMGR_WITH_QTKEYCHAIN)
     find_package(Qt6Keychain QUIET)
 endif()
 
-qt_standard_project_setup()
+if(COMMAND qt_standard_project_setup)
+    qt_standard_project_setup()
+endif()
 
 # Application target and sources
 qt_add_executable(qvpnsmgr

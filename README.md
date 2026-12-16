@@ -4,7 +4,7 @@
 
 It communicates directly with SoftEther VPN Server's built-in **JSON-RPC Admin API** over HTTP/HTTPS, providing a native desktop management experience on Linux, macOS, and Windows with **complete administrative feature parity** alongside the Windows-only *SoftEther VPN Server Manager* (`vpnsmgr`)—leaving no core server or Virtual HUB management functions unimplemented.
 
-> **Current Version:** `1.0.0-rc.4`<br>
+> **Current Version:** `1.0.0-rc.5`<br>
 > **License:** Apache License 2.0
 
 ---
@@ -147,7 +147,7 @@ appstreamcli validate --no-net resources/io.github.jg8nid.qvpnsmgr.metainfo.xml
 
 * **Compiler**: C++20-compatible compiler (GCC 11+, Clang 14+, or MSVC 2022+)
 * **Build System**: CMake 3.22 or later
-* **Framework**: Qt 6.4 or later with the following modules:
+* **Framework**: Qt 6.2 or later with the following modules:
   * `Qt6::Core`
   * `Qt6::Widgets`
   * `Qt6::Network`
@@ -164,7 +164,7 @@ sudo dnf install cmake gcc-c++ qt6-qtbase-devel qt6-qttools-devel qt6-linguist o
 **Ubuntu / Debian:**
 ```bash
 sudo apt update
-sudo apt install cmake g++ qt6-base-dev qt6-tools-dev qt6-tools-dev-tools libssl-dev
+sudo apt install cmake g++ libgl-dev qt6-base-dev qt6-tools-dev qt6-tools-dev-tools libssl-dev
 ```
 
 Check that your distribution provides the Qt version listed above. On RHEL and derivatives, some packages may require EPEL or be unavailable for your release.
