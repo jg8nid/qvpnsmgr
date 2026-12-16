@@ -747,6 +747,10 @@ void SoftEtherRpcClient::fetchEnumGroup(const ServerProfile &profile, const QStr
                 g.realname           = obj["Realname_utf"].toString();
                 g.note               = obj["Note_utf"].toString();
                 g.numUsers           = static_cast<quint32>(obj["NumUsers_u32"].toInteger());
+                g.hasTransferStats   = obj.contains("Ex.Recv.UnicastBytes_u64") &&
+                                       obj.contains("Ex.Recv.BroadcastBytes_u64") &&
+                                       obj.contains("Ex.Send.UnicastBytes_u64") &&
+                                       obj.contains("Ex.Send.BroadcastBytes_u64");
                 g.recvUnicastBytes   = static_cast<quint64>(obj["Ex.Recv.UnicastBytes_u64"].toVariant().toULongLong());
                 g.recvBroadcastBytes = static_cast<quint64>(obj["Ex.Recv.BroadcastBytes_u64"].toVariant().toULongLong());
                 g.sendUnicastBytes   = static_cast<quint64>(obj["Ex.Send.UnicastBytes_u64"].toVariant().toULongLong());
@@ -961,8 +965,6 @@ void SoftEtherRpcClient::fetchOpenVpnSstpConfig(const ServerProfile &profile)
             cfg.enableOpenVpn          = res["EnableOpenVPN_bool"].toBool();
             cfg.enableSstp             = res["EnableSSTP_bool"].toBool();
             cfg.openVpnPortList        = res["OpenVPNPortList_str"].toString();
-            cfg.openVpnObfuscation     = res["OpenVPNObfuscation_bool"].toBool();
-            cfg.openVpnObfuscationMask = res["OpenVPNObfuscationMask_str"].toString();
             emit openVpnSstpConfigReceived(profileId, cfg);
         });
 }
@@ -974,8 +976,6 @@ void SoftEtherRpcClient::saveOpenVpnSstpConfig(const ServerProfile &profile, con
     params["EnableOpenVPN_bool"] = config.enableOpenVpn;
     params["EnableSSTP_bool"] = config.enableSstp;
     params["OpenVPNPortList_str"] = config.openVpnPortList;
-    params["OpenVPNObfuscation_bool"] = config.openVpnObfuscation;
-    params["OpenVPNObfuscationMask_str"] = config.openVpnObfuscationMask;
 
     callRpc(profile, "SetOpenVpnSstpConfig", params,
         [this, profileId](const QJsonObject &)
@@ -1153,7 +1153,6 @@ void SoftEtherRpcClient::fetchServerCert(const ServerProfile &profile)
             ServerCertInfo info;
             const QByteArray b64 = res["Cert_bin"].toString().toLatin1();
             info.certDer         = QByteArray::fromBase64(b64);
-            info.isSelfSigned    = res["Flag1_bool"].toBool();
             emit serverCertReceived(profileId, info);
         });
 }
@@ -1178,7 +1177,7 @@ void SoftEtherRpcClient::regenerateServerCert(const ServerProfile &profile, cons
 {
     const QString profileId = profile.id;
     QJsonObject params;
-    params["Str1_str"] = commonName;
+    params["StrValue_str"] = commonName; // RegenerateServerCert uses VpnRpcTest.
 
     callRpc(profile, "RegenerateServerCert", params,
         [this, profileId](const QJsonObject &)
@@ -1214,7 +1213,7 @@ void SoftEtherRpcClient::changeDDnsHostname(const ServerProfile &profile, const 
 {
     const QString profileId = profile.id;
     QJsonObject params;
-    params["Str1_str"] = newHostname;
+    params["StrValue_str"] = newHostname; // ChangeDDnsClientHostname uses VpnRpcTest.
 
     callRpc(profile, "ChangeDDnsClientHostname", params,
         [this, profileId, newHostname](const QJsonObject &)
@@ -1600,7 +1599,6 @@ void SoftEtherRpcClient::saveAcList(const ServerProfile &profile,
 
     QJsonObject params;
     params["HubName_str"] = hubName;
-    params["NumItem_u32"] = static_cast<qint64>(arr.size());
     params["ACList"] = arr;
 
     callRpc(profile, "SetAcList", params,
@@ -2191,7 +2189,7 @@ void SoftEtherRpcClient::saveFarmSetting(const ServerProfile &profile, const Far
                   setting.publicIp.trimmed().isEmpty() ? QStringLiteral("0.0.0.0") : setting.publicIp.trimmed());
     params.insert(QStringLiteral("ControllerName_str"), setting.controllerName.trimmed());
     params.insert(QStringLiteral("ControllerPort_u32"), static_cast<qint64>(setting.controllerPort));
-    params.insert(QStringLiteral("MemberPassword_str"), setting.memberPassword);
+    params.insert(QStringLiteral("MemberPasswordPlaintext_str"), setting.memberPassword);
     params.insert(QStringLiteral("Weight_u32"), static_cast<qint64>(setting.weight));
     params.insert(QStringLiteral("ControllerOnly_bool"), setting.controllerOnly);
 
@@ -2402,7 +2400,9 @@ void SoftEtherRpcClient::fetchEnumIpTable(const ServerProfile &profile, const QS
                 IpTableEntry entry;
                 entry.key = static_cast<quint32>(obj.value(QStringLiteral("Key_u32")).toInteger());
                 entry.sessionName = obj.value(QStringLiteral("SessionName_str")).toString();
-                entry.ipAddress = obj.value(QStringLiteral("Ip_ip")).toString();
+                entry.ipAddress = obj.value(QStringLiteral("IpAddress_ip")).toString();
+                if (entry.ipAddress.isEmpty())
+                    entry.ipAddress = obj.value(QStringLiteral("Ip_ip")).toString();
                 entry.dhcpAllocated = obj.value(QStringLiteral("DhcpAllocated_bool")).toBool();
                 entry.createdTime = obj.value(QStringLiteral("CreatedTime_dt")).toString();
                 entry.updatedTime = obj.value(QStringLiteral("UpdatedTime_dt")).toString();
@@ -2446,9 +2446,13 @@ void SoftEtherRpcClient::fetchEnumNat(const ServerProfile &profile, const QStrin
                 NatTableEntry e;
                 e.id = static_cast<quint32>(obj.value(QStringLiteral("Id_u32")).toInteger());
                 e.protocol = static_cast<quint32>(obj.value(QStringLiteral("Protocol_u32")).toInteger());
-                e.srcHost = obj.value(QStringLiteral("SrcHost_ip")).toString();
+                e.srcHost = obj.value(QStringLiteral("SrcHost_str")).toString();
+                if (e.srcHost.isEmpty())
+                    e.srcHost = obj.value(QStringLiteral("SrcIp_ip")).toString();
                 e.srcPort = static_cast<quint32>(obj.value(QStringLiteral("SrcPort_u32")).toInteger());
-                e.destHost = obj.value(QStringLiteral("DestHost_ip")).toString();
+                e.destHost = obj.value(QStringLiteral("DestHost_str")).toString();
+                if (e.destHost.isEmpty())
+                    e.destHost = obj.value(QStringLiteral("DestIp_ip")).toString();
                 e.destPort = static_cast<quint32>(obj.value(QStringLiteral("DestPort_u32")).toInteger());
                 e.createdTime = obj.value(QStringLiteral("CreatedTime_dt")).toString();
                 e.lastCommTime = obj.value(QStringLiteral("LastCommTime_dt")).toString();
@@ -2533,17 +2537,14 @@ void SoftEtherRpcClient::fetchSessionStatus(const ServerProfile &profile, const 
             st.useEncrypt = obj.value(QStringLiteral("UseEncrypt_bool")).toBool();
             st.useCompress = obj.value(QStringLiteral("UseCompress_bool")).toBool();
             st.halfConnection = obj.value(QStringLiteral("HalfConnection_bool")).toBool();
-            st.bridgeMode = obj.value(QStringLiteral("BridgeMode_bool")).toBool();
-            st.linkMode = obj.value(QStringLiteral("LinkMode_bool")).toBool();
-            st.secureNatMode = obj.value(QStringLiteral("SecureNatMode_bool")).toBool();
-            st.clientIp = obj.value(QStringLiteral("ClientIp_ip")).toString();
-            st.clientHostname = obj.value(QStringLiteral("ClientHostName_str")).toString();
+            st.clientIp = obj.value(QStringLiteral("Client_Ip_Address_ip")).toString();
+            st.clientHostname = obj.value(QStringLiteral("SessionStatus_ClientHostName_str")).toString();
             st.clientProductName = obj.value(QStringLiteral("ClientProductName_str")).toString();
             st.clientProductVer = static_cast<quint32>(obj.value(QStringLiteral("ClientProductVer_u32")).toInteger());
             st.clientProductBuild = static_cast<quint32>(obj.value(QStringLiteral("ClientProductBuild_u32")).toInteger());
             st.serverProductName = obj.value(QStringLiteral("ServerProductName_str")).toString();
-            st.currentNumTcp = static_cast<quint32>(obj.value(QStringLiteral("CurrentNumTcp_u32")).toInteger());
-            st.maxNumTcp = static_cast<quint32>(obj.value(QStringLiteral("MaxNumTcp_u32")).toInteger());
+            st.currentNumTcp = static_cast<quint32>(obj.value(QStringLiteral("NumTcpConnections_u32")).toInteger());
+            st.maxNumTcp = static_cast<quint32>(obj.value(QStringLiteral("MaxTcpConnections_u32")).toInteger());
             st.vlanId = static_cast<quint32>(obj.value(QStringLiteral("VLanId_u32")).toInteger());
 
             st.recvUnicastBytes = static_cast<quint64>(obj.value(QStringLiteral("Recv.UnicastBytes_u64")).toInteger());

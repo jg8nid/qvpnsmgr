@@ -179,6 +179,7 @@ struct GroupSummary
     QString realname;
     QString note;
     quint32 numUsers = 0;
+    bool hasTransferStats = false;
     quint64 recvUnicastBytes = 0;
     quint64 recvBroadcastBytes = 0;
     quint64 sendUnicastBytes = 0;
@@ -402,8 +403,6 @@ struct OpenVpnSstpConfig
     bool enableOpenVpn = false;
     bool enableSstp = false;
     QString openVpnPortList; // Comma-separated port list (e.g. "1194" or "1194, 443")
-    bool openVpnObfuscation = false;
-    QString openVpnObfuscationMask;
 };
 
 struct IPsecServicesConfig
@@ -433,7 +432,6 @@ struct SpecialListenerInfo
 struct ServerCertInfo
 {
     QByteArray certDer; // DER-encoded X.509 certificate decoded from Cert_bin
-    bool isSelfSigned = false;
 };
 
 struct DDnsStatusInfo
@@ -486,7 +484,7 @@ struct FarmSetting
     QString publicIp;               // PublicIp_ip (0.0.0.0 = auto)
     QString controllerName;         // ControllerName_str (Member mode)
     quint32 controllerPort = 443;   // ControllerPort_u32 (Member mode)
-    QString memberPassword;         // MemberPassword_str (Member mode, plain text when setting)
+    QString memberPassword;        // MemberPasswordPlaintext_str (Member mode, when setting)
     quint32 weight = 100;           // Weight_u32
     bool controllerOnly = false;    // ControllerOnly_bool
 };
@@ -613,17 +611,14 @@ struct SessionStatusInfo
     bool useEncrypt = false;        // UseEncrypt_bool
     bool useCompress = false;       // UseCompress_bool
     bool halfConnection = false;    // HalfConnection_bool
-    bool bridgeMode = false;        // BridgeMode_bool
-    bool linkMode = false;          // LinkMode_bool
-    bool secureNatMode = false;     // SecureNatMode_bool
-    QString clientIp;               // ClientIp_ip
-    QString clientHostname;         // ClientHostName_str
+    QString clientIp;               // Client_Ip_Address_ip
+    QString clientHostname;         // SessionStatus_ClientHostName_str
     QString clientProductName;      // ClientProductName_str
     quint32 clientProductVer = 0;   // ClientProductVer_u32
     quint32 clientProductBuild = 0; // ClientProductBuild_u32
     QString serverProductName;      // ServerProductName_str
-    quint32 currentNumTcp = 0;      // CurrentNumTcp_u32
-    quint32 maxNumTcp = 0;          // MaxNumTcp_u32
+    quint32 currentNumTcp = 0;     // NumTcpConnections_u32
+    quint32 maxNumTcp = 0;         // MaxTcpConnections_u32
     quint32 vlanId = 0;             // VLanId_u32
     quint64 recvUnicastBytes = 0;
     quint64 recvUnicastCount = 0;

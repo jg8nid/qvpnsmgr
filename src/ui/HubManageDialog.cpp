@@ -1270,7 +1270,9 @@ HubManageDialog::HubManageDialog(SoftEtherRpcClient *client,
                 m_groupTable->setItem(row, 1, new QTableWidgetItem(g.realname));
                 m_groupTable->setItem(row, 2, new QTableWidgetItem(g.note));
                 m_groupTable->setItem(row, 3, new QTableWidgetItem(QString::number(g.numUsers)));
-                m_groupTable->setItem(row, 4, new QTableWidgetItem(loc.formattedDataSize(static_cast<qint64>(g.totalBytes()))));
+                m_groupTable->setItem(row, 4, new QTableWidgetItem(
+                    g.hasTransferStats ? loc.formattedDataSize(static_cast<qint64>(g.totalBytes()))
+                                       : QStringLiteral("-")));
             }
             updateButtonStates();
         });
@@ -2401,9 +2403,10 @@ void HubManageDialog::showSessionStatus(const QString &profileId, const SessionS
                  .arg(st.halfConnection ? tr("Yes") : tr("No"))
           << tr("VLAN ID: %1").arg(st.vlanId == 0 ? tr("None") : QString::number(st.vlanId))
           << tr("Session Key: %1").arg(st.sessionKey)
-          << tr("Connected Since: %1").arg(st.startTime)
-          << tr("Last Comm: %1").arg(st.lastCommTime)
-          << QStringLiteral("---")
+          << tr("Connected Since: %1").arg(st.startTime);
+    if (!st.lastCommTime.isEmpty())
+        lines << tr("Last Comm: %1").arg(st.lastCommTime);
+    lines << QStringLiteral("---")
           << tr("Recv Unicast: %1 bytes (%2 packets)").arg(st.recvUnicastBytes).arg(st.recvUnicastCount)
           << tr("Recv Broadcast: %1 bytes (%2 packets)").arg(st.recvBroadcastBytes).arg(st.recvBroadcastCount)
           << tr("Send Unicast: %1 bytes (%2 packets)").arg(st.sendUnicastBytes).arg(st.sendUnicastCount)
@@ -2603,9 +2606,9 @@ void HubManageDialog::onShowSecureNatTables()
         case 1:
             return QStringLiteral("UDP");
         case 2:
-            return QStringLiteral("ICMP");
+            return QStringLiteral("DNS");
         case 3:
-            return QStringLiteral("IP");
+            return QStringLiteral("ICMP");
         default:
             return QString::number(p);
         }

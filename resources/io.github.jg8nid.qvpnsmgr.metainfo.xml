@@ -47,6 +47,11 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.0-rc.8" date="2026-12-16">
+      <description>
+        <p>Fixes custom certificate common names, DDNS hostname changes, cluster member credentials, and session and network status displays.</p>
+      </description>
+    </release>
     <release version="1.0.0-rc.7" date="2026-12-16"/>
     <release version="1.0.0-rc.6" date="2026-12-16"/>
     <release version="1.0.0-rc.5" date="2026-12-16"/>
