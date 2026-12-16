@@ -8,7 +8,7 @@ project(qvpnsmgr
     LANGUAGES CXX
 )
 
-set(QVPNSMGR_VERSION_SUFFIX "-rc.8")
+set(QVPNSMGR_VERSION_SUFFIX "-rc.9")
 
 # C++20 standard, FHS path variables, and Qt MOC configuration
 set(CMAKE_CXX_STANDARD 20)

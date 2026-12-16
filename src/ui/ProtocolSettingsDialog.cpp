@@ -23,40 +23,6 @@
 #include <QVariant>
 #include <QWidget>
 
-namespace
-{
-    // Standard SoftEther VPN 4.44 / OpenSSL cipher suites in default preference order
-    const QStringList &defaultCipherCandidates()
-    {
-        static const QStringList list = {
-            QStringLiteral("TLS_AES_256_GCM_SHA384"),
-            QStringLiteral("TLS_CHACHA20_POLY1305_SHA256"),
-            QStringLiteral("TLS_AES_128_GCM_SHA256"),
-            QStringLiteral("ECDHE-RSA-AES256-GCM-SHA384"),
-            QStringLiteral("ECDHE-ECDSA-AES256-GCM-SHA384"),
-            QStringLiteral("ECDHE-RSA-CHACHA20-POLY1305"),
-            QStringLiteral("ECDHE-ECDSA-CHACHA20-POLY1305"),
-            QStringLiteral("ECDHE-RSA-AES128-GCM-SHA256"),
-            QStringLiteral("ECDHE-ECDSA-AES128-GCM-SHA256"),
-            QStringLiteral("DHE-RSA-AES256-GCM-SHA384"),
-            QStringLiteral("DHE-RSA-AES128-GCM-SHA256"),
-            QStringLiteral("ECDHE-RSA-AES256-SHA384"),
-            QStringLiteral("ECDHE-RSA-AES128-SHA256"),
-            QStringLiteral("ECDHE-RSA-AES256-SHA"),
-            QStringLiteral("ECDHE-RSA-AES128-SHA"),
-            QStringLiteral("AES256-GCM-SHA384"),
-            QStringLiteral("AES128-GCM-SHA256"),
-            QStringLiteral("AES256-SHA256"),
-            QStringLiteral("AES128-SHA256"),
-            QStringLiteral("AES256-SHA"),
-            QStringLiteral("AES128-SHA"),
-            QStringLiteral("DES-CBC3-SHA"),
-            QStringLiteral("RC4-SHA"),
-            QStringLiteral("RC4-MD5")};
-        return list;
-    }
-} // namespace
-
 // --- Constructor & UI Initialization ---
 
 ProtocolSettingsDialog::ProtocolSettingsDialog(SoftEtherRpcClient *client,

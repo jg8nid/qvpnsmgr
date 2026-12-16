@@ -1836,7 +1836,6 @@ void HubManageDialog::updateButtonStates()
         m_moveUpAccessBtn->setEnabled(hasPf && pfRow > 0);
     if (m_moveDownAccessBtn)
         m_moveDownAccessBtn->setEnabled(hasPf && pfRow + 1 < m_accessList.size());
-    const int accessRow = m_accessTable ? m_accessTable->currentRow() : -1;
 
     const int linkRow = m_linkTable ? m_linkTable->currentRow() : -1;
     const bool hasLink = (linkRow >= 0 && linkRow < m_links.size());
