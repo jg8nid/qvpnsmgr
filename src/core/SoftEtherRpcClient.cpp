@@ -353,21 +353,35 @@ void SoftEtherRpcClient::callRpc(const ServerProfile &profile,
         hub = params.value("HubName_str").toString();
     const QString account = params.value("AccountName_utf").toString();
     connect(reply, &QNetworkReply::finished, this,
-        [this, reply, profileId, connection, method, hub, account, onSuccess, onUnauthorized]()
+        [this, reply, profileId, connection, method, hub, account, onSuccess, onUnauthorized,
+         hubAdmin = !profile.hubName.isEmpty()]()
         {
             reply->deleteLater();
             if (m_connections.value(profileId) != connection)
                 return;
 
-            if (onUnauthorized && reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 401)
+            const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            if (onUnauthorized && httpStatus == 401)
             {
                 onUnauthorized();
                 return;
             }
             RpcFailure failure{profileId, method, hub, {}, std::nullopt};
-            if (reply->error() != QNetworkReply::NoError)
+            if (httpStatus == 401)
             {
+                failure.message = hubAdmin
+                    ? tr("Server authentication failed (HTTP 401). Check the server address, Virtual HUB name, and HUB administrator password.")
+                    : tr("Server authentication failed (HTTP 401). Check the server address and administrator password.");
+            }
+            else if (httpStatus == 403)
+                failure.message = tr("Access denied (HTTP 403). Check the permissions and access restrictions for this request.");
+            else if (httpStatus == 407 || reply->error() == QNetworkReply::ProxyAuthenticationRequiredError)
+                failure.message = tr("Proxy authentication failed. Check the proxy settings and credentials.");
+            else if (reply->error() != QNetworkReply::NoError)
                 failure.message = tr("HTTP/Network Error: %1").arg(reply->errorString());
+
+            if (!failure.message.isEmpty())
+            {
                 emit rpcError(failure);
                 return;
             }

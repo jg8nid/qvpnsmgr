@@ -6505,6 +6505,22 @@ To start the Virtual Layer 3 Switch, at least 1 virtual interface must be define
 <context>
     <name>SoftEtherRpcClient</name>
     <message>
+        <source>Server authentication failed (HTTP 401). Check the server address and administrator password.</source>
+        <translation>伺服器驗證失敗（HTTP 401）。請檢查伺服器位址和管理員密碼。</translation>
+    </message>
+    <message>
+        <source>Server authentication failed (HTTP 401). Check the server address, Virtual HUB name, and HUB administrator password.</source>
+        <translation>伺服器驗證失敗（HTTP 401）。請檢查伺服器位址、虛擬 HUB 名稱和 HUB 管理員密碼。</translation>
+    </message>
+    <message>
+        <source>Access denied (HTTP 403). Check the permissions and access restrictions for this request.</source>
+        <translation>存取遭拒（HTTP 403）。請檢查此請求所需的權限和存取限制。</translation>
+    </message>
+    <message>
+        <source>Proxy authentication failed. Check the proxy settings and credentials.</source>
+        <translation>Proxy 驗證失敗。請檢查 Proxy 設定與認證資料。</translation>
+    </message>
+    <message>
         <location filename="../src/core/SoftEtherRpcClient.cpp" line="370"/>
         <source>HTTP/Network Error: %1</source>
         <translation>HTTP / 網路錯誤：%1</translation>

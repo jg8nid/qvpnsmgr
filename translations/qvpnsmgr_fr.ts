@@ -6505,6 +6505,22 @@ Définissez au moins une interface virtuelle sur le commutateur avant de le dém
 <context>
     <name>SoftEtherRpcClient</name>
     <message>
+        <source>Server authentication failed (HTTP 401). Check the server address and administrator password.</source>
+        <translation>L’authentification auprès du serveur a échoué (HTTP 401). Vérifiez l’adresse du serveur et le mot de passe administrateur.</translation>
+    </message>
+    <message>
+        <source>Server authentication failed (HTTP 401). Check the server address, Virtual HUB name, and HUB administrator password.</source>
+        <translation>L’authentification auprès du serveur a échoué (HTTP 401). Vérifiez l’adresse du serveur, le nom du HUB virtuel et le mot de passe administrateur du HUB.</translation>
+    </message>
+    <message>
+        <source>Access denied (HTTP 403). Check the permissions and access restrictions for this request.</source>
+        <translation>Accès refusé (HTTP 403). Vérifiez les autorisations et les restrictions d’accès applicables à cette requête.</translation>
+    </message>
+    <message>
+        <source>Proxy authentication failed. Check the proxy settings and credentials.</source>
+        <translation>L’authentification auprès du proxy a échoué. Vérifiez les paramètres et les identifiants du proxy.</translation>
+    </message>
+    <message>
         <location filename="../src/core/SoftEtherRpcClient.cpp" line="233"/>
         <source>Offline (Cascade connection is currently stopped).</source>
         <translation>Hors ligne (connexion en cascade arrêtée).</translation>

@@ -6497,6 +6497,22 @@ Anahtarı başlatmak için en az bir sanal arabirim tanımlayın.</translation>
 <context>
     <name>SoftEtherRpcClient</name>
     <message>
+        <source>Server authentication failed (HTTP 401). Check the server address and administrator password.</source>
+        <translation>Sunucu kimlik doğrulaması başarısız oldu (HTTP 401). Sunucu adresini ve yönetici parolasını kontrol edin.</translation>
+    </message>
+    <message>
+        <source>Server authentication failed (HTTP 401). Check the server address, Virtual HUB name, and HUB administrator password.</source>
+        <translation>Sunucu kimlik doğrulaması başarısız oldu (HTTP 401). Sunucu adresini, Sanal HUB adını ve HUB yönetici parolasını kontrol edin.</translation>
+    </message>
+    <message>
+        <source>Access denied (HTTP 403). Check the permissions and access restrictions for this request.</source>
+        <translation>Erişim reddedildi (HTTP 403). Bu isteğin izinlerini ve erişim kısıtlamalarını kontrol edin.</translation>
+    </message>
+    <message>
+        <source>Proxy authentication failed. Check the proxy settings and credentials.</source>
+        <translation>Proxy kimlik doğrulaması başarısız oldu. Proxy ayarlarını ve kimlik bilgilerini kontrol edin.</translation>
+    </message>
+    <message>
         <location filename="../src/core/SoftEtherRpcClient.cpp" line="233"/>
         <source>Offline (Cascade connection is currently stopped).</source>
         <translation>Çevrimdışı (kademeli bağlantı durduruldu).</translation>

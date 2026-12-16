@@ -6497,6 +6497,22 @@ Definieren Sie zuerst mindestens eine virtuelle Schnittstelle für diesen Switch
 <context>
     <name>SoftEtherRpcClient</name>
     <message>
+        <source>Server authentication failed (HTTP 401). Check the server address and administrator password.</source>
+        <translation>Die Serverauthentifizierung ist fehlgeschlagen (HTTP 401). Prüfen Sie die Serveradresse und das Administratorpasswort.</translation>
+    </message>
+    <message>
+        <source>Server authentication failed (HTTP 401). Check the server address, Virtual HUB name, and HUB administrator password.</source>
+        <translation>Die Serverauthentifizierung ist fehlgeschlagen (HTTP 401). Prüfen Sie die Serveradresse, den Namen des virtuellen HUBs und dessen Administratorpasswort.</translation>
+    </message>
+    <message>
+        <source>Access denied (HTTP 403). Check the permissions and access restrictions for this request.</source>
+        <translation>Zugriff verweigert (HTTP 403). Prüfen Sie die Berechtigungen und Zugriffsbeschränkungen für diese Anfrage.</translation>
+    </message>
+    <message>
+        <source>Proxy authentication failed. Check the proxy settings and credentials.</source>
+        <translation>Die Proxy-Authentifizierung ist fehlgeschlagen. Prüfen Sie die Proxy-Einstellungen und Zugangsdaten.</translation>
+    </message>
+    <message>
         <location filename="../src/core/SoftEtherRpcClient.cpp" line="370"/>
         <source>HTTP/Network Error: %1</source>
         <translation>HTTP-/Netzwerkfehler: %1</translation>

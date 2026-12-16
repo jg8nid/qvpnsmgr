@@ -6495,6 +6495,22 @@ To start the Virtual Layer 3 Switch, at least 1 virtual interface must be define
 <context>
     <name>SoftEtherRpcClient</name>
     <message>
+        <source>Server authentication failed (HTTP 401). Check the server address and administrator password.</source>
+        <translation>サーバー認証に失敗しました (HTTP 401)。接続先とサーバー管理者パスワードを確認してください。</translation>
+    </message>
+    <message>
+        <source>Server authentication failed (HTTP 401). Check the server address, Virtual HUB name, and HUB administrator password.</source>
+        <translation>サーバー認証に失敗しました (HTTP 401)。接続先、仮想 HUB 名、HUB 管理者パスワードを確認してください。</translation>
+    </message>
+    <message>
+        <source>Access denied (HTTP 403). Check the permissions and access restrictions for this request.</source>
+        <translation>アクセスが拒否されました (HTTP 403)。この要求に必要な権限やアクセス制限を確認してください。</translation>
+    </message>
+    <message>
+        <source>Proxy authentication failed. Check the proxy settings and credentials.</source>
+        <translation>プロキシ認証に失敗しました。プロキシの設定と認証情報を確認してください。</translation>
+    </message>
+    <message>
         <location filename="../src/core/SoftEtherRpcClient.cpp" line="389"/>
         <source>Invalid JSON-RPC response.</source>
         <translation>サーバーからの JSON-RPC 応答の形式が正しくありません。</translation>
